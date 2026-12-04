@@ -6,6 +6,7 @@
 import type { CountryData, DataFile, Prompt, Theme, Kind, Tier } from './types.ts';
 import type { CuratedPrompt, Peak } from './data/curated-types.ts';
 import { LANGUAGES, MONEY, CLUBS } from './data/curated-culture.ts';
+import { CAMPUS } from './data/curated-campus.ts';
 import type { Place, PlacePrompt } from './data/places-types.ts';
 
 export interface Sources {
@@ -358,6 +359,7 @@ export function buildBank(src: Sources): Prompt[] {
 
   // ------------------------------------------------------------ language, money, clubs
   for (const p of [...LANGUAGES, ...MONEY, ...CLUBS]) push({ ...p, theme: 'culture', kind: 'country' });
+  for (const p of CAMPUS) push({ ...p, kind: 'country' });
   for (const p of [...LANGUAGES.filter(l => ['lang-english', 'lang-french', 'lang-spanish', 'lang-portuguese', 'lang-arabic'].includes(l.id)), ...CLUBS.filter(l => l.id === 'club-commonwealth')]) {
     for (const k of continents) {
       const valid = p.valid.filter(id => byId.get(id)?.continent === k);
@@ -395,7 +397,7 @@ export function buildBank(src: Sources): Prompt[] {
   const seen = new Set<string>();
   for (const d of drafts) {
     // Rarity needs room to spread: too few answers and there's nothing rare to find.
-    const curated = d.theme === 'physical' || d.theme === 'flags' || d.theme === 'culture' || d.theme === 'states';
+    const curated = d.theme === 'physical' || d.theme === 'flags' || d.theme === 'culture' || d.theme === 'states' || d.id.startsWith('campus-');
     if (new Set(d.valid).size < (curated ? 4 : 6)) continue;
     if (seen.has(d.id)) throw new Error(`duplicate prompt id ${d.id}`);
     seen.add(d.id);

@@ -3,16 +3,19 @@
 // everyone because it depends only on the date.
 import type { Prompt, Theme, Tier } from './types.ts';
 import { rng, type Rng } from './rng.ts';
+import { CAMPUS_IDS } from './data/curated-campus.ts';
 
 export const RUN_LENGTH = 7;
-export type ThemeChoice = Theme | 'all';
+/** A theme, everything, or a collection drawn from across themes. */
+export type ThemeChoice = Theme | 'all' | 'campus';
 export type TierChoice = Tier | 'mixed';
 
 /** The tier of each slot in a mixed run: two easy, three medium, two hard. */
 const MIXED: Tier[] = ['easy', 'easy', 'medium', 'medium', 'medium', 'hard', 'hard'];
 
 export function inPool(p: Prompt, theme: ThemeChoice, tier: TierChoice): boolean {
-  return (theme === 'all' || p.theme === theme) && (tier === 'mixed' || p.tier === tier);
+  const inTheme = theme === 'all' || (theme === 'campus' ? CAMPUS_IDS.has(p.id) : p.theme === theme);
+  return inTheme && (tier === 'mixed' || p.tier === tier);
 }
 
 export interface Draw {
@@ -27,6 +30,9 @@ export interface Draw {
  * seen are allowed again (oldest-seen order doesn't matter: they're all "done").
  */
 export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, seen: ReadonlySet<string>, r: Rng, length = RUN_LENGTH): Draw {
+  // A collection of mostly quick-fire prompts has too few hard ones for the usual
+  // easy-to-hard slots: draw the whole run from all of it, ordered by difficulty.
+  if (theme === 'campus' && tier === 'mixed') return drawFlat(bank, theme, seen, r, length);
   const slots = tier === 'mixed' ? (length === RUN_LENGTH ? MIXED : Array.from({ length }, (_, i) => MIXED[Math.floor((i * MIXED.length) / length)])) : Array<Tier>(length).fill(tier);
   const chosen: Prompt[] = [];
   const themeCount = new Map<Theme, number>();
@@ -52,7 +58,7 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
     const used = new Set(chosen.map(p => family(p.id)));
     const fresh = cands.filter(p => !used.has(family(p.id)));
     if (fresh.length) cands = fresh;
-    if (theme === 'all') {
+    if (theme === 'all' || theme === 'campus') {
       const prev = chosen[chosen.length - 1]?.theme;
       const varied = cands.filter(p => p.theme !== prev && (themeCount.get(p.theme) ?? 0) < 2);
       if (varied.length) cands = varied;
@@ -77,7 +83,7 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
   chosen.sort((a, b) => order(a.tier) - order(b.tier) || a.d - b.d);
   // Within each tier, order by difficulty, but never put two prompts of one theme
   // next to each other when another order avoids it (blocks are tiny: try them all).
-  if (theme === 'all') {
+  if (theme === 'all' || theme === 'campus') {
     const out: Prompt[] = [];
     for (const t of ['easy', 'medium', 'hard'] as Tier[]) {
       const block = chosen.filter(p => p.tier === t);
@@ -102,6 +108,27 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
 export function family(id: string): string {
   const t = id.split('-');
   return t[0] === 'place' ? `${t[0]}-${t[1]}` : t[0];
+}
+
+function drawFlat(bank: Prompt[], theme: ThemeChoice, seen: ReadonlySet<string>, r: Rng, length: number): Draw {
+  const base = bank.filter(p => inPool(p, theme, 'mixed'));
+  let cands = base.filter(p => !seen.has(p.id));
+  const recycled = cands.length < length;
+  if (recycled) cands = base;
+  const chosen: Prompt[] = [];
+  while (chosen.length < length && cands.length) {
+    const used = new Set(chosen.map(p => family(p.id)));
+    const prev = chosen[chosen.length - 1]?.theme;
+    let pool = cands.filter(p => !used.has(family(p.id)));
+    if (!pool.length) pool = cands;
+    const varied = pool.filter(p => p.theme !== prev);
+    if (varied.length) pool = varied;
+    const pick = pool[Math.floor(r() * pool.length)];
+    chosen.push(pick);
+    cands = cands.filter(p => p !== pick);
+  }
+  chosen.sort((a, b) => a.d - b.d);
+  return { prompts: chosen, recycled };
 }
 
 const tierMid = (t: Tier) => (t === 'easy' ? 0.15 : t === 'medium' ? 0.38 : 0.6);

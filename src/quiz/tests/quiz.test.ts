@@ -9,6 +9,7 @@ import { PEAKS } from '../data/peaks.ts';
 import { PLACES, PLACE_PROMPTS } from '../data/places-all.ts';
 import { Matcher, norm, distance } from '../match.ts';
 import { rarities, famLookup, LEVELS, DETOUR } from '../score.ts';
+import { CAMPUS, CAMPUS_PICKS } from '../data/curated-campus.ts';
 import { drawRun, drawDaily, family, inPool, dailyNumber, today, Seen, type Store } from '../pool.ts';
 import { rng } from '../rng.ts';
 import type { Prompt } from '../types.ts';
@@ -296,6 +297,18 @@ test('a run never repeats a question family, and the small families get a fair s
   const all = new Set(B.map(p => family(p.id)));
   assert.ok(families.size >= all.size * 0.8, `only ${families.size} of ${all.size} families in 400 runs`);
   assert.ok(cities / total < 0.1, `a city in X was ${((100 * cities) / total).toFixed(1)}% of questions`);
+});
+
+test('the Campus quiz pack is real, big enough, and draws from across the bank', () => {
+  const ids = new Set(B.map(p => p.id));
+  for (const id of [...CAMPUS.map(p => p.id), ...CAMPUS_PICKS]) assert.ok(ids.has(id), `campus prompt ${id} is not in the bank`);
+  const pool = B.filter(p => inPool(p, 'campus', 'mixed'));
+  assert.ok(pool.length >= 80, `only ${pool.length} campus prompts`);
+  for (let s = 0; s < 30; s++) {
+    const { prompts } = drawRun(B, 'campus', 'mixed', new Set(), rng(`campus/${s}`));
+    assert.equal(prompts.length, 7);
+    assert.ok(prompts.every(p => inPool(p, 'campus', 'mixed')));
+  }
 });
 
 test('no prompt repeats until its pool runs dry', () => {

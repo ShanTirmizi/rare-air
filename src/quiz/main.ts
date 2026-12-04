@@ -54,6 +54,7 @@ const scene = new Scene($('scene'), $('rail'));
 
 const PACKS: { id: ThemeChoice; label: string; blurb: string }[] = [
   { id: 'all', label: 'Everything', blurb: 'A bit of it all' },
+  { id: 'campus', label: 'Campus quiz', blurb: 'Quick-fire, BradyYourTutor style' },
   { id: 'spelling', label: 'Name games', blurb: 'Letters, endings, lengths' },
   { id: 'regions', label: 'Regions', blurb: 'Continents and corners' },
   { id: 'borders', label: 'Neighbours', blurb: 'Who borders whom' },
@@ -174,8 +175,8 @@ function renderHome() {
 
   segment($('tierSeg'), TIERS, settings.tier, v => { settings.tier = v; saveSettings(); renderHome(); });
   if (!BANK.length) return; // packs and counts appear once the bank has loaded
-  $('packs').replaceChildren(...PACKS.filter(p => p.id === 'all' || BANK.some(b => b.theme === p.id)).map(p => {
-    const pool = BANK.filter(b => inPool(b, p.id, settings.tier));
+  $('packs').replaceChildren(...PACKS.filter(p => p.id === 'all' || p.id === 'campus' || BANK.some(b => b.theme === p.id)).map(p => {
+    const pool = BANK.filter(b => inPool(b, p.id, p.id === 'campus' ? 'mixed' : settings.tier));
     const done = seen.count(pool);
     if (!pool.length) {
       return h('button', { class: 'pack empty', type: 'button', disabled: true }, h('b', {}, p.label), h('span', {}, `No ${settings.tier} prompts in this pack`), h('small', {}, ''));
@@ -266,7 +267,7 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
       return ask(run.answers.length);
     }
   } else {
-    const tier = mode === 'sprint' ? 'mixed' : tierOverride ?? settings.tier;
+    const tier = mode === 'sprint' || theme === 'campus' ? 'mixed' : tierOverride ?? settings.tier;
     const r = rng(Date.now() ^ Math.floor(Math.random() * 1e9));
     const length = mode === 'sprint' ? 40 : RUN_LENGTH;
     let draw = drawRun(BANK, theme, tier, seen.set, r, length);
@@ -276,7 +277,7 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
       toast("You've climbed every prompt in this pack. It starts again in a new order.");
     }
     run.prompts = draw.prompts;
-    run.label = mode === 'sprint' ? 'Sprint' : theme === 'all' && tierOverride ? 'Random climb' : `${THEME_LABEL[theme as Theme] ?? 'Everything'}, ${TIERS.find(t => t.id === tier)!.label.toLowerCase()}`;
+    run.label = mode === 'sprint' ? 'Sprint' : theme === 'campus' ? 'Campus quiz' : theme === 'all' && tierOverride ? 'Random climb' : `${THEME_LABEL[theme as Theme] ?? 'Everything'}, ${TIERS.find(t => t.id === tier)!.label.toLowerCase()}`;
     if (mode === 'sprint') {
       run.sprintEnd = performance.now() + SPRINT_SECONDS * 1000;
       scene.setMax(9000);
