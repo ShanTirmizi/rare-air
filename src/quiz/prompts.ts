@@ -346,9 +346,11 @@ export function buildBank(src: Sources): Prompt[] {
     for (const p of src.peaks) peaks.set(p.id, Math.max(peaks.get(p.id) ?? 0, p.m));
     // Countries left out of the peaks table because their highest point is disputed,
     // with the lowest height any reading gives: accepted where that clears the bar.
-    const disputed: Record<string, number> = { in: 7000, pk: 8000, kz: 6900, co: 5700, mm: 5800, it: 4800, uz: 4600 };
+    // India's Kangchenjunga (8,586 m) and Pakistan's Tirich Mir (7,708 m) are undisputed;
+    // Italy's side of Mont Blanc is 4,748 m whichever border you take.
+    const disputed: Record<string, number> = { in: 8586, pk: 7708, kz: 6900, co: 5700, mm: 5800, it: 4748, uz: 4600 };
     for (const t of [4000, 5000, 6000, 7000]) {
-      const valid = [...peaks].filter(([, m]) => m >= t * 1.01).map(([id]) => id);
+      const valid = [...peaks].filter(([, m]) => m >= t * 1.01).map(([id]) => id).concat(Object.entries(disputed).filter(([id, m]) => byId.has(id) && !peaks.has(id) && m >= t * 1.01).map(([id]) => id));
       const lenient = [...peaks].filter(([, m]) => Math.abs(m / t - 1) < 0.01).map(([id]) => id).concat(Object.entries(disputed).filter(([id, m]) => byId.has(id) && m >= t * 0.99).map(([id]) => id));
       push({ id: `peak-over-${t}`, theme: 'physical', kind: 'country', text: `A country whose highest point is over ${fmt(t)} m`, valid, lenient: lenient.filter(x => !valid.includes(x)), c: 0.5, note: 'Mount Everest, 8,849 m, is shared by Nepal and China.' });
     }

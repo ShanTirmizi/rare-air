@@ -126,6 +126,23 @@ const levelColor = (r: Rarity) => getComputedStyle(document.documentElement).get
 
 interface DailyRecord { score: number; levels: (number | null)[]; detours?: boolean[]; keys: (string | null)[]; prompts: string[] }
 const dailyKey = (date: string) => `rare-air:daily:${date}`;
+// A daily climb in progress, saved after every prompt, so leaving the tab and coming
+// back carries on from the next prompt instead of starting the climb again.
+interface DailyProgress { score: number; answers: { outcome: Outcome; key?: string; points?: number; level?: number; detour?: boolean; share?: number }[] }
+const progressKey = (date: string) => `rare-air:daily-progress:${date}`;
+function dailyProgress(date: string): DailyProgress | null {
+  try {
+    const v = JSON.parse(store.get(progressKey(date)) ?? 'null');
+    return v && Array.isArray(v.answers) && typeof v.score === 'number' ? v : null;
+  } catch { return null; }
+}
+function saveProgress() {
+  const answers = run.prompts.slice(0, run.i + 1).map((p, i) => {
+    const a = run.answers[i];
+    return a?.rarity ? { outcome: a.outcome, key: a.key, points: a.rarity.points, level: a.rarity.level, detour: a.rarity.detour, share: a.rarity.share } : { outcome: a?.outcome ?? 'skip' };
+  });
+  store.set(progressKey(run.date), JSON.stringify({ score: run.score, answers } satisfies DailyProgress));
+}
 function dailyRecord(date: string): DailyRecord | null {
   try { return JSON.parse(store.get(dailyKey(date)) ?? 'null'); } catch { return null; }
 }
@@ -233,6 +250,21 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
     run.label = `Daily climb #${dailyNumber(run.date)}`;
     const rec = dailyRecord(run.date);
     if (rec) return replayDaily(rec);
+    const prog = dailyProgress(run.date);
+    if (prog && prog.answers.length) {
+      run.answers = prog.answers.slice(0, run.prompts.length).map((a, i) => {
+        const p = run.prompts[i];
+        const base = a.outcome === 'hit' && a.key ? rarities(p, fam).get(a.key) : undefined;
+        const rarity = base && a.points != null ? { ...base, points: a.points, level: (a.level ?? base.level) as Rarity['level'], detour: a.detour ?? base.detour, share: a.share ?? base.share } : base;
+        return rarity ? { prompt: p, outcome: 'hit', key: a.key, rarity } : { prompt: p, outcome: a.outcome === 'hit' ? 'miss' : a.outcome };
+      });
+      run.score = prog.score;
+      if (run.answers.length >= run.prompts.length) { run.i = run.prompts.length - 1; return finish(); }
+      show('play');
+      setAltitude(run.score * M_PER_POINT, 0);
+      toast(`Welcome back. Carrying on from prompt ${run.answers.length + 1} of ${run.prompts.length}.`);
+      return ask(run.answers.length);
+    }
   } else {
     const tier = mode === 'sprint' ? 'mixed' : tierOverride ?? settings.tier;
     const r = rng(Date.now() ^ Math.floor(Math.random() * 1e9));
@@ -421,6 +453,7 @@ function close(outcome: Outcome) {
     const a0 = run.answers[run.i];
     live.record(p.id, a0.outcome === 'hit' ? a0.key! : null, run.mode, run.mode === 'daily' ? run.date : undefined);
   }
+  if (run.mode === 'daily') saveProgress();
   $<HTMLInputElement>('answer').disabled = true;
   $<HTMLButtonElement>('goBtn').disabled = true;
   run.phase = 'result';

@@ -317,6 +317,10 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 .alt-read { font-size: 26px; font-weight: 850; font-stretch: 118%; font-variant-numeric: tabular-nums; min-width: 120px; text-align: right; }
 .alt-read small { font-size: 14px; color: var(--mute); margin-left: 3px; font-stretch: 100%; }
 
+.ask { position: relative; }
+/* A soft shade behind the prompt and the answer, wherever the peaks are. */
+.ask::before { content: ''; position: absolute; inset: -14% -10% -10% -10%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(7, 12, 32, 0.5), transparent); }
+[data-theme='light'] .ask::before { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), transparent); }
 .ask-meta { display: flex; align-items: center; gap: 12px; color: var(--mute); font-size: 14px; font-weight: 600; }
 .tier { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; border: 1px solid currentColor; text-transform: capitalize; }
 .tier[data-tier='easy'] { color: var(--l0); }

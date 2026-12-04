@@ -9,7 +9,7 @@ import { PEAKS } from '../data/peaks.ts';
 import { PLACES, PLACE_PROMPTS } from '../data/places-all.ts';
 import { Matcher, norm, distance } from '../match.ts';
 import { rarities, famLookup, LEVELS, DETOUR } from '../score.ts';
-import { drawRun, drawDaily, inPool, dailyNumber, today, Seen, type Store } from '../pool.ts';
+import { drawRun, drawDaily, family, inPool, dailyNumber, today, Seen, type Store } from '../pool.ts';
 import { rng } from '../rng.ts';
 import type { Prompt } from '../types.ts';
 
@@ -280,6 +280,22 @@ test('a mixed run rises easy → medium → hard, with no theme twice in a row',
     assert.ok([...themes.values()].every(n => n <= 2), `seed ${s}: a theme came up 3 times`);
   }
   assert.ok(adjacent <= 3, `${adjacent} runs out of 50 had one theme twice in a row`);
+});
+
+test('a run never repeats a question family, and the small families get a fair share', () => {
+  const families = new Map<string, number>();
+  let cities = 0, total = 0;
+  for (let s = 0; s < 400; s++) {
+    const { prompts } = drawRun(B, 'all', 'mixed', new Set(), rng(`fam/${s}`));
+    const fams = prompts.map(p => family(p.id));
+    assert.equal(new Set(fams).size, fams.length, `seed ${s}: ${fams.join(' ')}`);
+    for (const f of fams) { families.set(f, (families.get(f) ?? 0) + 1); total++; if (f === 'place-cities') cities++; }
+  }
+  // About 70 families: most of them should turn up in 400 runs, and the biggest
+  // ("a city in X", a quarter of the bank) should be well under a quarter of questions.
+  const all = new Set(B.map(p => family(p.id)));
+  assert.ok(families.size >= all.size * 0.8, `only ${families.size} of ${all.size} families in 400 runs`);
+  assert.ok(cities / total < 0.1, `a city in X was ${((100 * cities) / total).toFixed(1)}% of questions`);
 });
 
 test('no prompt repeats until its pool runs dry', () => {

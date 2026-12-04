@@ -226,12 +226,15 @@ export class Terrain {
     // Altitude 0…7,000 m (and beyond in a sprint) lifts the camera above the range.
     const a = Math.min(1.3, this.alt / 7000);
     // Start low in the valley; settle at a viewpoint with the range below the horizon.
-    const camY = 190 + a * 720 - (1 - ease) * 120;
+    // In play (no route), look up so the range sits low and sinks as you climb.
+    const play = !this.route.visible;
+    const camY = 190 + a * (play ? 980 : 720) - (1 - ease) * 120;
     const camZ = 1500 - a * 260 + (1 - ease) * 700;
     this.camera.position.set(-60 + p.ex * 140, camY - p.ey * 40, camZ);
     // Portrait screens look straight at the peak; wide ones leave room for the title.
     const portrait = this.camera.aspect < 0.9;
-    this.camera.lookAt(HERO.x * (portrait ? 0.78 : 0.3), (portrait ? 560 : 300) - a * 160 + (1 - ease) * 40, HERO.y * 0.6);
+    const lookY = play ? 560 + a * 520 : (portrait ? 560 : 300) - a * 160;
+    this.camera.lookAt(HERO.x * (portrait ? 0.78 : 0.3), lookY + (1 - ease) * 40, HERO.y * 0.6);
 
     // The route draws over the second half of the intro.
     const drawn = Math.floor(this.routeLen * smooth(0.25, 0.95, this.intro.t));

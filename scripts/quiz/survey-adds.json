@@ -1,0 +1,19 @@
+{
+ "_about": "Famous answers the survey panel left out, which scoring would otherwise rank below every listed answer (so: rarest). Shares out of 100, by answer name; the rest of the entry is scaled down to make room.",
+ "cont-europe": {"Russia": 4},
+ "cont-asia": {"Türkiye": 2, "Iran": 2},
+ "region-middle-east": {"Türkiye": 5},
+ "landlocked": {"Ethiopia": 2},
+ "cap-landlocked": {"Belgrade": 3},
+ "place-us-west": {"Alaska": 6, "Hawaii": 5},
+ "place-mountain-country-top": {"K2": 3},
+ "place-cities-europe-letter-b": {"Bradford": 3, "Blackpool": 3, "Bournemouth": 3, "Bologna": 3},
+ "place-cities-in-de": {"Bremen": 3, "Hanover": 3, "Heidelberg": 2},
+ "place-cities-in-de-not-capital": {"Bremen": 3, "Hanover": 3, "Heidelberg": 2},
+ "place-cities-in-gb": {"Belfast": 3, "Sheffield": 3, "Brighton": 3, "Nottingham": 3, "York": 3, "Southampton": 2, "Leicester": 2, "Portsmouth": 2, "Aberdeen": 2, "Bath": 2, "Plymouth": 2},
+ "place-cities-in-gb-not-capital": {"Belfast": 3, "Sheffield": 3, "Brighton": 3, "Nottingham": 3, "York": 3, "Southampton": 2, "Leicester": 2, "Portsmouth": 2, "Aberdeen": 2, "Bath": 2, "Plymouth": 2},
+ "place-cities-in-gb-england": {"Nottingham": 3, "Southampton": 2, "Leicester": 2, "Portsmouth": 2, "Bath": 2, "Plymouth": 2},
+ "place-cities-in-us": {"Seattle": 3, "Philadelphia": 2, "Detroit": 2, "Atlanta": 2, "Nashville": 2, "San Diego": 2, "Honolulu": 1, "Memphis": 1, "Phoenix": 1, "Denver": 1, "Austin": 1},
+ "place-cities-north-america-1m": {"Las Vegas": 3, "Boston": 3},
+ "place-island-europe": {"Isle of Man": 3, "Skye": 3, "Jersey": 3, "Rhodes": 2, "Corfu": 2, "Guernsey": 2, "Minorca": 2}
+}

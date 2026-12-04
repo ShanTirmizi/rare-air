@@ -47,18 +47,22 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
       cands = cands.slice(0, 20);
     }
     if (!cands.length) break;
-    // Variety: with all themes, no theme twice in a row and at most twice per run.
+    // Variety: never two prompts of one family ("a city in X", "the capital of X", ...)
+    // in a run, and with all themes, no theme twice in a row and at most twice per run.
+    const used = new Set(chosen.map(p => family(p.id)));
+    const fresh = cands.filter(p => !used.has(family(p.id)));
+    if (fresh.length) cands = fresh;
     if (theme === 'all') {
       const prev = chosen[chosen.length - 1]?.theme;
       const varied = cands.filter(p => p.theme !== prev && (themeCount.get(p.theme) ?? 0) < 2);
       if (varied.length) cands = varied;
     }
-    // Prefer themes that have more prompts, but not overwhelmingly: weight each prompt
-    // by 1/sqrt(size of its theme in the pool), so a 300-prompt theme doesn't crowd out
-    // a 30-prompt one.
-    const size = new Map<Theme, number>();
-    for (const p of cands) size.set(p.theme, (size.get(p.theme) ?? 0) + 1);
-    const w = cands.map(p => 1 / Math.sqrt(size.get(p.theme)!));
+    // Weight by family, not by prompt: a family of n prompts gets n^0.3 of the draw, so
+    // the 300 generated "a city in X" prompts come up a little more often than a single
+    // hand-written prompt, not 300 times as often.
+    const size = new Map<string, number>();
+    for (const p of cands) size.set(family(p.id), (size.get(family(p.id)) ?? 0) + 1);
+    const w = cands.map(p => size.get(family(p.id))! ** -0.7);
     let x = r() * w.reduce((a, b) => a + b, 0);
     let pick = cands[cands.length - 1];
     for (let i = 0; i < cands.length; i++) {
@@ -92,6 +96,12 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
     chosen.splice(0, chosen.length, ...out);
   }
   return { prompts: chosen, recycled };
+}
+
+/** A prompt's family: prompts built from one template ("cap-fr", "cap-de", ...) share one. */
+export function family(id: string): string {
+  const t = id.split('-');
+  return t[0] === 'place' ? `${t[0]}-${t[1]}` : t[0];
 }
 
 const tierMid = (t: Tier) => (t === 'easy' ? 0.15 : t === 'medium' ? 0.38 : 0.6);
