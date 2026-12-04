@@ -8,3 +8,5 @@ scratch/
 .claude/
 .vercel/
 .env*.local
+.vercel
+.env*

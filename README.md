@@ -2,7 +2,7 @@
 
 **A daily geography climb.** Seven open prompts a day: *Name a country that borders Germany. Name a river that flows into the Black Sea. Name a city in Ohio.* Any right answer counts, and the fewer people who'd think of yours, the higher you climb.
 
-**Play it:** LIVE_URL
+**Play it:** https://rare-air-fawn.vercel.app
 
 ![Rare Air: home](docs/media/home.png)
 
@@ -97,7 +97,7 @@ Without Convex the game runs entirely on its estimates.
 | `npm run quiz:survey` | Merge the survey panel's estimates into `src/quiz/data/survey.json`. |
 | `npx tsx scripts/quiz/capture-media.ts` | Re-record the screenshots and GIFs in `docs/media/` (needs Chrome, ffmpeg and `npm run dev`). |
 
-Deploys to Vercel (`vercel.json`; `/` serves the game); the Convex functions are in `convex/` (`npx convex deploy`).
+Deploys to Vercel (`vercel.json`; `/` redirects to the game); the Convex functions are in `convex/` (`npx convex deploy`).
 
 ```
 quiz/index.html          the page
