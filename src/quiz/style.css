@@ -177,12 +177,8 @@ html:not(.booted) .hero > *, html:not(.booted) .bar { opacity: 0; }
   padding-bottom: clamp(48px, 9vh, 96px);
 }
 .hero-copy { align-self: center; padding-bottom: 6vh; position: relative; }
-/* A soft shade behind the copy so it reads over the mountains. */
-.hero-copy::before {
-  content: ''; position: absolute; inset: -12% -18% -10% -30%; z-index: -1; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(7, 12, 32, 0.55), transparent);
-}
-[data-theme='light'] .hero-copy::before { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.55), transparent); }
+/* Legibility over the mountains comes from a glow that follows the letters (below),
+   not a shaded box: any box behind the copy shows its edges against the terrain. */
 .title {
   font-size: clamp(76px, 14.5vw, 220px); line-height: 0.86; font-weight: 900; font-stretch: 125%;
   letter-spacing: -0.045em; margin-left: -0.04em; text-shadow: none;
@@ -191,10 +187,11 @@ html:not(.booted) .hero > *, html:not(.booted) .bar { opacity: 0; }
 .title .mask { display: inline-block; overflow: hidden; padding: 0.04em 0.01em 0.1em; margin: -0.04em -0.01em -0.1em; vertical-align: top; }
 .title .ch {
   display: inline-block; will-change: transform;
-  background: linear-gradient(180deg, var(--ink) 35%, color-mix(in srgb, var(--ink) 62%, transparent) 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  color: var(--ink);
 }
-.lede { max-width: 31em; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.55; color: var(--mute); margin-top: 26px; text-shadow: 0 1px 18px rgba(0, 0, 0, 0.18); }
+.lede { max-width: 31em; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.55; color: var(--mute); margin-top: 26px; }
+.lede, .today-meta { text-shadow: 0 0 8px rgba(7, 12, 32, 0.7), 0 0 2px rgba(7, 12, 32, 0.6); }
+[data-theme='light'] .lede, [data-theme='light'] .today-meta { color: color-mix(in srgb, var(--ink) 92%, transparent); text-shadow: 0 0 6px rgba(255, 255, 255, 0.55), 0 0 1px rgba(255, 255, 255, 0.6); }
 .today { margin-top: 32px; display: grid; gap: 16px; justify-items: start; }
 .today-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .go.alt {
@@ -485,7 +482,6 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
   .band span { font-size: 12px; }
   .route-mark { display: none; }
   .route-flag span { display: none; }
-  .hero-copy::before { display: none; }
   .lede { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }
   .pack-grid { grid-template-columns: 1fr; }
   .pack:nth-child(odd) { margin-right: 0; }
