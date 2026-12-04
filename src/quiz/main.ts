@@ -766,6 +766,8 @@ function goHome() {
 $('dailyBtn').onclick = () => start('daily');
 // Seven fresh prompts from every pack, easy to hard, skipping ones you've seen.
 $('randomBtn').onclick = () => start('free', 'all', 'mixed');
+// Quick-fire questions in the BradyYourTutor style (the Campus quiz pack).
+$('campusBtn').onclick = () => start('free', 'campus');
 $('sprintBtn').onclick = () => start('sprint');
 $('form').onsubmit = e => { e.preventDefault(); submit($<HTMLInputElement>('answer').value); };
 $('answer').addEventListener('input', () => { sound.key(); if (run.pending) { run.pending = null; $('offers').replaceChildren(); } });

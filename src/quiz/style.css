@@ -471,6 +471,11 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
   .side { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) {
+  /* Today's climb across the top; the two other ways in share a row beneath it. */
+  .today { justify-items: stretch; }
+  .today-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .today-buttons #dailyBtn { grid-column: 1 / -1; }
+  .today-buttons .go.alt { padding: 15px 12px; font-size: 16px; }
   .bar { padding: 12px 14px; }
   .back { display: none; }
   main { padding: 74px 18px 48px; }
