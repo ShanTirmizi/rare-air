@@ -1,0 +1,16 @@
+{
+  "name": "Rare Air",
+  "short_name": "Rare Air",
+  "description": "A daily geography climb: name the place nobody else will.",
+  "start_url": "/quiz/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101a45",
+  "theme_color": "#101a45",
+  "icons": [
+    { "src": "/rare-air/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/rare-air/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/rare-air/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/rare-air/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

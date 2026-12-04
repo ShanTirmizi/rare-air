@@ -13,7 +13,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 mkdirSync(OUT, { recursive: true });
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars', '--mute-audio'] });
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--hide-scrollbars', '--mute-audio', '--enable-gpu', '--use-angle=metal', '--ignore-gpu-blocklist'] });
 
 async function open(width: number, height: number, theme: 'dark' | 'light', mobile = false): Promise<Page> {
   const page = await browser.newPage();
@@ -25,7 +25,7 @@ async function open(width: number, height: number, theme: 'dark' | 'light', mobi
     localStorage.setItem('rare-air:settings', JSON.stringify({ muted: true, tier: 'mixed' }));
   }, theme);
   await page.goto(`${BASE}/quiz/`, { waitUntil: 'networkidle0' });
-  await sleep(2200); // the title's entrance
+  await sleep(5200); // the intro: title, camera glide, route
   return page;
 }
 

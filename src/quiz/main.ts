@@ -1,16 +1,16 @@
 // Rare Air: the page. Home, the climb (ask → result), and the summit report.
 import './style.css';
 import { gsap } from 'gsap';
-import { bank, atlas } from './bank.ts';
 import { Matcher, type Resolution } from './match.ts';
-import { rarities, famLookup, LEVELS, DETOUR, percentile } from './score.ts';
+import { rarities, famLookup, LEVELS, DETOUR, percentile, type FamLookup } from './score.ts';
 import { drawRun, drawDaily, inPool, today, dailyNumber, browserStore, Seen, RUN_LENGTH, type ThemeChoice, type TierChoice } from './pool.ts';
 import { rng } from './rng.ts';
 import { Sound } from './audio.ts';
 import { Scene, PEAKS } from './scene.ts';
 import { drawMap, loadWorld, type MapMark } from './map.ts';
 import { flagUrl } from './flags.ts';
-import { KIND_LABEL } from './atlas.ts';
+import { KIND_LABEL, type Atlas } from './atlas.ts';
+import { introHome, startDemo, stopDemo, resumeDemo, revealOnScroll, scrollTop } from './home.ts';
 import { live } from './live.ts';
 import type { Prompt, Rarity, Theme } from './types.ts';
 
@@ -28,9 +28,25 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, 
   return e;
 }
 
-const BANK = bank();
-const matcher = new Matcher(atlas);
-const fam = famLookup(atlas);
+// The prompt bank and the 8,700 places it draws on are big (a few hundred ms to
+// parse and build), so they load in their own chunk after the page has drawn and
+// the intro has played. Nothing that needs them runs before `dataReady`.
+let BANK: Prompt[] = [];
+let atlas!: Atlas;
+let matcher!: Matcher;
+let fam!: FamLookup;
+let loading: Promise<void> | null = null;
+function loadData(): Promise<void> {
+  loading ??= import('./bank.ts').then(m => {
+    BANK = m.bank();
+    atlas = m.atlas;
+    matcher = new Matcher(atlas);
+    fam = famLookup(atlas);
+    document.body.classList.add('ready');
+    renderHome();
+  });
+  return loading;
+}
 const store = browserStore();
 const seen = new Seen(store);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,6 +112,8 @@ function show(screen: 'home' | 'play' | 'done') {
   for (const id of ['home', 'play', 'done']) $(id).hidden = id !== screen;
   document.body.dataset.screen = screen;
   window.scrollTo({ top: 0 });
+  scrollTop();
+  scene.showRoute(screen === 'home');
   if (!reduced) gsap.fromTo(`#${screen}`, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' });
 }
 
@@ -138,6 +156,7 @@ function renderHome() {
     : `Climb #${dailyNumber(date)}, the same seven prompts for everyone today`;
 
   segment($('tierSeg'), TIERS, settings.tier, v => { settings.tier = v; saveSettings(); renderHome(); });
+  if (!BANK.length) return; // packs and counts appear once the bank has loaded
   $('packs').replaceChildren(...PACKS.filter(p => p.id === 'all' || BANK.some(b => b.theme === p.id)).map(p => {
     const pool = BANK.filter(b => inPool(b, p.id, settings.tier));
     const done = seen.count(pool);
@@ -193,8 +212,14 @@ function segment<T extends string>(el: HTMLElement, opts: { id: T; label: string
 
 // ------------------------------------------------------------------ starting
 
-function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: TierChoice) {
+async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: TierChoice) {
   sound.unlock();
+  if (!BANK.length) {
+    document.body.classList.add('waiting');
+    await loadData();
+    document.body.classList.remove('waiting');
+  }
+  stopDemo();
   run.mode = mode;
   run.theme = theme;
   run.answers = [];
@@ -699,6 +724,7 @@ function goHome() {
   scene.reset(0);
   renderHome();
   show('home');
+  resumeDemo();
 }
 
 // ------------------------------------------------------------------ wiring
@@ -744,19 +770,32 @@ document.addEventListener('keydown', e => {
 
 renderTools();
 renderHome();
-show('home');
-// The title rises into view once, on first load.
-if (!reduced) {
-  gsap.from('.title', { yPercent: 40, autoAlpha: 0, duration: 1.4, ease: 'expo.out', delay: 0.1 });
-  gsap.from('.lede, .today', { y: 16, autoAlpha: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.5 });
-}
-void loadWorld().catch(() => { /* the map is optional */ });
+document.body.dataset.screen = 'home';
+// First paint: wait for the typeface (briefly) so nothing reflows mid-animation,
+// play the intro, then load the heavy data in the quiet moment after it.
+// First paint is just the sky. Then, once the typeface and the 3D range are ready
+// (or after 1.6 s, whichever is first), everything moves together: the title rises,
+// the camera glides in, the route draws up the peak. The heavy prompt data loads in
+// the quiet moment after.
+void (async () => {
+  const timeout = (ms: number) => new Promise(r => setTimeout(r, ms));
+  const terrain = scene.attachTerrain();
+  await Promise.race([Promise.all([document.fonts.ready, terrain]), timeout(1600)]);
+  document.documentElement.classList.add('booted');
+  await Promise.all([introHome(reduced), terrain.then(() => scene.introTerrain())]);
+  startDemo();
+  const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
+  idle(() => {
+    void loadData().then(() => revealOnScroll(reduced));
+    void loadWorld().catch(() => { /* the map is optional */ });
+  });
+})();
 // For tests, debugging and recording demos: rareAir.play(['nbr-de', …]) starts a free climb on those prompts.
 Object.assign(window as any, {
   rareAir: {
-    bank: BANK, run, matcher, atlas, scene,
-    play(ids: string[]) {
-      start('free');
+    get bank() { return BANK; }, get matcher() { return matcher; }, get atlas() { return atlas; }, run, scene,
+    async play(ids: string[]) {
+      await start('free');
       run.prompts = ids.map(id => BANK.find(p => p.id === id)).filter((p): p is Prompt => !!p);
       run.answers = [];
       ask(0);

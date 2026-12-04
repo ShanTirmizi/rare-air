@@ -4,6 +4,7 @@
 // Everything is driven by one number, the altitude, tweened with GSAP.
 import { gsap } from 'gsap';
 import { rng } from './rng.ts';
+import type { Terrain } from './terrain.ts';
 
 /** Real summits on the way up, for the altimeter. Heights in metres. */
 export const PEAKS = [
@@ -100,6 +101,10 @@ export class Scene {
   private t0 = performance.now();
   private pointer = { x: 0, y: 0 };
   private ease = { x: 0 };
+  private drift = 0;
+  private shooting: { x: number; y: number; t: number } | null = null;
+  private terrain: Terrain | null = null;
+  private routeOn = true;
   /** Called when the climb passes a real summit. */
   onPeak: (p: (typeof PEAKS)[number]) => void = () => {};
 
@@ -218,6 +223,10 @@ export class Scene {
     const theme = (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark') as 'dark' | 'light';
     const [top, mid, low] = skyAt(SKY[theme], m);
     this.sky.style.background = `linear-gradient(180deg, ${top} 0%, ${mid} 58%, ${low} 100%)`;
+    if (this.terrain) {
+      this.terrain.setAltitude(m);
+      this.terrain.setLook({ horizon: low, dark: theme === 'dark' });
+    }
     this.root.style.setProperty('--alt', String(m));
     this.root.style.setProperty('--haze', String(1 - smooth(0, 5000, m)));
     (this.root.querySelector('.stars') as HTMLElement).style.opacity = String(theme === 'dark' ? 0.15 + 0.85 * smooth(3500, 7000, m) : 0);
@@ -244,7 +253,8 @@ export class Scene {
     this.ease.x += (this.pointer.x - this.ease.x) * 0.06;
     for (const l of this.layers) {
       const y = m * l.speed * (vh / 900);
-      l.el.style.transform = `translate3d(${(this.ease.x * -l.speed * 260).toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      const dx = this.ease.x * -l.speed * 260 + (l.el.classList.contains('clouds') ? this.drift : 0);
+      l.el.style.transform = `translate3d(${dx.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }
   }
 
@@ -293,6 +303,27 @@ export class Scene {
       sc.fill();
     }
     sc.globalAlpha = 1;
+    // Now and then, a shooting star.
+    if (!this.reduced && document.documentElement.dataset.theme !== 'light') {
+      if (!this.shooting && Math.random() < 0.0025) {
+        this.shooting = { x: Math.random() * innerWidth * 0.7, y: Math.random() * innerHeight * 0.3, t: 0 };
+      }
+      if (this.shooting) {
+        const s = this.shooting;
+        s.t += 1 / 50;
+        const len = 160, dx = 520 * s.t, dy = 210 * s.t;
+        const g = sc.createLinearGradient(s.x + dx - len, s.y + dy - len * 0.4, s.x + dx, s.y + dy);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(1, `rgba(255,255,255,${0.9 * Math.sin(Math.PI * Math.min(1, s.t))})`);
+        sc.strokeStyle = g;
+        sc.lineWidth = 1.6;
+        sc.beginPath();
+        sc.moveTo(s.x + dx - len, s.y + dy - len * 0.4);
+        sc.lineTo(s.x + dx, s.y + dy);
+        sc.stroke();
+        if (s.t >= 1) this.shooting = null;
+      }
+    }
     // Sparks and snow.
     const k = this.sparkCtx;
     k.clearRect(0, 0, innerWidth, innerHeight);
@@ -314,10 +345,47 @@ export class Scene {
     k.globalCompositeOperation = 'source-over';
     if (!this.reduced) this.placeRidges();
     // Clouds drift.
-    const clouds = this.layers.find(l => l.el.classList.contains('clouds'));
-    if (clouds && !this.reduced) clouds.el.style.setProperty('--drift', `${(Math.sin(t / 9) * 18).toFixed(1)}px`);
+    this.drift = this.reduced ? 0 : Math.sin(t / 9) * 18;
+    this.terrain?.render();
     this.raf = requestAnimationFrame(this.loop);
   };
+
+  /**
+   * Swap the flat ridges for the 3D range once its code has loaded (WebGL only).
+   * The intro plays once, on the home screen.
+   */
+  async attachTerrain(): Promise<void> {
+    if (this.terrain) return;
+    try {
+      const test = document.createElement('canvas');
+      if (!test.getContext('webgl2') && !test.getContext('webgl')) return;
+      const { Terrain } = await import('./terrain.ts');
+      const overlay = document.createElement('div');
+      overlay.className = 'route-overlay';
+      this.terrain = new Terrain(this.root, overlay);
+      this.root.querySelector('.stars')!.after(this.terrain.canvas);
+      this.root.querySelector('.ridges')!.after(overlay);
+      this.terrain.showRoute(this.routeOn);
+      this.render();
+      this.root.classList.add('has-terrain');
+      // Hold at the first frame of the intro until introTerrain() plays it.
+      if (this.reduced || document.body.dataset.screen !== 'home') this.terrain.skipIntro();
+    } catch {
+      this.terrain = null; // the flat ridges stay
+    }
+  }
+
+  /** The camera glides in and the route draws up the peak (home screen, once). */
+  introTerrain(): Promise<void> {
+    if (!this.terrain || this.reduced) { this.terrain?.skipIntro(); return Promise.resolve(); }
+    return this.terrain.playIntro();
+  }
+
+  /** The route up the hero peak shows on the home screen only. */
+  showRoute(on: boolean) {
+    this.routeOn = on;
+    this.terrain?.showRoute(on);
+  }
 
   /** Re-colour after a theme switch. */
   refresh() {

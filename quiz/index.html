@@ -4,7 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0f1e3a" />
+    <meta name="theme-color" content="#101a45" />
+    <link rel="icon" href="/rare-air/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/rare-air/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/rare-air/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/rare-air/apple-touch-icon.png" />
+    <link rel="manifest" href="/rare-air/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Rare Air" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Rare Air" />
+    <meta property="og:title" content="Rare Air: the daily geography climb" />
+    <meta property="og:description" content="Seven geography prompts a day. Any right answer counts, and the rarer yours, the higher you climb." />
+    <meta property="og:url" content="https://rareair.shantirmizi.com/" />
+    <meta property="og:image" content="https://rareair.shantirmizi.com/rare-air/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Rare Air: the daily geography climb</title>
     <meta name="description" content="Seven open geography prompts a day. Any right answer counts; the rarer yours is, the higher you climb." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,13 +39,12 @@
       <canvas class="stars"></canvas>
       <div class="ridges"></div>
       <canvas class="sparks"></canvas>
-      <div class="grain"></div>
     </div>
 
     <header class="bar">
       <a class="back" href="/index.html">Fun Games</a>
       <button class="brand" id="homeBtn" aria-label="Rare Air: home">
-        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 33 15 13l6 9 5-7 11 18Z" /><path class="flag" d="M26 15V5l7 3-7 3" /></svg>
+        <img class="mark" src="/rare-air/favicon.svg" alt="" width="28" height="28" />
         <span>Rare Air</span>
       </button>
       <nav class="tools" aria-label="Settings">
@@ -47,16 +61,44 @@
       <!-- Home -->
       <section id="home" class="screen">
         <div class="hero">
-          <h1 class="title" id="title">Rare Air</h1>
-          <p class="lede">Seven prompts. Twenty-five seconds each. Any right answer counts, and the fewer people who'd think of yours, the higher you climb.</p>
-          <div class="today">
-            <div class="today-buttons">
-              <button class="go" id="dailyBtn"><span id="dailyLabel">Start today's climb</span></button>
-              <button class="go alt" id="randomBtn">Random climb</button>
+          <div class="hero-copy">
+            <h1 class="title" id="title">Rare Air</h1>
+            <p class="lede">Seven geography prompts a day. Any right answer counts, and the fewer people who'd think of yours, the higher you climb.</p>
+            <div class="today">
+              <div class="today-buttons">
+                <button class="go" id="dailyBtn"><span id="dailyLabel">Start today's climb</span></button>
+                <button class="go alt" id="randomBtn">Random climb</button>
+              </div>
+              <p class="today-meta" id="dailyMeta"></p>
             </div>
-            <p class="today-meta" id="dailyMeta"></p>
           </div>
+
+          <!-- Plays the game on its own: a prompt, a typed answer, a rarity stamp. -->
+          <figure class="demo" aria-hidden="true">
+            <figcaption class="demo-q"><span class="demo-kicker">Today's prompt</span><span class="demo-prompt"></span></figcaption>
+            <div class="demo-field"><span class="demo-typed"></span><i class="caret"></i><span class="demo-enter">↵</span></div>
+            <div class="demo-out">
+              <div class="demo-stamp"><b></b><span></span></div>
+              <p class="demo-said"></p>
+            </div>
+          </figure>
+
+          <div class="scroll-cue" aria-hidden="true"><i></i></div>
         </div>
+
+        <section class="bandstrip" aria-labelledby="bandsHead">
+          <div class="bandstrip-copy">
+            <h2 id="bandsHead">The rarer the answer, the thinner the air</h2>
+            <p>Every right answer climbs. Say what everyone says and you stay in the foothills; find the one nobody thinks of and you're on the summit.</p>
+          </div>
+          <ol class="bands-row">
+            <li class="band l0"><span class="col"><span class="fill" style="--h: 0.14"></span></span><b>Foothills</b><span>+100 m</span><small>The answer most people give</small></li>
+            <li class="band l1"><span class="col"><span class="fill" style="--h: 0.3"></span></span><b>Treeline</b><span>+250 m</span><small>Popular, but not the first</small></li>
+            <li class="band l2"><span class="col"><span class="fill" style="--h: 0.52"></span></span><b>Snowline</b><span>+500 m</span><small>Off the main path</small></li>
+            <li class="band l3"><span class="col"><span class="fill" style="--h: 0.76"></span></span><b>Death Zone</b><span>+750 m</span><small>Very few go this high</small></li>
+            <li class="band l4"><span class="col"><span class="fill" style="--h: 1"></span></span><b>Summit</b><span>+1,000 m</span><small>Almost nobody else says it</small></li>
+          </ol>
+        </section>
 
         <div class="lower">
           <section class="packs" aria-labelledby="packsHead">

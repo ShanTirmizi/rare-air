@@ -1,3 +1,5 @@
+<p align="center"><img src="public/rare-air/icon.svg" width="112" alt="Rare Air logo: a snow-capped peak with a summit flag at dawn" /></p>
+
 # Rare Air
 
 **A daily geography climb.** Seven open prompts a day: *Name a country that borders Germany. Name a river that flows into the Black Sea. Name a city in Ohio.* Any right answer counts, and the fewer people who'd think of yours, the higher you climb.
@@ -102,7 +104,9 @@ Deploys to Vercel (`vercel.json`; `/` redirects to the game); the Convex functio
 ```
 quiz/index.html          the page
 src/quiz/main.ts         screens and game flow
-src/quiz/scene.ts        the climbing scene and altimeter (GSAP)
+src/quiz/scene.ts        the sky, clouds, stars and altimeter (GSAP)
+src/quiz/terrain.ts      the 3D mountain range (three.js), loaded after first paint
+src/quiz/home.ts         home intro, live demo card, scroll reveals (GSAP, Lenis)
 src/quiz/match.ts        forgiving answer matching
 src/quiz/prompts.ts      prompt generators and the difficulty model
 src/quiz/score.ts        rarity bands, survey + live blending, percentile
@@ -115,7 +119,7 @@ scripts/quiz/            data builds and curation tables
 
 ## Data and credits
 
-mledoze/countries (ODbL 1.0) · World Bank population (CC BY 4.0) · Natural Earth (public domain) · GeoNames (CC BY 4.0) · Wikipedia pageviews (CC0) · flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT) · type: Archivo · animation: GSAP. Facts as of December 2026. Rare Air is an original game in the open-answer, rarity-scored genre.
+mledoze/countries (ODbL 1.0) · World Bank population (CC BY 4.0) · Natural Earth (public domain) · GeoNames (CC BY 4.0) · Wikipedia pageviews (CC0) · flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT) · type: Archivo · 3D: three.js · animation: GSAP, Lenis. Facts as of December 2026. Rare Air is an original game in the open-answer, rarity-scored genre.
 
 ---
 
