@@ -1,0 +1,195 @@
+# slug | name | aliases | countries | lat lon | fam | props | tags
+# tags: continent, top (highest point of a country), ~top, seven, ~seven, three, eng sco wal ni, irl (island of Ireland)
+# ---------------- Eight-thousanders
+everest | Mount Everest | Everest; Sagarmatha; Chomolungma; Qomolangma; Zhumulangma | np cn | 27.988 86.925 | .99 | m=8849 range=himalaya | as top seven
+k2 | K2 | Chhogori; Mount Godwin-Austen; Godwin-Austen; Qogir | pk cn | 35.881 76.513 | .8 | m=8611 range=karakoram | as top
+kangchenjunga | Kangchenjunga | Kanchenjunga; Khangchendzonga; Kangchenzonga | np in | 27.703 88.147 | .45 | m=8586 range=himalaya | as ~top
+lhotse | Lhotse | | np cn | 27.962 86.933 | .25 | m=8516 range=himalaya | as
+makalu | Makalu | | np cn | 27.889 87.088 | .2 | m=8485 range=himalaya | as
+cho-oyu | Cho Oyu | | np cn | 28.094 86.661 | .15 | m=8188 range=himalaya | as
+dhaulagiri | Dhaulagiri | | np | 28.697 83.487 | .15 | m=8167 range=himalaya | as
+manaslu | Manaslu | | np | 28.549 84.559 | .1 | m=8163 range=himalaya | as
+nanga-parbat | Nanga Parbat | Diamir | pk | 35.237 74.589 | .25 | m=8126 range=himalaya | as
+annapurna | Annapurna | Annapurna I | np | 28.596 83.820 | .4 | m=8091 range=himalaya | as
+gasherbrum-1 | Gasherbrum I | Hidden Peak; Gasherbrum 1 | pk cn | 35.724 76.696 | .05 | m=8080 range=karakoram | as
+broad-peak | Broad Peak | Faichan Kangri | pk cn | 35.811 76.565 | .1 | m=8051 range=karakoram | as
+gasherbrum-2 | Gasherbrum II | Gasherbrum 2; K4 | pk cn | 35.758 76.653 | .05 | m=8035 range=karakoram | as
+shishapangma | Shishapangma | Shisha Pangma; Xixabangma; Gosainthan | cn | 28.352 85.780 | .1 | m=8027 range=himalaya | as
+# ---------------- other high Asia
+nuptse | Nuptse | | np | 27.967 86.886 | .1 | m=7861 range=himalaya | as
+nanda-devi | Nanda Devi | | in | 30.376 79.971 | .1 | m=7816 range=himalaya | as
+namcha-barwa | Namcha Barwa | Namjagbarwa | cn | 29.630 95.055 | .05 | m=7782 range=himalaya | as
+ama-dablam | Ama Dablam | | np | 27.861 86.861 | .15 | m=6812 range=himalaya | as
+machapuchare | Machapuchare | Machhapuchchhre; Fishtail | np | 28.495 83.949 | .05 | m=6993 range=himalaya | as
+kailash | Mount Kailash | Kailash; Kang Rinpoche | cn | 31.067 81.312 | .25 | m=6638 range=gangdise | as
+rakaposhi | Rakaposhi | | pk | 36.142 74.489 | .05 | m=7788 range=karakoram | as
+masherbrum | Masherbrum | K1 | pk | 35.641 76.306 | .05 | m=7821 range=karakoram | as
+tirich-mir | Tirich Mir | | pk | 36.255 71.842 | .05 | m=7708 range=hindu-kush | as
+noshaq | Noshaq | Nowshak | af pk | 36.433 71.828 | .05 | m=7492 range=hindu-kush | as top
+ismoil-somoni | Ismoil Somoni Peak | Communism Peak; Stalin Peak; Garmo | tj | 38.943 72.016 | .05 | m=7495 range=pamirs | as top
+lenin-peak | Lenin Peak | Ibn Sina Peak; Kaufmann Peak | kg tj | 39.342 72.877 | .05 | m=7134 range=pamirs | as
+jengish-chokusu | Jengish Chokusu | Victory Peak; Pik Pobeda; Tomur | kg cn | 42.035 80.125 | .05 | m=7439 range=tian-shan | as top
+khan-tengri | Khan Tengri | | kz kg cn | 42.211 80.175 | .05 | m=7010 range=tian-shan | as ~top
+belukha | Belukha | | ru kz | 49.807 86.590 | .05 | m=4506 range=altai | as
+narodnaya | Narodnaya | | ru | 65.035 60.115 | .05 | m=1895 range=urals | eu ~as
+kinabalu | Mount Kinabalu | Kinabalu | my | 6.075 116.558 | .2 | m=4095 | as top
+jade-mountain | Jade Mountain | Yushan; Yu Shan; Mount Yu | tw | 23.470 120.957 | .05 | m=3952 | as top
+mount-tai | Mount Tai | Tai Shan; Taishan | cn | 36.256 117.101 | .1 | m=1545 | as
+mount-sinai | Mount Sinai | Jebel Musa; Gabal Musa; Mount Horeb | eg | 28.539 33.975 | .55 | m=2285 | as ~af
+# ---------------- dual-listed volcanic mountains (also under 'volcano')
+fuji | Mount Fuji | Fuji; Fujisan; Fuji-san; Fujiyama | jp | 35.361 138.728 | .9 | m=3776 | as top
+kilimanjaro | Mount Kilimanjaro | Kilimanjaro; Kibo; Uhuru Peak | tz | -3.068 37.356 | .9 | m=5895 | af top seven
+elbrus | Mount Elbrus | Elbrus; Elbruz | ru | 43.353 42.439 | .5 | m=5642 range=caucasus | eu top seven
+teide | Mount Teide | Teide; Pico del Teide; El Teide | es | 28.272 -16.642 | .45 | m=3715 | ~af ~eu top
+rainier | Mount Rainier | Rainier; Tahoma | us | 46.853 -121.760 | .3 | m=4392 range=cascades | na
+ojos-del-salado | Ojos del Salado | Nevado Ojos del Salado | ar cl | -27.109 -68.541 | .1 | m=6893 range=andes | sa top
+chimborazo | Chimborazo | | ec | -1.469 -78.817 | .2 | m=6263 range=andes | sa top
+damavand | Mount Damavand | Damavand; Demavend | ir | 35.952 52.110 | .1 | m=5609 range=alborz | as top
+ararat | Mount Ararat | Ararat; Ağrı Dağı; Agri Dagi; Masis | tr | 39.702 44.298 | .5 | m=5137 | as top
+orizaba | Pico de Orizaba | Orizaba; Citlaltépetl; Citlaltepetl | mx | 19.030 -97.268 | .1 | m=5636 | na top
+etna | Mount Etna | Etna; Mongibello | it | 37.751 14.994 | .9 | m=3357 | eu
+vesuvius | Vesuvius | Mount Vesuvius; Vesuvio | it | 40.821 14.426 | .9 | m=1281 | eu
+st-helens | Mount St Helens | Mount Saint Helens; St Helens; Mount St. Helens | us | 46.191 -122.196 | .6 | m=2549 range=cascades | na
+popocatepetl | Popocatépetl | Popocatepetl; Popo; El Popo | mx | 19.023 -98.622 | .3 | m=5426 | na
+cotopaxi | Cotopaxi | | ec | -0.677 -78.436 | .3 | m=5897 range=andes | sa
+mount-cameroon | Mount Cameroon | Fako; Mongo ma Ndemi | cm | 4.203 9.170 | .1 | m=4040 | af top
+paektu | Paektu | Paektusan; Baekdu; Baekdusan; Changbai; Changbaishan | kp cn | 41.993 128.077 | .05 | m=2744 | as top
+# ---------------- Seven Summits (others) & Oceania
+aconcagua | Aconcagua | Cerro Aconcagua | ar | -32.653 -70.011 | .6 | m=6961 range=andes | sa top seven
+denali | Denali | Mount McKinley; McKinley | us | 63.069 -151.007 | .5 | m=6190 range=alaska-range | na top seven
+vinson | Mount Vinson | Vinson; Vinson Massif | | -78.525 -85.617 | .2 | m=4892 range=ellsworth | an seven
+kosciuszko | Mount Kosciuszko | Kosciuszko; Kosciusko; Mount Kosciusko | au | -36.456 148.263 | .35 | m=2228 range=australian-alps | oc ~top seven
+puncak-jaya | Puncak Jaya | Carstensz Pyramid; Mount Carstensz; Carstensz | id | -4.079 137.158 | .2 | m=4884 | oc top seven
+wilhelm | Mount Wilhelm | Enduwa Kombuglu | pg | -5.780 145.030 | .05 | m=4509 | oc top ~seven
+aoraki | Aoraki / Mount Cook | Aoraki; Mount Cook; Aoraki/Mount Cook | nz | -43.595 170.142 | .35 | m=3724 range=southern-alps | oc top
+aspiring | Mount Aspiring | Tititea | nz | -44.384 168.728 | .05 | m=3033 range=southern-alps | oc
+# ---------------- Africa
+mount-kenya | Mount Kenya | Kirinyaga; Batian | ke | -0.152 37.308 | .4 | m=5199 | af top
+mount-stanley | Mount Stanley | Margherita Peak | cd ug | 0.386 29.872 | .05 | m=5109 range=rwenzori | af top
+meru | Mount Meru | Meru | tz | -3.247 36.748 | .05 | m=4562 | af
+ras-dashen | Ras Dashen | Ras Dejen; Ras Dashan | et | 13.236 38.372 | .05 | m=4550 range=simien | af top
+elgon | Mount Elgon | Elgon | ug ke | 1.134 34.525 | .05 | m=4321 | af
+toubkal | Toubkal | Jbel Toubkal; Jebel Toubkal | ma | 31.060 -7.915 | .15 | m=4167 range=atlas | af top
+table-mountain | Table Mountain | Hoerikwaggo | za | -33.963 18.404 | .7 | m=1085 | af
+thabana-ntlenyana | Thabana Ntlenyana | | ls | -29.468 29.267 | .05 | m=3482 range=drakensberg | af top
+mafadi | Mafadi | | za ls | -29.202 29.357 | .02 | m=3450 range=drakensberg | af top
+mulanje | Mount Mulanje | Mulanje; Sapitwa | mw | -15.950 35.600 | .05 | m=3002 | af top
+# ---------------- Andes & South America
+monte-pissis | Monte Pissis | Pissis | ar | -27.755 -68.798 | .02 | m=6793 range=andes | sa
+huascaran | Huascarán | Huascaran; Nevado Huascarán | pe | -9.122 -77.604 | .15 | m=6768 range=andes | sa top
+mercedario | Mercedario | Cerro Mercedario | ar | -31.979 -70.113 | .02 | m=6720 range=andes | sa
+llullaillaco | Llullaillaco | | ar cl | -24.720 -68.537 | .05 | m=6739 range=andes | sa
+yerupaja | Yerupajá | Yerupaja | pe | -10.266 -76.905 | .02 | m=6635 range=andes | sa
+tupungato | Tupungato | | ar cl | -33.358 -69.770 | .02 | m=6570 range=andes | sa
+sajama | Sajama | Nevado Sajama | bo | -18.108 -68.883 | .05 | m=6542 range=andes | sa top
+illimani | Illimani | | bo | -16.633 -67.783 | .05 | m=6438 range=andes | sa
+ausangate | Ausangate | | pe | -13.789 -71.230 | .02 | m=6384 range=andes | sa
+illampu | Illampu | | bo | -15.833 -68.567 | .02 | m=6368 range=andes | sa
+siula-grande | Siula Grande | | pe | -10.297 -76.887 | .05 | m=6344 range=andes | sa
+salkantay | Salkantay | Salcantay | pe | -13.334 -72.546 | .05 | m=6271 range=andes | sa
+huayna-potosi | Huayna Potosí | Huayna Potosi | bo | -16.264 -68.154 | .05 | m=6088 range=andes | sa
+alpamayo | Alpamayo | | pe | -8.880 -77.653 | .02 | m=5947 range=andes | sa
+cristobal-colon | Pico Cristóbal Colón | Cristobal Colon | co | 10.838 -73.687 | .02 | m=5730 range=sierra-nevada-de-santa-marta | sa ~top
+pico-bolivar | Pico Bolívar | Pico Bolivar | ve | 8.541 -71.046 | .02 | m=4978 range=andes | sa top
+fitz-roy | Fitz Roy | Monte Fitz Roy; Cerro Chaltén; Cerro Chalten | ar cl | -49.271 -73.043 | .15 | m=3405 range=andes | sa
+cerro-torre | Cerro Torre | | ar cl | -49.293 -73.098 | .05 | m=3128 range=andes | sa
+pico-da-neblina | Pico da Neblina | Neblina | br | 0.806 -66.006 | .02 | m=2995 | sa top
+roraima | Mount Roraima | Roraima; Roraima-tepui | ve br gy | 5.143 -60.762 | .15 | m=2810 | sa ~top
+# ---------------- North America & Caribbean
+logan | Mount Logan | Logan | ca | 60.567 -140.405 | .1 | m=5959 range=saint-elias | na top
+saint-elias | Mount Saint Elias | Mount St Elias; St Elias | us ca | 60.292 -140.931 | .02 | m=5489 range=saint-elias | na
+whitney | Mount Whitney | Whitney | us | 36.578 -118.292 | .2 | m=4421 range=sierra-nevada-us | na
+elbert | Mount Elbert | Elbert | us | 39.118 -106.445 | .05 | m=4401 range=rockies | na
+longs-peak | Longs Peak | Long's Peak | us | 40.255 -105.616 | .02 | m=4346 range=rockies | na
+pikes-peak | Pikes Peak | Pike's Peak | us | 38.841 -105.042 | .15 | m=4302 range=rockies | na
+grand-teton | Grand Teton | | us | 43.741 -110.802 | .1 | m=4199 range=rockies | na
+waddington | Mount Waddington | | ca | 51.374 -125.264 | .02 | m=4019 range=coast-mountains | na
+robson | Mount Robson | | ca | 53.110 -119.157 | .05 | m=3954 range=rockies | na
+assiniboine | Mount Assiniboine | | ca | 50.870 -115.651 | .02 | m=3618 range=rockies | na
+mitchell | Mount Mitchell | | us | 35.765 -82.265 | .02 | m=2037 range=appalachians | na
+washington | Mount Washington | | us | 44.271 -71.303 | .15 | m=1917 range=appalachians | na
+rushmore | Mount Rushmore | Rushmore | us | 43.879 -103.459 | .6 | m=1745 | na
+pico-duarte | Pico Duarte | | do | 19.023 -70.998 | .05 | m=3098 | na top
+blue-mountain-peak | Blue Mountain Peak | | jm | 18.047 -76.579 | .05 | m=2256 | na top
+# ---------------- Alps
+mont-blanc | Mont Blanc | Monte Bianco | fr it | 45.833 6.865 | .85 | m=4808 range=alps | eu top ~seven
+monte-rosa | Monte Rosa | Dufourspitze; Dufour Peak | ch it | 45.937 7.867 | .3 | m=4634 range=alps | eu top
+dom | Dom | | ch | 46.094 7.859 | .05 | m=4545 range=alps | eu
+weisshorn | Weisshorn | | ch | 46.101 7.716 | .05 | m=4506 range=alps | eu
+matterhorn | Matterhorn | Cervino; Mont Cervin | ch it | 45.976 7.658 | .85 | m=4478 range=alps | eu
+grandes-jorasses | Grandes Jorasses | | fr it | 45.869 6.986 | .05 | m=4208 range=alps | eu
+finsteraarhorn | Finsteraarhorn | | ch | 46.537 8.126 | .02 | m=4274 range=alps | eu
+jungfrau | Jungfrau | | ch | 46.537 7.962 | .45 | m=4158 range=alps | eu
+monch | Mönch | Monch; Moench | ch | 46.558 7.997 | .15 | m=4107 range=alps | eu
+barre-des-ecrins | Barre des Écrins | Barre des Ecrins; Écrins | fr | 44.922 6.360 | .02 | m=4102 range=alps | eu
+gran-paradiso | Gran Paradiso | | it | 45.517 7.267 | .1 | m=4061 range=alps | eu
+piz-bernina | Piz Bernina | Bernina | ch | 46.382 9.908 | .05 | m=4049 range=alps | eu
+eiger | Eiger | | ch | 46.578 8.005 | .55 | m=3967 range=alps | eu
+ortler | Ortler | Ortles | it | 46.509 10.545 | .02 | m=3905 range=alps | eu
+aiguille-du-midi | Aiguille du Midi | | fr | 45.879 6.887 | .15 | m=3842 range=alps | eu
+monviso | Monviso | Monte Viso | it | 44.667 7.090 | .05 | m=3841 range=alps | eu
+grossglockner | Grossglockner | Großglockner; Glockner | at | 47.074 12.694 | .15 | m=3798 range=alps | eu top
+wildspitze | Wildspitze | | at | 46.885 10.867 | .02 | m=3768 range=alps | eu
+marmolada | Marmolada | | it | 46.434 11.851 | .05 | m=3343 range=alps | eu
+tre-cime | Tre Cime di Lavaredo | Drei Zinnen; Three Peaks of Lavaredo | it | 46.619 12.305 | .1 | m=2999 range=alps | eu
+zugspitze | Zugspitze | | de at | 47.421 10.985 | .3 | m=2962 range=alps | eu top
+triglav | Triglav | | si | 46.378 13.837 | .1 | m=2864 range=alps | eu top
+pilatus | Pilatus | Mount Pilatus | ch | 46.979 8.255 | .1 | m=2128 range=alps | eu
+mont-ventoux | Mont Ventoux | Ventoux | fr | 44.174 5.279 | .35 | m=1909 | eu
+# ---------------- Pyrenees & Iberia
+aneto | Aneto | Pico de Aneto | es | 42.631 0.657 | .1 | m=3404 range=pyrenees | eu
+monte-perdido | Monte Perdido | Mont Perdu | es | 42.675 0.034 | .02 | m=3355 range=pyrenees | eu
+vignemale | Vignemale | Pique Longue | fr es | 42.774 -0.147 | .02 | m=3298 range=pyrenees | eu
+pic-du-midi | Pic du Midi de Bigorre | Pic du Midi | fr | 42.937 0.142 | .05 | m=2877 range=pyrenees | eu
+canigou | Canigou | Canigó; Pic du Canigou | fr | 42.519 2.457 | .05 | m=2784 range=pyrenees | eu
+coma-pedrosa | Coma Pedrosa | | ad | 42.592 1.444 | .02 | m=2942 range=pyrenees | eu top
+mulhacen | Mulhacén | Mulhacen | es | 37.053 -3.311 | .1 | m=3479 range=sierra-nevada-es | eu
+# ---------------- Caucasus
+dykh-tau | Dykh-Tau | Dykhtau | ru | 43.053 43.132 | .02 | m=5205 range=caucasus | eu
+shkhara | Shkhara | | ge ru | 43.000 43.113 | .02 | m=5193 range=caucasus | ~eu ~as top
+kazbek | Mount Kazbek | Kazbek; Mkinvartsveri; Kazbegi | ge ru | 42.697 44.518 | .1 | m=5054 range=caucasus | ~eu ~as
+ushba | Ushba | | ge | 43.125 42.672 | .02 | m=4710 range=caucasus | ~eu ~as
+bazarduzu | Bazardüzü | Bazarduzu | az ru | 41.221 47.858 | .02 | m=4466 range=caucasus | ~eu ~as top
+aragats | Mount Aragats | Aragats | am | 40.531 44.200 | .02 | m=4090 | as ~eu top
+# ---------------- rest of Europe
+olympus | Mount Olympus | Olympus; Olympos; Mytikas | gr | 40.086 22.358 | .7 | m=2917 | eu top
+athos | Mount Athos | Athos | gr | 40.157 24.326 | .2 | m=2033 | eu
+parnassus | Mount Parnassus | Parnassus; Parnassos | gr | 38.536 22.622 | .15 | m=2457 | eu
+musala | Musala | | bg | 42.180 23.585 | .02 | m=2925 range=rila | eu top
+korab | Korab | Golem Korab; Maja e Korabit | al mk | 41.791 20.546 | .02 | m=2764 | eu top
+corno-grande | Corno Grande | Gran Sasso | it | 42.469 13.566 | .05 | m=2912 range=apennines | eu
+gerlach | Gerlachovský štít | Gerlach; Gerlachovsky stit; Gerlach Peak | sk | 49.164 20.134 | .02 | m=2655 range=carpathians | eu top
+rysy | Rysy | | pl sk | 49.179 20.088 | .05 | m=2501 range=carpathians | eu top
+moldoveanu | Moldoveanu | | ro | 45.601 24.736 | .02 | m=2544 range=carpathians | eu top
+hoverla | Hoverla | Goverla | ua | 48.160 24.500 | .02 | m=2061 range=carpathians | eu top
+snezka | Sněžka | Snezka; Śnieżka; Sniezka; Schneekoppe | cz pl | 50.736 15.740 | .02 | m=1603 range=sudetes | eu top
+brocken | Brocken | | de | 51.800 10.616 | .05 | m=1141 range=harz | eu
+galdhopiggen | Galdhøpiggen | Galdhopiggen | no | 61.636 8.312 | .05 | m=2469 range=scandinavian | eu top
+kebnekaise | Kebnekaise | | se | 67.900 18.517 | .05 | m=2097 range=scandinavian | eu top
+# ---------------- UK & Ireland
+ben-nevis | Ben Nevis | Nevis | gb | 56.797 -5.004 | .9 | m=1345 range=grampians | eu sco top three
+ben-macdui | Ben Macdui | Beinn Macduibh | gb | 57.070 -3.669 | .25 | m=1309 range=cairngorms | eu sco
+cairn-gorm | Cairn Gorm | Cairngorm | gb | 57.117 -3.643 | .3 | m=1245 range=cairngorms | eu sco
+ben-lawers | Ben Lawers | | gb | 56.545 -4.221 | .1 | m=1214 range=grampians | eu sco
+schiehallion | Schiehallion | | gb | 56.667 -4.098 | .1 | m=1083 range=grampians | eu sco
+ben-lomond | Ben Lomond | | gb | 56.190 -4.633 | .3 | m=974 | eu sco
+snowdon | Snowdon | Yr Wyddfa; Snowdon/Yr Wyddfa; Mount Snowdon | gb | 53.069 -4.076 | .9 | m=1085 range=snowdonia | eu wal three ~top
+carnedd-llewelyn | Carnedd Llewelyn | | gb | 53.160 -3.971 | .05 | m=1064 range=snowdonia | eu wal
+tryfan | Tryfan | | gb | 53.115 -3.998 | .1 | m=917 range=snowdonia | eu wal
+cadair-idris | Cadair Idris | Cader Idris; Penygadair | gb | 52.700 -3.909 | .25 | m=893 | eu wal
+pen-y-fan | Pen y Fan | Pen-y-Fan | gb | 51.884 -3.437 | .4 | m=886 range=brecon-beacons | eu wal
+scafell-pike | Scafell Pike | | gb | 54.454 -3.212 | .8 | m=978 range=cumbrian | eu eng three ~top
+helvellyn | Helvellyn | | gb | 54.527 -3.016 | .45 | m=950 range=cumbrian | eu eng
+skiddaw | Skiddaw | | gb | 54.651 -3.148 | .3 | m=931 range=cumbrian | eu eng
+great-gable | Great Gable | | gb | 54.482 -3.219 | .15 | m=899 range=cumbrian | eu eng
+cross-fell | Cross Fell | | gb | 54.703 -2.487 | .1 | m=893 range=pennines | eu eng
+cheviot | The Cheviot | Cheviot | gb | 55.478 -2.146 | .1 | m=815 range=cheviots | eu eng
+whernside | Whernside | | gb | 54.228 -2.403 | .1 | m=736 range=pennines | eu eng
+ingleborough | Ingleborough | | gb | 54.166 -2.398 | .15 | m=723 range=pennines | eu eng
+pen-y-ghent | Pen-y-ghent | Pen y Ghent; Penyghent | gb | 54.156 -2.249 | .15 | m=694 range=pennines | eu eng
+kinder-scout | Kinder Scout | | gb | 53.385 -1.873 | .2 | m=636 range=pennines | eu eng
+slieve-donard | Slieve Donard | | gb | 54.180 -5.921 | .2 | m=850 range=mourne | eu ni irl ~top
+carrauntoohil | Carrauntoohil | Corrán Tuathail; Carrantuohill | ie | 52.000 -9.743 | .2 | m=1038 | eu irl top
+lugnaquilla | Lugnaquilla | | ie | 52.967 -6.464 | .05 | m=925 | eu irl
+croagh-patrick | Croagh Patrick | The Reek | ie | 53.760 -9.658 | .25 | m=764 | eu irl
+errigal | Errigal | | ie | 55.034 -8.113 | .1 | m=751 | eu irl

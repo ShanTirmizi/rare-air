@@ -1,0 +1,148 @@
+# slug | name | aliases | coastal countries ~ (coasts of overseas territories / tiny or disputed stretches) | lat lon | fam | props (type, partOf) | tags (continent it lies off)
+# ---------------- oceans
+pacific | Pacific Ocean | Pacific; the Pacific | us ca mx gt sv ni cr pa co ec pe cl ru jp ph id pg au nz fj ki mh fm nr pw sb to tv vu ws tw ~ fr gb kr cn | 0.0 -160.0 | .99 | type=ocean |
+atlantic | Atlantic Ocean | Atlantic; the Atlantic | gb ie fr es pt ma mr sn gm gw gn sl lr ci gh tg bj ng cm gq ga cg cd ao na za br uy ar gy sr ve us ca is no bs cu ht do bb ag lc vc gd tt dm kn cv st ~ dk nl | 0.0 -30.0 | .99 | type=ocean |
+indian | Indian Ocean | Indian | za mz tz ke so mg mu sc km mv lk in pk ir om ye bd mm th my id au tl ~ fr gb | -20.0 80.0 | .95 | type=ocean |
+arctic | Arctic Ocean | Arctic | ru ca us no dk ~ is | 85.0 0.0 | .9 | type=ocean |
+southern | Southern Ocean | Antarctic Ocean | | -65.0 0.0 | .6 | type=ocean |
+# ---------------- Atlantic & Europe
+mediterranean | Mediterranean Sea | Mediterranean; the Med | es fr mc it si hr ba me al gr tr cy sy lb il ps eg ly tn dz ma mt ~ gb | 35.0 18.0 | .95 | type=sea partOf=atlantic | eu af as
+adriatic | Adriatic Sea | Adriatic | it si hr ba me al | 43.0 15.0 | .6 | type=sea partOf=mediterranean | eu
+aegean | Aegean Sea | Aegean | gr tr | 39.0 25.0 | .6 | type=sea partOf=mediterranean | eu ~as
+ionian | Ionian Sea | Ionian | it gr al | 38.0 19.0 | .35 | type=sea partOf=mediterranean | eu
+tyrrhenian | Tyrrhenian Sea | Tyrrhenian | it fr | 40.0 12.0 | .3 | type=sea partOf=mediterranean | eu
+ligurian | Ligurian Sea | Ligurian | it fr mc | 43.5 9.0 | .2 | type=sea partOf=mediterranean | eu
+balearic | Balearic Sea | | es | 40.5 2.0 | .1 | type=sea partOf=mediterranean | eu
+alboran | Alboran Sea | Alborán Sea | es ma dz | 35.9 -3.5 | .1 | type=sea partOf=mediterranean | eu af
+gulf-of-lion | Gulf of Lion | Golfe du Lion; Gulf of Lions | fr | 43.0 4.0 | .1 | type=gulf partOf=mediterranean | eu
+gulf-of-corinth | Gulf of Corinth | Corinthian Gulf | gr | 38.2 22.5 | .1 | type=gulf partOf=ionian | eu
+bay-of-naples | Bay of Naples | Gulf of Naples; Golfo di Napoli | it | 40.75 14.2 | .2 | type=bay partOf=tyrrhenian | eu
+gulf-of-sidra | Gulf of Sidra | Gulf of Sirte; Gulf of Sirt | ly | 31.5 18.5 | .1 | type=gulf partOf=mediterranean | af
+sea-of-marmara | Sea of Marmara | Marmara Sea; Marmara | tr | 40.7 28.2 | .3 | type=sea partOf=mediterranean | eu as
+black-sea | Black Sea | | ua ru ge tr bg ro | 43.4 34.0 | .85 | type=sea partOf=mediterranean | eu as
+sea-of-azov | Sea of Azov | Azov | ru ua | 46.0 36.5 | .35 | type=sea partOf=black-sea | eu
+north-sea | North Sea | German Ocean | gb no dk de nl be fr | 56.0 3.0 | .85 | type=sea partOf=atlantic | eu
+wadden-sea | Wadden Sea | Waddenzee; Wattenmeer | nl de dk | 53.8 7.5 | .1 | type=sea partOf=north-sea | eu
+skagerrak | Skagerrak | | no se dk | 57.8 9.0 | .2 | type=strait partOf=north-sea | eu
+kattegat | Kattegat | | dk se | 56.8 11.5 | .2 | type=strait partOf=baltic | eu
+oresund | Øresund | Oresund; Öresund; The Sound | dk se | 55.7 12.7 | .3 | type=strait partOf=baltic | eu
+baltic | Baltic Sea | Baltic | se fi ru ee lv lt pl de dk | 58.0 20.0 | .8 | type=sea partOf=atlantic | eu
+gulf-of-bothnia | Gulf of Bothnia | Bothnian Gulf | se fi | 63.0 20.0 | .2 | type=gulf partOf=baltic | eu
+gulf-of-finland | Gulf of Finland | | fi ru ee | 59.8 26.0 | .2 | type=gulf partOf=baltic | eu
+gulf-of-riga | Gulf of Riga | | lv ee | 57.5 23.5 | .1 | type=gulf partOf=baltic | eu
+norwegian-sea | Norwegian Sea | | no is ~ dk | 69.0 5.0 | .3 | type=sea partOf=atlantic | eu
+irish-sea | Irish Sea | | gb ie | 53.7 -5.0 | .6 | type=sea partOf=atlantic | eu
+celtic-sea | Celtic Sea | | gb ie fr | 50.5 -7.5 | .2 | type=sea partOf=atlantic | eu
+english-channel | English Channel | The Channel; La Manche | gb fr | 50.2 -2.0 | .85 | type=channel partOf=atlantic | eu
+strait-of-dover | Strait of Dover | Dover Strait; Straits of Dover; Pas de Calais | gb fr | 51.0 1.45 | .55 | type=strait partOf=english-channel | eu
+the-solent | The Solent | Solent | gb | 50.77 -1.3 | .3 | type=strait partOf=english-channel | eu
+bristol-channel | Bristol Channel | | gb | 51.3 -3.8 | .3 | type=channel partOf=celtic-sea | eu
+north-channel | North Channel | Straits of Moyle | gb | 55.2 -5.8 | .15 | type=strait partOf=irish-sea | eu
+st-georges-channel | St George's Channel | Saint George's Channel | gb ie | 52.0 -6.0 | .1 | type=strait partOf=irish-sea | eu
+menai-strait | Menai Strait | Afon Menai | gb | 53.2 -4.2 | .15 | type=strait partOf=irish-sea | eu
+pentland-firth | Pentland Firth | | gb | 58.7 -3.1 | .1 | type=strait partOf=atlantic | eu
+firth-of-forth | Firth of Forth | | gb | 56.05 -3.0 | .3 | type=estuary partOf=north-sea | eu
+firth-of-clyde | Firth of Clyde | | gb | 55.6 -5.0 | .15 | type=estuary partOf=atlantic | eu
+solway-firth | Solway Firth | Solway | gb | 54.85 -3.5 | .15 | type=estuary partOf=irish-sea | eu
+the-minch | The Minch | Minch; North Minch | gb | 58.0 -6.0 | .1 | type=strait partOf=atlantic | eu
+moray-firth | Moray Firth | | gb | 57.7 -3.8 | .15 | type=bay partOf=north-sea | eu
+the-wash | The Wash | Wash | gb | 52.95 0.3 | .2 | type=bay partOf=north-sea | eu
+humber | Humber | Humber Estuary | gb | 53.65 -0.3 | .3 | type=estuary partOf=north-sea | eu
+morecambe-bay | Morecambe Bay | | gb | 54.1 -3.0 | .2 | type=bay partOf=irish-sea | eu
+cardigan-bay | Cardigan Bay | Bae Ceredigion | gb | 52.4 -4.3 | .2 | type=bay partOf=irish-sea | eu
+galway-bay | Galway Bay | | ie | 53.2 -9.2 | .15 | type=bay partOf=atlantic | eu
+bay-of-biscay | Bay of Biscay | Golfe de Gascogne; Golfo de Vizcaya; Biscay | fr es | 45.0 -4.0 | .55 | type=bay partOf=atlantic | eu
+strait-of-gibraltar | Strait of Gibraltar | Straits of Gibraltar | es ma ~ gb | 35.95 -5.6 | .8 | type=strait partOf=atlantic | eu af
+bosphorus | Bosphorus | Bosporus; Istanbul Strait | tr | 41.1 29.05 | .65 | type=strait partOf=black-sea | eu as
+dardanelles | Dardanelles | Çanakkale Strait; Hellespont | tr | 40.2 26.4 | .5 | type=strait partOf=mediterranean | eu as
+strait-of-messina | Strait of Messina | Stretto di Messina | it | 38.2 15.6 | .3 | type=strait partOf=mediterranean | eu
+strait-of-bonifacio | Strait of Bonifacio | | fr it | 41.3 9.2 | .1 | type=strait partOf=mediterranean | eu
+strait-of-otranto | Strait of Otranto | | it al | 40.2 19.0 | .1 | type=strait partOf=mediterranean | eu
+strait-of-sicily | Strait of Sicily | Sicilian Channel; Channel of Sicily | it tn | 37.2 11.2 | .1 | type=strait partOf=mediterranean | eu af
+gulf-of-guinea | Gulf of Guinea | | lr ci gh tg bj ng cm gq ga st | 2.0 3.0 | .35 | type=gulf partOf=atlantic | af
+sargasso-sea | Sargasso Sea | Sargasso | ~ gb | 28.0 -60.0 | .3 | type=sea partOf=atlantic | na
+caribbean | Caribbean Sea | Caribbean | mx bz gt hn ni cr pa co ve cu jm ht do ag kn dm lc vc gd bb tt ~ us gb fr nl | 15.0 -75.0 | .85 | type=sea partOf=atlantic | na ~sa
+gulf-of-mexico | Gulf of Mexico | Gulf of America; Golfo de México | us mx cu | 25.0 -90.0 | .8 | type=gulf partOf=atlantic | na
+straits-of-florida | Straits of Florida | Florida Straits; Florida Strait | us cu bs | 24.0 -80.5 | .15 | type=strait partOf=gulf-of-mexico | na
+chesapeake-bay | Chesapeake Bay | Chesapeake | us | 38.0 -76.2 | .3 | type=bay partOf=atlantic | na
+bay-of-fundy | Bay of Fundy | Fundy | ca ~ us | 45.0 -65.5 | .25 | type=bay partOf=atlantic | na
+gulf-of-st-lawrence | Gulf of St Lawrence | Gulf of Saint Lawrence; Golfe du Saint-Laurent | ca | 48.0 -62.0 | .2 | type=gulf partOf=atlantic | na
+labrador-sea | Labrador Sea | | ca dk | 58.0 -55.0 | .1 | type=sea partOf=atlantic | na
+rio-de-la-plata | Río de la Plata | River Plate; Rio de la Plata; Plate | ar uy | -35.0 -57.0 | .35 | type=estuary partOf=atlantic | sa
+denmark-strait | Denmark Strait | | is dk | 67.0 -25.0 | .05 | type=strait partOf=atlantic | na ~eu
+# ---------------- Arctic
+barents-sea | Barents Sea | Barents | ru no | 75.0 40.0 | .3 | type=sea partOf=arctic | eu
+white-sea | White Sea | | ru | 65.5 38.0 | .15 | type=sea partOf=arctic | eu
+kara-sea | Kara Sea | | ru | 75.0 70.0 | .1 | type=sea partOf=arctic | as ~eu
+laptev-sea | Laptev Sea | | ru | 76.0 125.0 | .1 | type=sea partOf=arctic | as
+east-siberian-sea | East Siberian Sea | | ru | 72.0 163.0 | .05 | type=sea partOf=arctic | as
+chukchi-sea | Chukchi Sea | | ru us | 69.0 -171.0 | .05 | type=sea partOf=arctic | as na
+beaufort-sea | Beaufort Sea | | us ca | 72.0 -140.0 | .15 | type=sea partOf=arctic | na
+greenland-sea | Greenland Sea | | dk no | 76.0 -5.0 | .1 | type=sea partOf=arctic | na ~eu
+baffin-bay | Baffin Bay | | ca dk | 73.0 -66.0 | .2 | type=bay partOf=arctic | na
+hudson-bay | Hudson Bay | | ca | 60.0 -86.0 | .5 | type=bay partOf=arctic | na
+davis-strait | Davis Strait | | ca dk | 66.0 -57.0 | .05 | type=strait partOf=atlantic | na
+bering-strait | Bering Strait | | ru us | 65.8 -169.0 | .55 | type=strait partOf=pacific | as na
+# ---------------- Pacific
+bering-sea | Bering Sea | | ru us | 58.0 -178.0 | .4 | type=sea partOf=pacific | as na
+gulf-of-alaska | Gulf of Alaska | | us | 57.0 -145.0 | .2 | type=gulf partOf=pacific | na
+gulf-of-california | Gulf of California | Sea of Cortez; Sea of Cortés; Mar de Cortés | mx | 28.0 -112.0 | .3 | type=gulf partOf=pacific | na
+san-francisco-bay | San Francisco Bay | SF Bay | us | 37.7 -122.3 | .4 | type=bay partOf=pacific | na
+puget-sound | Puget Sound | | us | 47.6 -122.45 | .2 | type=sound partOf=pacific | na
+golden-gate | Golden Gate | | us | 37.81 -122.48 | .3 | type=strait partOf=pacific | na
+strait-of-juan-de-fuca | Strait of Juan de Fuca | Juan de Fuca Strait | us ca | 48.25 -124.0 | .1 | type=strait partOf=pacific | na
+sea-of-okhotsk | Sea of Okhotsk | Okhotsk | ru jp | 53.0 150.0 | .3 | type=sea partOf=pacific | as
+sea-of-japan | Sea of Japan | East Sea | jp kr kp ru | 40.0 135.0 | .5 | type=sea partOf=pacific | as
+korea-strait | Korea Strait | Tsushima Strait | kr jp | 34.0 129.0 | .1 | type=strait partOf=sea-of-japan | as
+yellow-sea | Yellow Sea | Huang Hai; West Sea | cn kp kr | 35.0 123.0 | .4 | type=sea partOf=pacific | as
+bohai-sea | Bohai Sea | Bo Hai; Bohai; Gulf of Chihli | cn | 38.7 119.5 | .1 | type=sea partOf=yellow-sea | as
+east-china-sea | East China Sea | | cn tw jp kr | 29.0 125.0 | .4 | type=sea partOf=pacific | as
+taiwan-strait | Taiwan Strait | Formosa Strait | cn tw | 24.0 119.5 | .3 | type=strait partOf=pacific | as
+south-china-sea | South China Sea | | cn tw ph my bn id vn th kh sg | 12.0 114.0 | .65 | type=sea partOf=pacific | as
+gulf-of-thailand | Gulf of Thailand | Gulf of Siam | th kh vn my | 9.5 102.0 | .3 | type=gulf partOf=south-china-sea | as
+gulf-of-tonkin | Gulf of Tonkin | Beibu Gulf | vn cn | 20.0 107.5 | .15 | type=gulf partOf=south-china-sea | as
+ha-long-bay | Ha Long Bay | Halong Bay; Vịnh Hạ Long | vn | 20.9 107.2 | .35 | type=bay partOf=gulf-of-tonkin | as
+manila-bay | Manila Bay | | ph | 14.5 120.75 | .1 | type=bay partOf=south-china-sea | as
+seto-inland-sea | Seto Inland Sea | Inland Sea; Seto Naikai | jp | 34.2 133.0 | .2 | type=sea partOf=pacific | as
+tsugaru-strait | Tsugaru Strait | | jp | 41.5 140.5 | .05 | type=strait partOf=pacific | as
+tokyo-bay | Tokyo Bay | | jp | 35.5 139.8 | .15 | type=bay partOf=pacific | as
+philippine-sea | Philippine Sea | | ph jp tw ~ us | 20.0 130.0 | .15 | type=sea partOf=pacific | as
+celebes-sea | Celebes Sea | Sulawesi Sea | ph id my | 3.5 122.0 | .1 | type=sea partOf=pacific | as
+java-sea | Java Sea | | id | -5.0 111.0 | .15 | type=sea partOf=pacific | as
+strait-of-malacca | Strait of Malacca | Straits of Malacca; Malacca Strait | my id ~ th | 3.0 100.5 | .45 | type=strait partOf=indian | as
+singapore-strait | Singapore Strait | Strait of Singapore | sg my id | 1.2 104.0 | .1 | type=strait partOf=south-china-sea | as
+sunda-strait | Sunda Strait | | id | -6.0 105.8 | .1 | type=strait partOf=indian | as
+coral-sea | Coral Sea | | au pg sb vu ~ fr | -18.0 155.0 | .4 | type=sea partOf=pacific | oc
+tasman-sea | Tasman Sea | Tasman | au nz | -40.0 160.0 | .45 | type=sea partOf=pacific | oc
+bass-strait | Bass Strait | | au | -39.8 146.0 | .25 | type=strait partOf=tasman-sea | oc
+cook-strait | Cook Strait | Te Moana-o-Raukawa | nz | -41.2 174.5 | .2 | type=strait partOf=pacific | oc
+torres-strait | Torres Strait | | au pg | -10.0 142.5 | .15 | type=strait partOf=pacific | oc
+botany-bay | Botany Bay | | au | -34.0 151.2 | .25 | type=bay partOf=tasman-sea | oc
+port-phillip | Port Phillip | Port Phillip Bay | au | -38.1 144.9 | .1 | type=bay partOf=bass-strait | oc
+bay-of-plenty | Bay of Plenty | Te Moana-a-Toi | nz | -37.7 176.7 | .1 | type=bay partOf=pacific | oc
+drake-passage | Drake Passage | Mar de Hoces | cl ar | -58.5 -65.0 | .4 | type=strait partOf=southern | sa ~an
+strait-of-magellan | Strait of Magellan | Estrecho de Magallanes; Magellan Strait | cl ~ ar | -53.5 -70.5 | .45 | type=strait partOf=pacific | sa
+beagle-channel | Beagle Channel | Canal Beagle | cl ar | -54.9 -68.0 | .15 | type=channel partOf=pacific | sa
+# ---------------- Indian Ocean
+red-sea | Red Sea | | eg sd er dj sa ye il jo | 20.0 38.5 | .8 | type=sea partOf=indian | af as
+gulf-of-aqaba | Gulf of Aqaba | Gulf of Eilat | eg il jo sa | 28.7 34.7 | .2 | type=gulf partOf=red-sea | as af
+gulf-of-suez | Gulf of Suez | | eg | 29.0 32.8 | .1 | type=gulf partOf=red-sea | af as
+bab-el-mandeb | Bab-el-Mandeb | Bab al-Mandab; Bab el-Mandeb | ye dj er | 12.6 43.3 | .3 | type=strait partOf=red-sea | as af
+gulf-of-aden | Gulf of Aden | | ye dj so | 12.5 48.0 | .35 | type=gulf partOf=arabian-sea | as af
+persian-gulf | Persian Gulf | Arabian Gulf; The Gulf | ir iq kw sa bh qa ae om | 26.5 52.0 | .7 | type=gulf partOf=arabian-sea | as
+strait-of-hormuz | Strait of Hormuz | Hormuz | ir om | 26.6 56.4 | .55 | type=strait partOf=persian-gulf | as
+gulf-of-oman | Gulf of Oman | Sea of Oman | om ae ir | 25.0 58.5 | .3 | type=gulf partOf=arabian-sea | as
+arabian-sea | Arabian Sea | | in pk ir om ye so ~ mv | 15.0 65.0 | .55 | type=sea partOf=indian | as ~af
+bay-of-bengal | Bay of Bengal | | in bd mm lk | 15.0 88.0 | .6 | type=bay partOf=indian | as
+andaman-sea | Andaman Sea | | mm th my id in | 10.0 96.0 | .2 | type=sea partOf=indian | as
+palk-strait | Palk Strait | | in lk | 10.0 79.8 | .1 | type=strait partOf=bay-of-bengal | as
+mozambique-channel | Mozambique Channel | | mz mg km ~ fr | -18.0 41.0 | .3 | type=channel partOf=indian | af
+timor-sea | Timor Sea | | tl id au | -11.0 128.0 | .15 | type=sea partOf=indian | oc ~as
+arafura-sea | Arafura Sea | | au id pg | -9.5 135.0 | .1 | type=sea partOf=pacific | oc ~as
+gulf-of-carpentaria | Gulf of Carpentaria | Carpentaria | au | -14.0 139.0 | .25 | type=gulf partOf=arafura-sea | oc
+great-australian-bight | Great Australian Bight | | au | -34.0 130.0 | .2 | type=bay partOf=indian | oc
+# ---------------- Southern Ocean
+weddell-sea | Weddell Sea | | | -73.0 -45.0 | .1 | type=sea partOf=southern | an
+ross-sea | Ross Sea | | | -75.0 -175.0 | .15 | type=sea partOf=southern | an
+# ---------------- the Caspian is a lake, but also called a sea
+caspian | Caspian Sea | Caspian | ru kz tm ir az | 41.5 50.5 | .85 | type=sea | as ~eu

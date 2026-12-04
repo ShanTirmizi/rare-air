@@ -1,0 +1,41 @@
+{
+  "name": "fun-games",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5190",
+    "build": "tsc --noEmit && vite build",
+    "shapes": "tsx scripts/build-shapes.ts",
+    "validate": "tsx scripts/validate-physics.ts",
+    "rank": "tsx scripts/rank.ts",
+    "test:quiz": "node --import tsx --test src/quiz/tests/*.test.ts",
+    "quiz:fetch": "tsx scripts/quiz/fetch-sources.ts",
+    "quiz:data": "tsx scripts/quiz/build-data.ts",
+    "quiz:cities": "tsx scripts/quiz/build-cities.ts",
+    "quiz:physical": "tsx scripts/quiz/physical/gen.ts",
+    "quiz:survey": "tsx scripts/quiz/merge-survey.ts"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "convex": "^1.51.1",
+    "d3-geo": "^3.1.2",
+    "gsap": "^3.15.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "@types/topojson-client": "^3.1.5",
+    "flag-icons": "^7.6.0",
+    "i18n-iso-countries": "^7.14.0",
+    "puppeteer-core": "^26.0.0",
+    "topojson-client": "^3.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "world-atlas": "^2.0.2"
+  }
+}

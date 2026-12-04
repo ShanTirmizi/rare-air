@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0f1e3a" />
+    <title>Rare Air: the daily geography climb</title>
+    <meta name="description" content="Seven open geography prompts a day. Any right answer counts; the rarer yours is, the higher you climb." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        const t = localStorage.getItem('rare-air:theme');
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      } catch {}
+    </script>
+  </head>
+  <body data-screen="home">
+    <!-- The climb: sky, stars, cloud bank and mountain ridges, drawn by scene.ts. -->
+    <div id="scene" class="scene" aria-hidden="true">
+      <div class="sky"></div>
+      <canvas class="stars"></canvas>
+      <div class="ridges"></div>
+      <canvas class="sparks"></canvas>
+      <div class="grain"></div>
+    </div>
+
+    <header class="bar">
+      <a class="back" href="/index.html">Fun Games</a>
+      <button class="brand" id="homeBtn" aria-label="Rare Air: home">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 33 15 13l6 9 5-7 11 18Z" /><path class="flag" d="M26 15V5l7 3-7 3" /></svg>
+        <span>Rare Air</span>
+      </button>
+      <nav class="tools" aria-label="Settings">
+        <button id="helpBtn" class="tool" aria-label="How to play" title="How to play (?)">?</button>
+        <button id="soundBtn" class="tool" aria-label="Sound" title="Sound (M)"></button>
+        <button id="themeBtn" class="tool" aria-label="Switch light or dark" title="Light or dark (T)"></button>
+      </nav>
+    </header>
+
+    <!-- Altimeter: where you are on today's climb. -->
+    <aside id="rail" class="rail" aria-label="Altitude"></aside>
+
+    <main id="main">
+      <!-- Home -->
+      <section id="home" class="screen">
+        <div class="hero">
+          <h1 class="title" id="title">Rare Air</h1>
+          <p class="lede">Seven prompts. Twenty-five seconds each. Any right answer counts, and the fewer people who'd think of yours, the higher you climb.</p>
+          <div class="today">
+            <button class="go" id="dailyBtn"><span id="dailyLabel">Start today's climb</span></button>
+            <p class="today-meta" id="dailyMeta"></p>
+          </div>
+        </div>
+
+        <div class="lower">
+          <section class="packs" aria-labelledby="packsHead">
+            <div class="row-head">
+              <h2 id="packsHead">Free climb</h2>
+              <div class="seg" id="tierSeg" role="radiogroup" aria-label="Difficulty"></div>
+            </div>
+            <div class="pack-grid" id="packs"></div>
+          </section>
+          <section class="side">
+            <button class="sprint" id="sprintBtn">
+              <b>Sprint</b>
+              <span>Sixty seconds, prompt after prompt. How high can you get?</span>
+              <i id="sprintBest"></i>
+            </button>
+            <div class="logbook" id="logbook"></div>
+          </section>
+        </div>
+        <p class="bank-note" id="bankNote"></p>
+      </section>
+
+      <!-- Play -->
+      <section id="play" class="screen" hidden>
+        <div class="play-top">
+          <button class="quiet" id="quitBtn">Leave</button>
+          <ol class="pips" id="pips" aria-label="Progress"></ol>
+          <div class="alt-read" aria-live="polite"><span id="altNum">0</span><small>m</small></div>
+        </div>
+
+        <div class="ask" id="ask">
+          <p class="ask-meta"><span id="askTheme"></span><span id="askTier" class="tier"></span></p>
+          <h2 class="prompt" id="prompt"></h2>
+          <form id="form" class="entry" autocomplete="off">
+            <input id="answer" type="text" enterkeyhint="go" spellcheck="false" autocapitalize="words" autocomplete="off" aria-label="Your answer" />
+            <button class="enter" id="goBtn" type="submit" aria-label="Submit answer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" /></svg>
+            </button>
+          </form>
+          <div class="clock" id="clock"><div class="burn"><i></i></div><span id="secs"></span></div>
+          <p class="say" id="say" aria-live="polite"></p>
+          <div class="offers" id="offers"></div>
+          <button class="quiet pass" id="passBtn" type="button">Skip this one <kbd>Esc</kbd></button>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <div class="stamp" id="stamp"><span class="stamp-name" id="stampName"></span><span class="stamp-pts" id="stampPts"></span></div>
+          <p class="verdict" id="verdict"></p>
+          <p class="aside" id="aside"></p>
+          <div class="others">
+            <div class="col">
+              <h3>Most people said</h3>
+              <ul class="chips" id="common"></ul>
+            </div>
+            <div class="col">
+              <h3>The rarest answers</h3>
+              <ul class="chips" id="rarest"></ul>
+            </div>
+          </div>
+          <details class="mapbox" id="mapbox">
+            <summary><span id="fitCount"></span> · see them on the map</summary>
+            <svg id="map" class="map" aria-label="Map of every answer that fits"></svg>
+          </details>
+          <button class="go small" id="nextBtn">Keep climbing <kbd>Enter</kbd></button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section id="done" class="screen" hidden>
+        <p class="done-kicker" id="doneKicker"></p>
+        <h2 class="done-alt"><span id="doneAlt">0</span><small>m</small></h2>
+        <p class="done-line" id="doneLine"></p>
+        <p class="done-pct" id="donePct"></p>
+        <svg class="log" id="log" aria-label="Your climb, prompt by prompt"></svg>
+        <ol class="finds" id="finds"></ol>
+        <div class="done-actions">
+          <button class="go small" id="shareBtn">Share your climb</button>
+          <button class="quiet" id="againBtn">Free climb</button>
+          <button class="quiet" id="homeBtn2">Home</button>
+        </div>
+        <p class="share-msg" id="shareMsg" aria-live="polite"></p>
+        <p class="next-climb" id="nextClimb"></p>
+      </section>
+    </main>
+
+    <dialog id="help" class="help">
+      <h2>How Rare Air works</h2>
+      <p>Each prompt has lots of right answers, like "Name a country that borders Germany". Type one. If it's right, you climb, and the less obvious your answer, the higher you go.</p>
+      <ul class="bands" id="bands"></ul>
+      <p>We estimate how rare an answer is from how well known each place is; nobody's answers are collected. Spelling slips are fixed for you, and when we're not sure what you meant, we ask.</p>
+      <p>A real place that doesn't fit ends the prompt with no climb. A typo, or the wrong sort of place (a city when we asked for a country), doesn't: just try again.</p>
+      <p>Answers that only fit on a technicality, like France for the Amazon (via French Guiana), still count as a short Detour.</p>
+      <p class="keys"><kbd>Enter</kbd> answer or carry on <kbd>Esc</kbd> skip <kbd>M</kbd> sound <kbd>T</kbd> light or dark</p>
+      <p class="small-print">Data: mledoze/countries (ODbL), World Bank (CC BY 4.0), Natural Earth (public domain), GeoNames (CC BY 4.0), Wikipedia pageviews. Flags: flag-icons (MIT).</p>
+      <form method="dialog"><button class="go small">Got it</button></form>
+    </dialog>
+
+    <script type="module" src="/src/quiz/main.ts"></script>
+  </body>
+</html>

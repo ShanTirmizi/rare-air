@@ -1,0 +1,172 @@
+// Choosing prompts: no repeats until a pool runs dry, a gentle rise in difficulty
+// through a run, a mix of themes, and a daily expedition that is the same for
+// everyone because it depends only on the date.
+import type { Prompt, Theme, Tier } from './types.ts';
+import { rng, type Rng } from './rng.ts';
+
+export const RUN_LENGTH = 7;
+export type ThemeChoice = Theme | 'all';
+export type TierChoice = Tier | 'mixed';
+
+/** The tier of each slot in a mixed run: two easy, three medium, two hard. */
+const MIXED: Tier[] = ['easy', 'easy', 'medium', 'medium', 'medium', 'hard', 'hard'];
+
+export function inPool(p: Prompt, theme: ThemeChoice, tier: TierChoice): boolean {
+  return (theme === 'all' || p.theme === theme) && (tier === 'mixed' || p.tier === tier);
+}
+
+export interface Draw {
+  prompts: Prompt[];
+  /** True if the pool ran out of unseen prompts and was started afresh. */
+  recycled: boolean;
+}
+
+/**
+ * Picks a run. `seen` is updated by the caller as prompts are played; here it is only
+ * read. If too few unseen prompts are left in a slot's pool, prompts the player has
+ * seen are allowed again (oldest-seen order doesn't matter: they're all "done").
+ */
+export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, seen: ReadonlySet<string>, r: Rng, length = RUN_LENGTH): Draw {
+  const slots = tier === 'mixed' ? (length === RUN_LENGTH ? MIXED : Array.from({ length }, (_, i) => MIXED[Math.floor((i * MIXED.length) / length)])) : Array<Tier>(length).fill(tier);
+  const chosen: Prompt[] = [];
+  const themeCount = new Map<Theme, number>();
+  let recycled = false;
+  for (const slotTier of slots) {
+    const base = bank.filter(p => inPool(p, theme, slotTier) && !chosen.includes(p));
+    let cands = base.filter(p => !seen.has(p.id));
+    if (!cands.length) {
+      recycled = true;
+      cands = base;
+    }
+    if (!cands.length) {
+      // This theme has nothing at this tier: borrow from the nearest tier.
+      cands = bank.filter(p => inPool(p, theme, 'mixed') && !chosen.includes(p));
+      const unseen = cands.filter(p => !seen.has(p.id));
+      if (unseen.length) cands = unseen;
+      cands.sort((a, b) => Math.abs(tierMid(slotTier) - a.d) - Math.abs(tierMid(slotTier) - b.d));
+      cands = cands.slice(0, 20);
+    }
+    if (!cands.length) break;
+    // Variety: with all themes, no theme twice in a row and at most twice per run.
+    if (theme === 'all') {
+      const prev = chosen[chosen.length - 1]?.theme;
+      const varied = cands.filter(p => p.theme !== prev && (themeCount.get(p.theme) ?? 0) < 2);
+      if (varied.length) cands = varied;
+    }
+    // Prefer themes that have more prompts, but not overwhelmingly: weight each prompt
+    // by 1/sqrt(size of its theme in the pool), so a 300-prompt theme doesn't crowd out
+    // a 30-prompt one.
+    const size = new Map<Theme, number>();
+    for (const p of cands) size.set(p.theme, (size.get(p.theme) ?? 0) + 1);
+    const w = cands.map(p => 1 / Math.sqrt(size.get(p.theme)!));
+    let x = r() * w.reduce((a, b) => a + b, 0);
+    let pick = cands[cands.length - 1];
+    for (let i = 0; i < cands.length; i++) {
+      x -= w[i];
+      if (x <= 0) { pick = cands[i]; break; }
+    }
+    chosen.push(pick);
+    themeCount.set(pick.theme, (themeCount.get(pick.theme) ?? 0) + 1);
+  }
+  // Rise gently within each tier block too.
+  const order = (t: Tier) => ['easy', 'medium', 'hard'].indexOf(t);
+  chosen.sort((a, b) => order(a.tier) - order(b.tier) || a.d - b.d);
+  // Within each tier, order by difficulty, but never put two prompts of one theme
+  // next to each other when another order avoids it (blocks are tiny: try them all).
+  if (theme === 'all') {
+    const out: Prompt[] = [];
+    for (const t of ['easy', 'medium', 'hard'] as Tier[]) {
+      const block = chosen.filter(p => p.tier === t);
+      let best = block, bestScore = Infinity;
+      for (const perm of permutations(block)) {
+        let score = 0;
+        perm.forEach((p, k) => {
+          const prev = k ? perm[k - 1] : out[out.length - 1];
+          if (prev && prev.theme === p.theme) score += 100;
+          for (let j = k + 1; j < perm.length; j++) if (perm[j].d < p.d) score += 1;
+        });
+        if (score < bestScore) { best = perm; bestScore = score; }
+      }
+      out.push(...best);
+    }
+    chosen.splice(0, chosen.length, ...out);
+  }
+  return { prompts: chosen, recycled };
+}
+
+const tierMid = (t: Tier) => (t === 'easy' ? 0.15 : t === 'medium' ? 0.38 : 0.6);
+
+/** Local calendar date, YYYY-MM-DD. The daily changes at the player's midnight. */
+export function today(now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+/** Expedition number: 1 on launch day. */
+export function dailyNumber(date: string): number {
+  const [y, m, d] = date.split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 1)) / 86400000) + 1;
+}
+
+/** The same seven prompts for everyone on a given date (independent of what they've seen). */
+export function drawDaily(bank: Prompt[], date: string): Prompt[] {
+  return drawRun(bank, 'all', 'mixed', new Set(), rng(`rare-air/daily/${date}`)).prompts;
+}
+
+// ------------------------------------------------------------------ memory
+
+const SEEN_KEY = 'rare-air:seen';
+
+export interface Store {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+}
+
+/** localStorage when it works (private modes can throw), else memory. */
+export function browserStore(): Store {
+  const mem = new Map<string, string>();
+  try {
+    const t = '__ra_test__';
+    localStorage.setItem(t, '1');
+    localStorage.removeItem(t);
+    return { get: k => localStorage.getItem(k), set: (k, v) => localStorage.setItem(k, v) };
+  } catch {
+    return { get: k => mem.get(k) ?? null, set: (k, v) => void mem.set(k, v) };
+  }
+}
+
+export class Seen {
+  private ids: Set<string>;
+  constructor(private store: Store) {
+    let list: string[] = [];
+    try { list = JSON.parse(store.get(SEEN_KEY) ?? '[]'); } catch { /* start afresh */ }
+    this.ids = new Set(Array.isArray(list) ? list : []);
+  }
+  get set(): ReadonlySet<string> {
+    return this.ids;
+  }
+  has(id: string) {
+    return this.ids.has(id);
+  }
+  add(id: string) {
+    this.ids.add(id);
+    this.save();
+  }
+  /** Forget a pool's prompts once it's used up, so it can start again. */
+  forget(ids: Iterable<string>) {
+    for (const id of ids) this.ids.delete(id);
+    this.save();
+  }
+  count(pool: Prompt[]) {
+    return pool.filter(p => this.ids.has(p.id)).length;
+  }
+  private save() {
+    this.store.set(SEEN_KEY, JSON.stringify([...this.ids]));
+  }
+}
+
+function permutations<T>(xs: T[]): T[][] {
+  if (xs.length <= 1) return [xs.slice()];
+  if (xs.length > 6) return [xs.slice()];
+  return xs.flatMap((x, i) => permutations([...xs.slice(0, i), ...xs.slice(i + 1)]).map(rest => [x, ...rest]));
+}

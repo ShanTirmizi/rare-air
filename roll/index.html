@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Roll Call</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage"></div>
+
+      <header class="brand">
+        <a class="back" href="/">Fun Games</a>
+        <h1>Roll Call</h1>
+        <p>Which country rolls down a hill best?</p>
+      </header>
+
+      <div id="caption" class="caption" aria-live="polite"></div>
+
+      <aside id="panel" class="panel">
+        <section>
+          <h2>Line-up <span id="count" class="muted"></span></h2>
+          <div id="chips" class="chips"></div>
+          <div class="search">
+            <input id="search" type="search" placeholder="Add a country…" autocomplete="off" />
+            <ul id="results" class="results" hidden></ul>
+          </div>
+          <div class="presets">
+            <button data-preset="giants">10 biggest</button>
+            <button data-preset="g20">G20</button>
+            <button data-preset="best">Best rollers</button>
+            <button data-preset="worst">Worst rollers</button>
+            <button data-preset="random">Random 8</button>
+            <button data-preset="clear">Clear</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Hill</h2>
+          <label class="row">Slope <output id="slopeOut"></output>
+            <input id="slope" type="range" min="4" max="35" step="0.5" />
+          </label>
+          <label class="row">Course
+            <select id="length">
+              <option value="20">20 m</option>
+              <option value="40">40 m</option>
+              <option value="80">80 m</option>
+            </select>
+          </label>
+        </section>
+
+        <section>
+          <h2>Start</h2>
+          <div class="seg" id="startSeg">
+            <button data-start="north">North up</button>
+            <button data-start="random">Random tilt</button>
+          </div>
+          <button id="reroll" class="ghost small" hidden>New random tilts</button>
+          <label class="row">Push <output id="pushOut"></output>
+            <input id="push" type="range" min="0" max="4" step="0.1" />
+          </label>
+        </section>
+
+        <section>
+          <h2>Physics</h2>
+          <div class="seg" id="modeSeg">
+            <button data-mode="upright">Stays upright</button>
+            <button data-mode="free">Free 3D</button>
+          </div>
+          <p class="hint" id="modeHint"></p>
+          <details>
+            <summary>Material</summary>
+            <label class="row">Thickness <output id="thickOut"></output>
+              <input id="thick" type="range" min="0.04" max="0.4" step="0.01" />
+            </label>
+            <label class="row">Grip <output id="fricOut"></output>
+              <input id="fric" type="range" min="0.2" max="1.5" step="0.05" />
+            </label>
+            <label class="row">Bounce <output id="bounceOut"></output>
+              <input id="bounce" type="range" min="0" max="0.6" step="0.05" />
+            </label>
+          </details>
+        </section>
+
+        <div class="go">
+          <button id="roll" class="primary">Roll!</button>
+          <button id="reset" class="ghost">Reset</button>
+        </div>
+        <button id="openRank" class="link">Full rankings and how it works →</button>
+      </aside>
+
+      <section id="board" class="board">
+        <h2>Standings</h2>
+        <ol id="rows"></ol>
+      </section>
+
+      <footer class="hud">
+        <button id="play" class="icon" aria-label="Play">▶</button>
+        <span id="clock" class="clock">0.00 s</span>
+        <div class="seg compact" id="speedSeg">
+          <button data-speed="0.25">¼×</button>
+          <button data-speed="0.5">½×</button>
+          <button data-speed="1">1×</button>
+          <button data-speed="3">3×</button>
+        </div>
+        <div class="seg compact" id="camSeg">
+          <button data-cam="chase">Chase</button>
+          <button data-cam="overview">Whole hill</button>
+          <button data-cam="orbit">Free cam</button>
+        </div>
+        <button id="labelsBtn" class="ghost small">Names</button>
+        <button id="panelBtn" class="ghost small mobile-only">Settings</button>
+      </footer>
+
+      <dialog id="rankDialog" class="rank">
+        <div class="rank-head">
+          <h2>The most rollable countries</h2>
+          <button id="closeRank" class="icon" aria-label="Close">✕</button>
+        </div>
+        <div class="rank-body">
+          <div class="rank-table">
+            <input id="rankSearch" type="search" placeholder="Find a country…" />
+            <table>
+              <thead>
+                <tr><th>#</th><th>Country</th><th title="0–100">Score</th><th title="Share of starts that reached the finish">Finished</th><th title="Slope above which it can't sit still in any orientation">Must-roll slope</th></tr>
+              </thead>
+              <tbody id="rankRows"></tbody>
+            </table>
+          </div>
+          <article class="method" id="method"></article>
+        </div>
+      </dialog>
+    </div>
+    <script type="module" src="/src/roll/main.ts"></script>
+  </body>
+</html>

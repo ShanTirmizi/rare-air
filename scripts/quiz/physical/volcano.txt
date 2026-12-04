@@ -1,0 +1,110 @@
+# slug | name | aliases | countries | lat lon | fam | props | tags
+# tags: continent, act (clearly active: eruptions in the last few centuries or ongoing unrest), ~act (dormant-or-active depending on definition), rof (Pacific Ring of Fire), ~rof
+# ---------------- Europe
+etna | Mount Etna | Etna; Mongibello | it | 37.751 14.994 | .9 | m=3357 active=true | eu act
+vesuvius | Vesuvius | Mount Vesuvius; Vesuvio | it | 40.821 14.426 | .9 | m=1281 active=true | eu act
+stromboli | Stromboli | | it | 38.789 15.213 | .45 | m=924 active=true | eu act
+vulcano | Vulcano | | it | 38.404 14.962 | .15 | m=500 active=true | eu act
+campi-flegrei | Campi Flegrei | Phlegraean Fields | it | 40.827 14.139 | .2 | m=458 active=true | eu act
+santorini | Santorini | Thera; Thira | gr | 36.404 25.396 | .35 | m=367 active=true | eu act
+hekla | Hekla | | is | 63.983 -19.666 | .3 | m=1491 active=true | eu act
+eyjafjallajokull | Eyjafjallajökull | Eyjafjallajokull; Eyjafjalla | is | 63.633 -19.633 | .5 | m=1651 active=true | eu act
+katla | Katla | | is | 63.633 -19.083 | .15 | m=1512 active=true | eu act
+grimsvotn | Grímsvötn | Grimsvotn | is | 64.416 -17.316 | .1 | m=1725 active=true | eu act
+bardarbunga | Bárðarbunga | Bardarbunga | is | 64.633 -17.516 | .05 | m=2009 active=true | eu act
+askja | Askja | | is | 65.033 -16.783 | .05 | m=1516 active=true | eu act
+fagradalsfjall | Fagradalsfjall | | is | 63.903 -22.273 | .15 | m=385 active=true | eu act
+laki | Laki | Lakagígar | is | 64.067 -18.233 | .1 | m=818 | eu ~act
+snaefellsjokull | Snæfellsjökull | Snaefellsjokull | is | 64.808 -23.776 | .05 | m=1446 | eu
+puy-de-dome | Puy de Dôme | Puy de Dome | fr | 45.772 2.964 | .1 | m=1465 | eu
+cumbre-vieja | Cumbre Vieja | Tajogaite | es | 28.570 -17.840 | .15 | m=1949 active=true | ~af ~eu act
+teide | Mount Teide | Teide; Pico del Teide; El Teide | es | 28.272 -16.642 | .45 | m=3715 | ~af ~eu ~act
+elbrus | Mount Elbrus | Elbrus; Elbruz | ru | 43.353 42.439 | .5 | m=5642 | eu
+# ---------------- Asia
+fuji | Mount Fuji | Fuji; Fujisan; Fuji-san; Fujiyama | jp | 35.361 138.728 | .9 | m=3776 active=true | as act rof
+sakurajima | Sakurajima | | jp | 31.585 130.657 | .15 | m=1117 active=true | as act rof
+aso | Mount Aso | Aso; Aso-san | jp | 32.884 131.104 | .05 | m=1592 active=true | as act rof
+unzen | Mount Unzen | Unzen; Unzen-dake | jp | 32.761 130.299 | .05 | m=1483 active=true | as act rof
+ontake | Mount Ontake | Ontake; Ontakesan | jp | 35.893 137.480 | .05 | m=3067 active=true | as act rof
+krakatoa | Krakatoa | Krakatau; Anak Krakatau | id | -6.102 105.423 | .7 | m=813 active=true | as act rof
+tambora | Mount Tambora | Tambora | id | -8.250 117.992 | .2 | m=2850 active=true | as act rof
+merapi | Mount Merapi | Merapi | id | -7.541 110.446 | .15 | m=2930 active=true | as act rof
+bromo | Mount Bromo | Bromo | id | -7.942 112.950 | .15 | m=2329 active=true | as act rof
+semeru | Semeru | Mount Semeru; Mahameru | id | -8.108 112.922 | .05 | m=3676 active=true | as act rof
+agung | Mount Agung | Agung | id | -8.343 115.508 | .1 | m=3031 active=true | as act rof
+rinjani | Mount Rinjani | Rinjani | id | -8.414 116.457 | .05 | m=3726 active=true | as act rof
+sinabung | Mount Sinabung | Sinabung | id | 3.170 98.392 | .05 | m=2460 active=true | as act rof
+kerinci | Mount Kerinci | Kerinci | id | -1.697 101.264 | .02 | m=3805 active=true | as act rof
+pinatubo | Mount Pinatubo | Pinatubo | ph | 15.130 120.350 | .3 | m=1486 active=true | as act rof
+mayon | Mayon | Mount Mayon | ph | 13.257 123.685 | .1 | m=2462 active=true | as act rof
+taal | Taal | Taal Volcano | ph | 14.002 120.993 | .05 | m=311 active=true | as act rof
+klyuchevskaya | Klyuchevskaya Sopka | Klyuchevskoy; Kliuchevskoi | ru | 56.056 160.642 | .05 | m=4754 active=true | as act rof
+paektu | Paektu | Paektusan; Baekdu; Baekdusan; Changbai; Changbaishan | kp cn | 41.993 128.077 | .05 | m=2744 | as ~act ~rof
+damavand | Mount Damavand | Damavand; Demavend | ir | 35.952 52.110 | .1 | m=5609 | as ~act
+ararat | Mount Ararat | Ararat; Ağrı Dağı; Agri Dagi; Masis | tr | 39.702 44.298 | .5 | m=5137 | as
+# ---------------- Africa
+kilimanjaro | Mount Kilimanjaro | Kilimanjaro; Kibo | tz | -3.068 37.356 | .9 | m=5895 | af ~act
+nyiragongo | Nyiragongo | Mount Nyiragongo | cd | -1.520 29.250 | .1 | m=3470 active=true | af act
+nyamuragira | Nyamuragira | Nyamulagira | cd | -1.408 29.200 | .02 | m=3058 active=true | af act
+ol-doinyo-lengai | Ol Doinyo Lengai | Oldoinyo Lengai | tz | -2.764 35.914 | .05 | m=2962 active=true | af act
+mount-cameroon | Mount Cameroon | Fako; Mongo ma Ndemi | cm | 4.203 9.170 | .1 | m=4040 active=true | af act
+erta-ale | Erta Ale | | et | 13.600 40.670 | .1 | m=613 active=true | af act
+pico-do-fogo | Pico do Fogo | Fogo | cv | 14.950 -24.350 | .02 | m=2829 active=true | af act
+karthala | Karthala | Mount Karthala; Kartala | km | -11.750 43.380 | .02 | m=2361 active=true | af act
+piton-de-la-fournaise | Piton de la Fournaise | | fr | -21.244 55.708 | .05 | m=2632 active=true | af act
+# ---------------- North & Central America, Caribbean
+mauna-loa | Mauna Loa | | us | 19.475 -155.608 | .4 | m=4169 active=true | oc ~na act
+kilauea | Kīlauea | Kilauea | us | 19.421 -155.287 | .4 | m=1247 active=true | oc ~na act
+mauna-kea | Mauna Kea | Maunakea | us | 19.821 -155.468 | .3 | m=4207 | oc ~na ~act
+haleakala | Haleakalā | Haleakala | us | 20.709 -156.253 | .1 | m=3055 | oc ~na ~act
+st-helens | Mount St Helens | Mount Saint Helens; St Helens; Mount St. Helens | us | 46.191 -122.196 | .6 | m=2549 active=true | na act rof
+rainier | Mount Rainier | Rainier; Tahoma | us | 46.853 -121.760 | .3 | m=4392 | na ~act rof
+shasta | Mount Shasta | Shasta | us | 41.409 -122.194 | .1 | m=4322 | na ~act rof
+hood | Mount Hood | Hood; Wy'east | us | 45.374 -121.696 | .1 | m=3429 | na ~act rof
+lassen | Lassen Peak | Mount Lassen; Lassen | us | 40.488 -121.505 | .05 | m=3187 active=true | na act rof
+yellowstone | Yellowstone Caldera | Yellowstone; Yellowstone Supervolcano | us | 44.430 -110.670 | .45 | m=2805 | na ~act
+popocatepetl | Popocatépetl | Popocatepetl; Popo; El Popo | mx | 19.023 -98.622 | .3 | m=5426 active=true | na act rof
+iztaccihuatl | Iztaccíhuatl | Iztaccihuatl; Iztaccíhuatl | mx | 19.179 -98.642 | .05 | m=5230 | na rof
+orizaba | Pico de Orizaba | Orizaba; Citlaltépetl; Citlaltepetl | mx | 19.030 -97.268 | .1 | m=5636 | na ~act rof
+colima | Volcán de Colima | Colima; Colima Volcano; Volcan de Colima | mx | 19.514 -103.620 | .05 | m=3850 active=true | na act rof
+paricutin | Parícutin | Paricutin | mx | 19.493 -102.251 | .1 | m=3170 | na ~rof
+fuego | Volcán de Fuego | Fuego; Volcan de Fuego | gt | 14.473 -90.880 | .1 | m=3763 active=true | na act rof
+pacaya | Pacaya | | gt | 14.381 -90.601 | .05 | m=2552 active=true | na act rof
+santa-maria | Santa María | Santa Maria; Santiaguito | gt | 14.756 -91.552 | .02 | m=3772 active=true | na act rof
+masaya | Masaya | Masaya Volcano | ni | 11.984 -86.161 | .05 | m=635 active=true | na act rof
+arenal | Arenal | Arenal Volcano | cr | 10.463 -84.703 | .15 | m=1670 active=true | na act rof
+irazu | Irazú | Irazu | cr | 9.979 -83.852 | .05 | m=3432 active=true | na act rof
+poas | Poás | Poas | cr | 10.200 -84.233 | .05 | m=2708 active=true | na act rof
+izalco | Izalco | Volcán de Izalco; Volcan de Izalco | sv | 13.813 -89.633 | .05 | m=1950 active=true | na act rof
+concepcion | Concepción | Concepcion; Volcán Concepción; Volcan Concepcion | ni | 11.538 -85.622 | .05 | m=1610 active=true | na act rof
+soufriere-hills | Soufrière Hills | Soufriere Hills | gb | 16.720 -62.180 | .15 | m=1050 active=true | na act
+la-soufriere | La Soufrière | La Soufriere | vc | 13.330 -61.180 | .05 | m=1234 active=true | na act
+pelee | Mount Pelée | Montagne Pelée; Mount Pelee; Pelée | fr | 14.809 -61.165 | .15 | m=1397 active=true | na act
+# ---------------- South America
+cotopaxi | Cotopaxi | | ec | -0.677 -78.436 | .3 | m=5897 active=true | sa act rof
+chimborazo | Chimborazo | | ec | -1.469 -78.817 | .2 | m=6263 | sa rof
+tungurahua | Tungurahua | | ec | -1.467 -78.442 | .05 | m=5023 active=true | sa act rof
+sangay | Sangay | | ec | -2.005 -78.341 | .02 | m=5230 active=true | sa act rof
+pichincha | Pichincha | Guagua Pichincha | ec | -0.171 -78.598 | .05 | m=4784 active=true | sa act rof
+nevado-del-ruiz | Nevado del Ruiz | Ruiz; Kumanday | co | 4.892 -75.324 | .1 | m=5321 active=true | sa act rof
+galeras | Galeras | | co | 1.220 -77.370 | .02 | m=4276 active=true | sa act rof
+el-misti | El Misti | Misti | pe | -16.294 -71.409 | .05 | m=5822 | sa ~act rof
+sabancaya | Sabancaya | | pe | -15.787 -71.857 | .02 | m=5976 active=true | sa act rof
+lascar | Láscar | Lascar | cl | -23.370 -67.730 | .02 | m=5592 active=true | sa act rof
+licancabur | Licancabur | | bo cl | -22.833 -67.883 | .05 | m=5916 | sa rof
+ojos-del-salado | Ojos del Salado | Nevado Ojos del Salado | ar cl | -27.109 -68.541 | .1 | m=6893 | sa ~act rof
+llullaillaco | Llullaillaco | | ar cl | -24.720 -68.537 | .05 | m=6739 active=true | sa act rof
+villarrica | Villarrica | Rucapillán | cl | -39.420 -71.930 | .1 | m=2847 active=true | sa act rof
+llaima | Llaima | | cl | -38.692 -71.729 | .02 | m=3125 active=true | sa act rof
+osorno | Osorno | Osorno Volcano | cl | -41.100 -72.493 | .05 | m=2652 | sa ~act rof
+calbuco | Calbuco | | cl | -41.330 -72.618 | .05 | m=2003 active=true | sa act rof
+# ---------------- Oceania & Antarctica
+ruapehu | Mount Ruapehu | Ruapehu | nz | -39.283 175.568 | .15 | m=2797 active=true | oc act rof
+ngauruhoe | Mount Ngauruhoe | Ngauruhoe | nz | -39.157 175.632 | .1 | m=2291 active=true | oc act rof
+tongariro | Mount Tongariro | Tongariro | nz | -39.130 175.642 | .1 | m=1978 active=true | oc act rof
+taranaki | Mount Taranaki | Taranaki; Mount Egmont; Egmont | nz | -39.296 174.063 | .1 | m=2518 | oc ~act rof
+whakaari | Whakaari / White Island | Whakaari; White Island | nz | -37.520 177.180 | .15 | m=321 active=true | oc act rof
+yasur | Mount Yasur | Yasur | vu | -19.532 169.447 | .05 | m=361 active=true | oc act rof
+rabaul | Rabaul | Tavurvur | pg | -4.271 152.203 | .02 | m=688 active=true | oc act rof
+hunga-tonga | Hunga Tonga–Hunga Haʻapai | Hunga Tonga; Hunga Ha'apai; Hunga Tonga-Hunga Ha'apai; Hunga Tonga Hunga Haapai | to | -20.545 -175.39 | .2 | active=true | oc act rof
+erebus | Mount Erebus | Erebus | | -77.530 167.170 | .2 | m=3794 active=true | an act ~rof

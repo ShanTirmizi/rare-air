@@ -1,0 +1,343 @@
+# slug | name | aliases | countries ~ lenient countries | lat lon | fam | props | tags
+# ---------------- UK
+thames | Thames | River Thames; Isis | gb | 51.6 -1.0 | .98 | km=346 to=north-sea | eu eng cap
+severn | Severn | River Severn; Hafren; Afon Hafren | gb | 52.4 -2.6 | .85 | km=354 to=bristol-channel | eu eng wal
+trent | Trent | River Trent | gb | 52.9 -1.3 | .65 | km=298 to=humber | eu eng
+mersey | Mersey | River Mersey | gb | 53.4 -2.7 | .75 | km=112 to=irish-sea | eu eng
+tyne | Tyne | River Tyne | gb | 54.97 -1.7 | .65 | km=118 to=north-sea | eu eng
+wear | Wear | River Wear | gb | 54.78 -1.6 | .35 | km=96 to=north-sea | eu eng
+tees | Tees | River Tees | gb | 54.55 -1.5 | .45 | km=137 to=north-sea | eu eng
+ouse | Ouse | River Ouse; Yorkshire Ouse | gb | 53.96 -1.1 | .45 | km=84 to=humber | eu eng
+great-ouse | Great Ouse | River Great Ouse | gb | 52.3 0.1 | .35 | km=230 to=the-wash | eu eng
+avon | Avon | River Avon; Warwickshire Avon; Shakespeare's Avon | gb | 52.19 -1.71 | .6 | km=154 to=severn | eu eng
+wye | Wye | River Wye; Afon Gwy | gb | 52.0 -2.8 | .45 | km=250 to=severn | eu eng wal ~border
+cam | Cam | River Cam; Granta | gb | 52.2 0.12 | .5 | km=64 to=great-ouse | eu eng
+tamar | Tamar | River Tamar | gb | 50.6 -4.3 | .4 | km=97 to=english-channel | eu eng
+exe | Exe | River Exe | gb | 50.8 -3.5 | .3 | km=96 to=english-channel | eu eng
+medway | Medway | River Medway | gb | 51.3 0.5 | .35 | km=113 to=thames | eu eng
+lea | Lea | River Lea; Lee; River Lee | gb | 51.65 -0.02 | .3 | km=68 to=thames | eu eng cap
+don-england | Don | River Don; Yorkshire Don | gb | 53.45 -1.3 | .3 | km=112 to=ouse | eu eng
+ribble | Ribble | River Ribble | gb | 53.85 -2.5 | .2 | km=121 to=irish-sea | eu eng
+dee-wales | Dee | River Dee; Afon Dyfrdwy | gb | 53.0 -3.0 | .4 | km=110 to=irish-sea | eu eng wal ~border
+tweed | Tweed | River Tweed | gb | 55.6 -2.4 | .5 | km=156 to=north-sea | eu sco eng ~border
+clyde | Clyde | River Clyde | gb | 55.8 -4.0 | .6 | km=176 to=firth-of-clyde | eu sco
+tay | Tay | River Tay | gb | 56.5 -3.6 | .5 | km=188 to=north-sea | eu sco
+spey | Spey | River Spey | gb | 57.4 -3.3 | .4 | km=172 to=moray-firth | eu sco
+forth | Forth | River Forth | gb | 56.12 -4.0 | .45 | km=47 to=firth-of-forth | eu sco
+dee-scotland | Dee | River Dee; Aberdeenshire Dee | gb | 57.05 -2.6 | .35 | km=140 to=north-sea | eu sco
+don-scotland | Don | River Don; Aberdeenshire Don | gb | 57.2 -2.5 | .25 | km=129 to=north-sea | eu sco
+ness | Ness | River Ness | gb | 57.45 -4.25 | .2 | km=10 to=moray-firth | eu sco
+taff | Taff | River Taff; Afon Taf | gb | 51.6 -3.3 | .4 | km=64 to=bristol-channel | eu wal ~cap
+usk | Usk | River Usk; Afon Wysg | gb | 51.8 -3.1 | .25 | km=125 to=bristol-channel | eu wal
+towy | Towy | River Towy; Tywi; Afon Tywi | gb | 51.9 -4.0 | .15 | km=120 to=carmarthen-bay | eu wal
+conwy | Conwy | River Conwy; Afon Conwy | gb | 53.1 -3.8 | .2 | km=55 to=irish-sea | eu wal
+teifi | Teifi | River Teifi; Afon Teifi | gb | 52.05 -4.4 | .15 | km=122 to=irish-sea | eu wal
+bann | Bann | River Bann | gb | 54.7 -6.5 | .3 | km=129 to=atlantic | eu ni
+lagan | Lagan | River Lagan | gb | 54.55 -6.0 | .3 | km=86 to=irish-sea | eu ni ~cap
+foyle | Foyle | River Foyle | gb ie | 54.9 -7.4 | .25 | to=atlantic | eu ni border
+erne | Erne | River Erne | gb ie | 54.4 -7.6 | .2 | to=atlantic | eu ni
+# ---------------- Ireland
+shannon | Shannon | River Shannon; Sionainn; An tSionainn | ie | 53.0 -8.0 | .7 | km=360 to=atlantic | eu
+liffey | Liffey | River Liffey; An Life | ie | 53.3 -6.4 | .6 | km=125 to=irish-sea | eu cap
+lee | Lee | River Lee | ie | 51.9 -8.7 | .2 | km=90 to=celtic-sea | eu
+boyne | Boyne | River Boyne | ie | 53.65 -6.6 | .35 | km=112 to=irish-sea | eu
+barrow | Barrow | River Barrow | ie | 52.6 -7.0 | .15 | km=192 to=celtic-sea | eu
+suir | Suir | River Suir | ie | 52.4 -7.7 | .1 | km=185 to=celtic-sea | eu
+corrib | Corrib | River Corrib | ie | 53.28 -9.05 | .15 | km=6 to=atlantic | eu
+# ---------------- France, Low Countries, Germany, Alps
+seine | Seine | River Seine | fr | 49.0 2.0 | .9 | km=777 to=english-channel | eu cap
+loire | Loire | River Loire | fr | 47.4 1.0 | .75 | km=1006 to=bay-of-biscay | eu
+rhone | Rhône | Rhone; River Rhône; Rotten | ch fr | 44.5 4.7 | .75 | km=813 to=mediterranean | eu
+garonne | Garonne | Garona | es fr | 44.5 0.3 | .55 | km=529 to=gironde | eu
+dordogne | Dordogne | | fr | 44.9 0.8 | .45 | km=483 to=gironde | eu
+marne | Marne | | fr | 48.95 3.5 | .4 | km=514 to=seine | eu
+somme | Somme | | fr | 49.9 2.3 | .45 | km=245 to=english-channel | eu
+moselle | Moselle | Mosel; Musel | fr lu de | 49.7 6.6 | .55 | km=545 to=rhine | eu border
+meuse | Meuse | Maas | fr be nl | 50.6 5.6 | .5 | km=925 to=north-sea | eu border
+scheldt | Scheldt | Schelde; Escaut | fr be nl | 51.2 4.2 | .35 | km=350 to=north-sea | eu
+rhine | Rhine | Rhein; Rhin; Rijn; Rein; River Rhine | ch li at de fr nl | 50.3 7.6 | .9 | km=1233 to=north-sea | eu border ~cap
+amstel | Amstel | | nl | 52.3 4.9 | .3 | km=31 | eu cap
+elbe | Elbe | Labe; Łaba | cz de | 52.5 11.5 | .7 | km=1094 to=north-sea | eu
+weser | Weser | | de | 52.7 9.1 | .35 | km=452 to=north-sea | eu
+ems | Ems | Eems | de ~ nl | 52.8 7.3 | .2 | km=371 to=north-sea | eu
+main | Main | | de | 50.0 9.5 | .45 | km=525 to=rhine | eu
+neckar | Neckar | | de | 49.0 9.1 | .35 | km=362 to=rhine | eu
+ruhr | Ruhr | | de | 51.4 7.5 | .25 | km=219 to=rhine | eu
+spree | Spree | Sprjewja | de | 52.5 13.4 | .45 | km=400 to=havel | eu cap
+oder | Oder | Odra | cz pl de | 52.5 14.6 | .55 | km=840 to=baltic | eu border
+neisse | Neisse | Lusatian Neisse; Nysa Łużycka; Neiße; Nisa | cz de pl | 51.5 15.0 | .3 | km=252 to=oder | eu border
+aare | Aare | Aar | ch | 46.95 7.45 | .25 | km=295 to=rhine | eu cap
+inn | Inn | En | ch at de | 47.6 12.5 | .35 | km=517 to=danube | eu border
+isar | Isar | | at de | 48.2 11.6 | .3 | km=295 to=danube | eu
+lech | Lech | | at de | 47.8 10.9 | .15 | km=256 to=danube | eu
+# ---------------- Central & Eastern Europe
+danube | Danube | Donau; Duna; Dunărea; Dunarea; Dunav; Dunaj; Dunay; River Danube | de at sk hu hr rs ro bg md ua | 45.0 21.0 | .95 | km=2850 to=black-sea | eu cap border
+drava | Drava | Drau; Dráva | it at si hr hu | 46.4 16.0 | .3 | km=710 to=danube | eu border
+mura | Mura | Mur | at si hr hu | 46.5 16.3 | .2 | km=464 to=drava | eu border
+sava | Sava | Száva | si hr ba rs | 45.1 18.0 | .35 | km=990 to=danube | eu cap border
+drina | Drina | | ba rs ~ me | 44.0 19.3 | .3 | km=346 to=sava | eu border
+tisza | Tisza | Tisa; Tysa; Theiss | ua ro hu rs ~ sk | 46.5 20.0 | .35 | km=966 to=danube | eu border
+morava | Morava | March | cz sk at | 48.6 17.0 | .2 | km=354 to=danube | eu border
+great-morava | Great Morava | Velika Morava | rs | 44.0 21.2 | .1 | km=185 to=danube | eu
+vah | Váh | Vah; Waag | sk | 48.8 18.0 | .15 | km=403 to=danube | eu
+vltava | Vltava | Moldau | cz | 49.6 14.4 | .5 | km=430 to=elbe | eu cap
+vistula | Vistula | Wisła; Wisla | pl | 52.2 21.0 | .6 | km=1047 to=baltic | eu cap
+warta | Warta | | pl | 52.4 16.9 | .2 | km=808 to=oder | eu
+western-bug | Western Bug | Bug; Buh; Bug River | ua pl by | 51.5 23.6 | .2 | km=774 to=vistula | eu border
+prut | Prut | Pruth | ua md ro | 47.0 28.0 | .25 | km=953 to=danube | eu border
+siret | Siret | Seret | ua ro | 46.5 27.0 | .15 | km=726 to=danube | eu
+olt | Olt | | ro | 45.0 24.3 | .15 | km=615 to=danube | eu
+arges | Argeș | Arges | ro | 44.5 26.0 | .05 | km=350 to=danube | eu
+dambovita | Dâmbovița | Dambovita; Dîmbovița | ro | 44.6 25.8 | .1 | km=286 to=arges | eu cap
+iskar | Iskar | Iskur; Isker | bg | 43.0 23.5 | .1 | km=368 to=danube | eu ~cap
+maritsa | Maritsa | Evros; Meriç; Hebros; Marica | bg gr tr | 41.9 25.5 | .3 | km=480 to=aegean | eu border
+vardar | Vardar | Axios; Axiós | mk gr | 41.5 22.0 | .25 | km=388 to=aegean | eu cap
+struma | Struma | Strymonas; Strymon | bg gr | 41.6 23.3 | .15 | km=415 to=aegean | eu
+ljubljanica | Ljubljanica | | si | 46.0 14.5 | .1 | km=41 to=sava | eu cap
+neris | Neris | Viliya; Vilija | by lt | 54.8 25.0 | .1 | km=510 to=neman | eu cap
+dniester | Dniester | Dnister; Nistru; Dnestr | ua md | 47.5 29.0 | .4 | km=1362 to=black-sea | eu border
+dnieper | Dnieper | Dnipro; Dnepr; Dnyapro | ru by ua | 50.5 30.6 | .6 | km=2201 to=black-sea | eu cap border
+southern-bug | Southern Bug | Pivdennyi Buh; Boh; Bug | ua | 48.0 30.5 | .15 | km=806 to=black-sea | eu
+daugava | Daugava | Western Dvina; Zakhodnyaya Dzvina; Dvina | ru by lv | 56.6 25.0 | .25 | km=1020 to=gulf-of-riga | eu cap
+neman | Neman | Nemunas; Memel; Nyoman | by lt ru | 55.0 23.0 | .2 | km=914 to=baltic | eu border
+narva | Narva | | ee ru | 59.2 28.0 | .15 | km=77 to=gulf-of-finland | eu border
+# ---------------- Russia & Caucasus
+volga | Volga | Volga River | ru | 52.0 46.0 | .85 | km=3531 to=caspian | eu
+oka | Oka | | ru | 55.0 39.0 | .2 | km=1500 to=volga | eu
+kama | Kama | | ru | 57.0 54.0 | .2 | km=1805 to=volga | eu
+moskva | Moskva | Moscow River; Moskva River | ru | 55.75 37.6 | .5 | km=503 to=oka | eu cap
+don | Don | River Don | ru | 48.0 41.0 | .55 | km=1870 to=sea-of-azov | eu
+kuban | Kuban | | ru | 45.0 39.0 | .1 | km=870 to=sea-of-azov | eu
+neva | Neva | | ru | 59.9 30.5 | .45 | km=74 to=gulf-of-finland | eu
+northern-dvina | Northern Dvina | Severnaya Dvina; Dvina | ru | 63.0 43.0 | .15 | km=744 to=white-sea | eu
+pechora | Pechora | | ru | 66.0 54.0 | .15 | km=1809 to=barents-sea | eu
+ural | Ural | Zhaiyq; Jayıq; Yaik | ru kz | 49.0 51.5 | .4 | km=2428 to=caspian | ~eu ~as
+terek | Terek | | ge ru | 43.5 45.0 | .1 | km=623 to=caspian | eu ~as
+sulak | Sulak | | ru | 43.2 47.0 | .05 | km=144 to=caspian | eu
+samur | Samur | | ru az | 41.7 47.9 | .05 | km=213 to=caspian | ~eu ~as border
+kura | Kura | Mtkvari; Kür | tr ge az | 41.0 46.0 | .2 | km=1364 to=caspian | as ~eu cap
+aras | Aras | Araks; Araxes | tr am ir az | 39.5 45.5 | .15 | km=1072 to=kura | as border
+rioni | Rioni | Phasis | ge | 42.2 42.5 | .1 | km=327 to=black-sea | as ~eu
+# ---------------- Southern Europe
+po | Po | River Po; Padus | it | 45.0 10.5 | .65 | km=652 to=adriatic | eu
+tiber | Tiber | Tevere | it | 42.3 12.5 | .75 | km=406 to=tyrrhenian | eu cap
+arno | Arno | | it | 43.7 11.0 | .5 | km=241 to=ligurian | eu
+adige | Adige | Etsch | it | 46.0 11.2 | .25 | km=410 to=adriatic | eu
+ebro | Ebro | Ebre | es | 41.6 -0.9 | .5 | km=910 to=mediterranean | eu
+tagus | Tagus | Tajo; Tejo | es pt | 39.6 -5.0 | .6 | km=1007 to=atlantic | eu cap border
+douro | Douro | Duero | es pt | 41.2 -5.0 | .45 | km=897 to=atlantic | eu border
+guadalquivir | Guadalquivir | | es | 37.6 -5.0 | .4 | km=657 to=atlantic | eu
+guadiana | Guadiana | | es pt | 38.5 -7.0 | .3 | km=829 to=atlantic | eu border
+minho | Minho | Miño | es pt | 42.0 -8.4 | .25 | km=340 to=atlantic | eu border
+manzanares | Manzanares | | es | 40.4 -3.7 | .25 | km=92 to=jarama | eu cap
+# ---------------- Nordic
+glomma | Glomma | Glåma | no | 61.0 11.0 | .15 | km=621 to=skagerrak | eu
+torne | Torne | Torne River; Tornionjoki; Torneälven | se fi | 66.5 23.8 | .1 | km=522 to=gulf-of-bothnia | eu border
+kemijoki | Kemijoki | Kemi River | fi | 66.5 26.0 | .1 | km=550 to=gulf-of-bothnia | eu
+tana-no | Tana | Teno; Tenojoki; Deatnu | no fi | 69.8 26.5 | .1 | km=361 to=barents-sea | eu border
+# ---------------- East Asia
+yangtze | Yangtze | Chang Jiang; Changjiang; Yangtse; Yangzi; Yangtze River | cn | 30.5 112.0 | .85 | km=6300 to=east-china-sea | as
+yellow | Yellow River | Huang He; Huanghe; Hwang Ho | cn | 36.0 110.0 | .75 | km=5464 to=bohai-sea | as
+pearl | Pearl River | Zhujiang; Zhu Jiang | cn | 23.0 113.3 | .4 | km=2400 to=south-china-sea | as
+songhua | Songhua | Sungari | cn | 46.0 126.0 | .1 | km=1927 to=amur | as
+amur | Amur | Heilong Jiang; Heilongjiang; Black Dragon River | ru cn | 50.0 128.0 | .45 | km=2824 to=sea-of-okhotsk | as border
+ussuri | Ussuri | Wusuli | ru cn | 46.5 134.0 | .15 | km=897 to=amur | as border
+yalu | Yalu | Amnok; Amrok | cn kp | 40.5 125.0 | .25 | km=795 to=yellow-sea | as border
+tumen | Tumen | Tuman; Tumannaya | cn kp ru | 42.5 130.0 | .1 | km=521 to=sea-of-japan | as border
+han | Han River | Han; Hangang | kr | 37.5 127.0 | .3 | km=494 to=yellow-sea | as cap
+taedong | Taedong | Taedong River; Taedonggang | kp | 39.0 125.75 | .1 | km=450 to=yellow-sea | as cap
+sumida | Sumida | Sumida River | jp | 35.7 139.8 | .15 | km=27 to=tokyo-bay | as cap
+shinano | Shinano | Shinano River; Chikuma | jp | 37.0 138.5 | .1 | km=367 to=sea-of-japan | as
+tarim | Tarim | | cn | 40.5 84.0 | .1 | km=2030 to=lop-nur | as
+# ---------------- Southeast Asia
+mekong | Mekong | Lancang; Mae Nam Khong; Mékông; Mekong River | cn mm la th kh vn | 15.0 105.0 | .7 | km=4350 to=south-china-sea | as cap border
+salween | Salween | Nu; Nujiang; Thanlwin | cn mm th | 19.0 97.8 | .3 | km=2815 to=andaman-sea | as border
+irrawaddy | Irrawaddy | Ayeyarwady; Ayeyarwaddy | mm | 20.0 95.0 | .45 | km=2170 to=andaman-sea | as
+chao-phraya | Chao Phraya | Menam | th | 14.5 100.5 | .35 | km=372 to=gulf-of-thailand | as cap
+red-vn | Red River | Hong River; Sông Hồng; Song Hong; Yuan River | cn vn | 21.5 104.5 | .3 | km=1149 to=gulf-of-tonkin | as cap ~border
+pasig | Pasig | Pasig River | ph | 14.59 121.0 | .15 | km=25 to=manila-bay | as cap
+rajang | Rajang | Rejang | my | 2.1 112.0 | .1 | km=565 to=south-china-sea | as
+kapuas | Kapuas | | id | 0.0 110.5 | .1 | km=1143 to=karimata-strait | as
+# ---------------- South Asia
+ganges | Ganges | Ganga; Padma; River Ganges | in bd | 25.5 83.0 | .85 | km=2525 to=bay-of-bengal | as ~border
+yamuna | Yamuna | Jumna | in | 27.2 78.0 | .45 | km=1376 to=ganges | as cap
+chambal | Chambal | | in | 25.5 76.5 | .1 | km=960 to=yamuna | as
+gomti | Gomti | Gomati | in | 26.8 81.0 | .05 | km=900 to=ganges | as
+son | Son | Sone | in | 24.5 82.5 | .05 | km=784 to=ganges | as
+ghaghara | Ghaghara | Karnali; Gogra | cn np in | 26.5 82.5 | .1 | km=1080 to=ganges | as
+gandaki | Gandaki | Gandak; Narayani; Kali Gandaki | np in | 27.5 84.0 | .1 | km=630 to=ganges | as
+kosi | Kosi | Koshi; Sapta Koshi | cn np in | 26.5 87.0 | .15 | km=720 to=ganges | as
+bagmati | Bagmati | | np in | 27.7 85.3 | .1 | km=597 to=kosi | as cap
+brahmaputra | Brahmaputra | Yarlung Tsangpo; Yarlung Zangbo; Jamuna; Siang; Tsangpo | cn in bd | 26.5 92.0 | .55 | km=3080 to=ganges | as
+meghna | Meghna | | bd | 23.0 90.6 | .15 | km=264 to=bay-of-bengal | as
+buriganga | Buriganga | | bd | 23.7 90.4 | .05 | km=27 to=dhaleshwari | as cap
+hooghly | Hooghly | Hugli | in | 22.6 88.3 | .3 | km=260 to=bay-of-bengal | as
+mahanadi | Mahanadi | | in | 21.0 84.0 | .15 | km=900 to=bay-of-bengal | as
+godavari | Godavari | | in | 18.5 80.0 | .3 | km=1465 to=bay-of-bengal | as
+krishna | Krishna | Kistna | in | 16.5 79.0 | .25 | km=1400 to=bay-of-bengal | as
+kaveri | Kaveri | Cauvery | in | 11.5 78.0 | .25 | km=800 to=bay-of-bengal | as
+mahaweli | Mahaweli | Mahaweli Ganga | lk | 7.5 81.0 | .05 | km=335 to=bay-of-bengal | as
+narmada | Narmada | Narbada | in | 22.5 76.5 | .25 | km=1312 to=arabian-sea | as
+tapti | Tapti | Tapi | in | 21.2 75.0 | .15 | km=724 to=arabian-sea | as
+mahi | Mahi | | in | 23.0 73.5 | .05 | km=583 to=arabian-sea | as
+sabarmati | Sabarmati | | in | 23.0 72.6 | .1 | km=371 to=arabian-sea | as
+indus | Indus | Sindhu; Sindh; Sênggê Zangbo | cn in pk | 31.0 72.0 | .65 | km=3180 to=arabian-sea | as
+jhelum | Jhelum | Vitasta | in pk | 33.5 74.0 | .3 | km=725 to=chenab | as punjab
+chenab | Chenab | | in pk | 31.5 72.5 | .25 | km=974 to=indus | as punjab
+ravi | Ravi | | in pk | 31.5 74.3 | .25 | km=720 to=chenab | as punjab ~border
+beas | Beas | | in | 31.5 75.5 | .2 | km=470 to=sutlej | as punjab
+sutlej | Sutlej | Satluj; Langqên Zangbo | cn in pk | 30.5 74.5 | .3 | km=1450 to=chenab | as punjab ~border
+kabul | Kabul River | Kabul | af pk | 34.5 70.5 | .25 | km=700 to=indus | as cap
+helmand | Helmand | Hirmand | af ir | 31.0 64.0 | .15 | km=1150 to=sistan | as ~border
+# ---------------- Central Asia & Siberia
+amu-darya | Amu Darya | Oxus; Amudarya; Amu Darja | tj af uz tm | 39.0 64.0 | .35 | km=2540 to=aral | as border
+syr-darya | Syr Darya | Jaxartes; Syrdarya; Sirdaryo | uz tj kz ~ kg | 43.0 66.0 | .3 | km=2212 to=aral | as
+ili | Ili | Ile | cn kz | 44.0 79.0 | .1 | km=1439 to=balkhash | as
+irtysh | Irtysh | Ertis; Ertix; Irtish | cn kz ru | 54.0 72.0 | .35 | km=4248 to=ob | as
+tobol | Tobol | | kz ru | 55.0 66.0 | .1 | km=1591 to=irtysh | as
+ob | Ob | Obi | ru | 61.0 75.0 | .5 | km=3650 to=kara-sea | as
+yenisei | Yenisei | Yenisey; Enisei | ru ~ mn | 62.0 90.0 | .5 | km=3487 to=kara-sea | as
+angara | Angara | | ru | 58.0 101.0 | .15 | km=1779 to=yenisei | as
+selenga | Selenga | Selenge | mn ru | 50.0 106.0 | .1 | km=1024 to=baikal | as
+lena | Lena | | ru | 63.0 125.0 | .45 | km=4400 to=laptev-sea | as
+kolyma | Kolyma | | ru | 66.0 153.0 | .15 | km=2129 to=east-siberian-sea | as
+indigirka | Indigirka | | ru | 68.0 147.0 | .05 | km=1726 to=east-siberian-sea | as
+# ---------------- Middle East
+euphrates | Euphrates | Fırat; Firat; Al-Furat | tr sy iq | 35.0 40.0 | .65 | km=2800 to=shatt-al-arab | as
+tigris | Tigris | Dicle; Dijla | tr sy iq | 34.0 44.0 | .65 | km=1850 to=shatt-al-arab | as cap border
+shatt-al-arab | Shatt al-Arab | Arvand Rud; Arvand | iq ir | 30.3 48.3 | .2 | km=200 to=persian-gulf | as border
+karun | Karun | | ir | 31.5 48.8 | .1 | km=950 to=shatt-al-arab | as
+sefid-rud | Sefid Rud | Sefidrud; Qezel Owzan | ir | 37.0 49.0 | .05 | km=670 to=caspian | as
+atrek | Atrek | Atrak | ir tm | 37.5 55.0 | .05 | km=669 to=caspian | as border
+jordan | Jordan | River Jordan; Jordan River | il jo ~ ps sy | 32.3 35.57 | .65 | km=251 to=dead-sea | as border
+orontes | Orontes | Asi; Nahr al-Asi | lb sy tr | 35.5 36.4 | .1 | km=571 to=mediterranean | as
+kizilirmak | Kızılırmak | Kizilirmak; Halys | tr | 40.5 35.0 | .15 | km=1355 to=black-sea | as
+sakarya | Sakarya | Sangarius | tr | 40.4 30.5 | .1 | km=824 to=black-sea | as
+buyuk-menderes | Büyük Menderes | Menderes; Maeander; Meander; Buyuk Menderes | tr | 37.8 28.0 | .1 | km=548 to=aegean | as
+# ---------------- Africa
+nile | Nile | River Nile; Nil; An-Nil | ug ss sd eg ~ et rw bi tz ke cd er | 22.0 31.5 | .99 | km=6650 to=mediterranean | af cap
+white-nile | White Nile | Bahr al-Abyad; Bahr el Jebel | ss sd ~ ug | 12.0 32.5 | .4 | to=nile | af cap
+blue-nile | Blue Nile | Abay; Abbay; Bahr al-Azraq | et sd | 11.5 35.0 | .45 | km=1450 to=nile | af cap
+atbara | Atbara | Tekezé; Tekeze; Takazze | et er sd | 16.0 35.0 | .1 | km=805 to=nile | af border
+kagera | Kagera | Akagera | rw bi tz ~ ug | -1.5 30.5 | .1 | km=400 to=lake-victoria | af border
+congo | Congo | Congo River; Zaire; Kongo | cd cg ao | -1.0 18.0 | .75 | km=4700 to=atlantic | af cap border
+lualaba | Lualaba | | cd | -5.0 26.5 | .1 | km=1800 to=congo | af
+ubangi | Ubangi | Oubangui | cf cd cg | 2.0 18.5 | .15 | km=1060 to=congo | af cap border
+kasai | Kasai | Kasaï; Cassai | ao cd | -4.0 19.0 | .1 | km=2153 to=congo | af border
+sangha | Sangha | | cm cf cg | 1.5 16.5 | .05 | km=790 to=congo | af border
+niger | Niger | Joliba; Djoliba; Kwara; Isa Ber | gn ml ne bj ng | 13.5 2.0 | .75 | km=4200 to=gulf-of-guinea | af cap border
+benue | Benue | Bénoué | cm ng | 8.0 9.0 | .2 | km=1400 to=niger | af
+volta | Volta | | gh | 7.5 0.0 | .3 | km=1500 to=gulf-of-guinea | af
+senegal | Senegal River | Senegal; Sénégal | ml mr sn ~ gn | 16.0 -14.0 | .3 | km=1086 to=atlantic | af border
+gambia | Gambia River | Gambia; River Gambia | gn sn gm | 13.4 -15.5 | .3 | km=1120 to=atlantic | af ~cap
+chari | Chari | Shari | cf td cm | 11.0 15.0 | .1 | km=1400 to=lake-chad | af cap border
+ogooue | Ogooué | Ogowe; Ogooue | cg ga | -0.7 10.5 | .05 | km=1200 to=atlantic | af
+zambezi | Zambezi | Zambeze; Zambesi | zm ao na bw zw mz | -16.0 30.0 | .7 | km=2574 to=mozambique-channel | af border
+kafue | Kafue | | zm | -15.5 27.5 | .1 | km=960 to=zambezi | af
+luangwa | Luangwa | | zm mz | -12.5 31.5 | .1 | km=770 to=zambezi | af ~border
+shire | Shire | Chire | mw mz | -16.0 35.0 | .1 | km=402 to=zambezi | af ~border
+limpopo | Limpopo | | za bw zw mz | -22.5 30.0 | .45 | km=1750 to=indian | af border
+save | Save | Sabi | zw mz | -21.0 33.5 | .05 | km=400 to=indian | af
+orange | Orange | Gariep; Senqu; Oranje | ls za na | -28.6 20.0 | .45 | km=2200 to=atlantic | af border
+vaal | Vaal | | za | -27.0 27.0 | .2 | km=1120 to=orange | af
+tugela | Tugela | Thukela | za | -28.8 30.5 | .1 | km=502 to=indian | af
+okavango | Okavango | Cubango; Kavango | ao na bw | -18.5 21.0 | .35 | km=1600 to=okavango-delta | af border
+kunene | Kunene | Cunene | ao na | -17.3 13.5 | .1 | km=1050 to=atlantic | af border
+cuanza | Cuanza | Kwanza | ao | -10.0 15.0 | .1 | km=960 to=atlantic | af
+rufiji | Rufiji | | tz | -8.0 38.5 | .1 | km=600 to=indian | af
+ruvuma | Ruvuma | Rovuma | tz mz | -11.5 38.0 | .1 | km=800 to=indian | af border
+tana-ke | Tana | Tana River | ke | -1.0 39.5 | .1 | km=1000 to=indian | af
+jubba | Jubba | Juba River; Genale | et so | 1.5 42.5 | .05 | km=1659 to=indian | af
+moulouya | Moulouya | Mlouya | ma | 34.5 -3.0 | .05 | km=520 to=mediterranean | af
+chelif | Chelif | Cheliff; Chéliff | dz | 36.0 1.0 | .05 | km=700 to=mediterranean | af
+medjerda | Medjerda | Mejerda | dz tn | 36.6 9.5 | .05 | km=450 to=mediterranean | af
+# ---------------- North & Central America
+mississippi | Mississippi | Mississippi River; Old Man River | us | 35.0 -90.0 | .95 | km=3730 to=gulf-of-mexico | na
+missouri | Missouri | Missouri River; Big Muddy | us | 45.0 -100.0 | .75 | km=3767 to=mississippi | na
+ohio | Ohio | Ohio River | us | 38.5 -85.5 | .6 | km=1579 to=mississippi | na
+arkansas | Arkansas | Arkansas River | us | 37.5 -97.0 | .35 | km=2364 to=mississippi | na
+illinois | Illinois | Illinois River | us | 40.5 -89.5 | .2 | km=439 to=mississippi | na
+wisconsin | Wisconsin | Wisconsin River | us | 44.0 -89.8 | .1 | km=692 to=mississippi | na
+tennessee | Tennessee | Tennessee River | us | 35.0 -87.0 | .4 | km=1049 to=ohio | na
+platte | Platte | Platte River | us | 41.0 -98.0 | .15 | km=499 to=missouri | na
+yellowstone | Yellowstone | Yellowstone River | us | 46.0 -107.0 | .3 | km=1114 to=missouri | na
+red-us | Red River | Red River of the South | us | 33.8 -96.0 | .15 | km=2190 to=atchafalaya | na
+colorado | Colorado | Colorado River | us mx | 36.0 -112.0 | .75 | km=2330 to=gulf-of-california | na border
+rio-grande | Rio Grande | Río Bravo; Rio Bravo; Río Bravo del Norte; Río Grande | us mx | 29.5 -104.0 | .7 | km=3051 to=gulf-of-mexico | na border
+brazos | Brazos | Brazos River | us | 31.0 -97.0 | .15 | km=1352 to=gulf-of-mexico | na
+apalachicola | Apalachicola | | us | 30.0 -85.0 | .05 | km=180 to=gulf-of-mexico | na
+suwannee | Suwannee | Swanee | us | 30.0 -83.0 | .2 | km=396 to=gulf-of-mexico | na
+columbia | Columbia | Columbia River | ca us | 46.0 -120.0 | .55 | km=2000 to=pacific | na
+snake | Snake | Snake River | us | 43.0 -114.0 | .3 | km=1735 to=columbia | na
+sacramento | Sacramento | Sacramento River | us | 39.5 -122.0 | .3 | km=719 to=pacific | na
+hudson | Hudson | Hudson River | us | 42.0 -73.9 | .65 | km=507 to=atlantic | na
+delaware | Delaware | Delaware River | us | 40.5 -75.0 | .35 | km=484 to=atlantic | na
+potomac | Potomac | Potomac River | us | 39.0 -77.5 | .45 | km=652 to=chesapeake-bay | na cap
+susquehanna | Susquehanna | | us | 41.0 -76.5 | .2 | km=715 to=chesapeake-bay | na
+yukon | Yukon | Yukon River | ca us | 64.0 -152.0 | .5 | km=3190 to=bering-sea | na
+mackenzie | Mackenzie | Mackenzie River; Deh Cho | ca | 65.0 -125.0 | .4 | km=1738 to=beaufort-sea | na
+st-lawrence | St Lawrence | Saint Lawrence; St Lawrence River; Saint-Laurent; Fleuve Saint-Laurent | ca us | 46.8 -71.2 | .6 | km=1197 to=gulf-of-st-lawrence | na border
+niagara | Niagara | Niagara River | ca us | 43.1 -79.05 | .55 | km=58 to=lake-ontario | na border
+ottawa | Ottawa River | Ottawa; Rivière des Outaouais | ca | 45.6 -76.5 | .3 | km=1271 to=st-lawrence | na cap
+fraser | Fraser | Fraser River | ca | 51.0 -122.0 | .3 | km=1375 to=pacific | na
+saskatchewan | Saskatchewan | Saskatchewan River | ca | 53.5 -103.0 | .15 | km=550 to=lake-winnipeg | na
+nelson | Nelson | Nelson River | ca | 56.0 -95.0 | .1 | km=644 to=hudson-bay | na
+churchill | Churchill | Churchill River | ca | 57.0 -97.0 | .1 | km=1609 to=hudson-bay | na
+usumacinta | Usumacinta | | gt mx | 17.0 -91.5 | .05 | km=1000 to=gulf-of-mexico | na border
+grijalva | Grijalva | | gt mx | 17.5 -93.0 | .05 | km=480 to=gulf-of-mexico | na
+panuco | Pánuco | Panuco | mx | 22.0 -98.0 | .05 | km=510 to=gulf-of-mexico | na
+coco | Coco | Segovia; Wanks; Río Coco | hn ni | 14.5 -85.0 | .05 | km=680 to=caribbean | na border
+san-juan | San Juan | San Juan River; Río San Juan | ni cr | 10.9 -84.0 | .1 | km=192 to=caribbean | na border
+motagua | Motagua | | gt hn | 15.0 -89.0 | .05 | km=486 to=caribbean | na border
+chagres | Chagres | | pa | 9.2 -79.9 | .1 | km=193 to=caribbean | na
+belize | Belize River | | bz gt | 17.3 -88.5 | .05 | km=290 to=caribbean | na
+artibonite | Artibonite | | ht do | 19.0 -72.0 | .05 | km=320 to=caribbean | na border
+# ---------------- South America
+amazon | Amazon | Amazonas; Solimões; Rio Amazonas; Amazon River | pe co br ~ ec bo | -3.0 -60.0 | .98 | km=6400 to=atlantic | sa border
+negro | Rio Negro | Negro; Río Negro; Guainía | co ve br | -1.0 -64.0 | .3 | km=2250 to=amazon | sa border
+madeira | Madeira | Rio Madeira | bo br | -6.0 -62.0 | .3 | km=3250 to=amazon | sa border
+purus | Purus | | pe br | -7.0 -66.0 | .1 | km=3211 to=amazon | sa
+jurua | Juruá | Jurua | pe br | -6.0 -68.0 | .05 | to=amazon | sa
+japura | Japurá | Caquetá | co br | -1.5 -69.0 | .05 | km=2816 to=amazon | sa
+putumayo | Putumayo | Içá | co ec pe br | -2.0 -72.0 | .05 | km=1813 to=amazon | sa border
+napo | Napo | | ec pe | -2.0 -75.0 | .05 | km=1075 to=amazon | sa
+maranon | Marañón | Maranon | pe | -6.0 -77.5 | .1 | km=1737 to=amazon | sa
+ucayali | Ucayali | | pe | -8.0 -74.5 | .1 | km=1771 to=amazon | sa
+urubamba | Urubamba | Vilcanota | pe | -13.0 -72.5 | .1 | km=724 to=ucayali | sa
+xingu | Xingu | | br | -6.0 -52.5 | .2 | km=1979 to=amazon | sa
+tapajos | Tapajós | Tapajos | br | -5.0 -56.0 | .15 | to=amazon | sa
+tocantins | Tocantins | | br | -8.0 -48.0 | .15 | km=2450 to=atlantic | sa
+araguaia | Araguaia | | br | -12.0 -50.5 | .1 | km=2627 to=tocantins | sa
+sao-francisco | São Francisco | Sao Francisco; Rio São Francisco; Velho Chico | br | -11.0 -42.0 | .2 | km=2830 to=atlantic | sa
+parana | Paraná | Parana; Río Paraná | br py ar | -27.5 -57.0 | .45 | km=4880 to=rio-de-la-plata | sa border
+paraguay | Paraguay River | Paraguay; Río Paraguay; Paraguai | br bo py ar | -22.0 -57.8 | .3 | km=2621 to=parana | sa cap border
+uruguay | Uruguay River | Uruguay; Río Uruguay; Rio Uruguai | br ar uy | -30.0 -57.0 | .3 | km=1838 to=rio-de-la-plata | sa border
+iguazu | Iguazu River | Iguazu; Iguaçu; Iguassu; Río Iguazú | br ar | -25.6 -54.0 | .25 | km=1320 to=parana | sa border
+pilcomayo | Pilcomayo | | bo ar py | -23.0 -61.0 | .05 | km=1100 to=paraguay | sa border
+orinoco | Orinoco | Río Orinoco | ve co | 7.5 -66.0 | .55 | km=2140 to=atlantic | sa border
+meta | Meta | | co ve | 5.5 -70.0 | .05 | km=1000 to=orinoco | sa border
+caroni | Caroní | Caroni | ve | 6.5 -62.8 | .05 | km=952 to=orinoco | sa
+magdalena | Magdalena | Río Magdalena | co | 7.0 -74.5 | .25 | km=1528 to=caribbean | sa
+cauca | Cauca | | co | 6.0 -75.6 | .05 | km=1350 to=magdalena | sa
+essequibo | Essequibo | | gy | 5.0 -58.5 | .15 | km=1014 to=atlantic | sa
+guayas | Guayas | | ec | -2.3 -79.9 | .05 | to=pacific | sa
+rimac | Rímac | Rimac | pe | -12.05 -77.0 | .1 | km=204 to=pacific | sa cap
+mapocho | Mapocho | | cl | -33.43 -70.65 | .05 | km=110 to=maipo | sa cap
+biobio | Biobío | Bío Bío; Biobio; Bio-Bio | cl | -37.5 -72.5 | .05 | km=380 to=pacific | sa
+# ---------------- Oceania
+murray | Murray | Murray River; River Murray | au | -35.0 143.0 | .55 | km=2508 to=encounter-bay | oc
+darling | Darling | Darling River; Baaka | au | -31.5 143.5 | .4 | km=1472 to=murray | oc
+murrumbidgee | Murrumbidgee | | au | -34.5 146.0 | .2 | km=1485 to=murray | oc
+lachlan | Lachlan | | au | -33.5 146.0 | .1 | km=1448 to=murrumbidgee | oc
+swan | Swan | Swan River | au | -31.95 115.85 | .2 | km=72 to=indian | oc
+yarra | Yarra | Yarra River; Birrarung | au | -37.8 145.0 | .25 | km=242 to=port-phillip | oc
+brisbane | Brisbane River | | au | -27.5 152.8 | .1 | km=344 to=moreton-bay | oc
+snowy | Snowy | Snowy River | au | -36.8 148.5 | .2 | km=352 to=tasman-sea | oc
+burdekin | Burdekin | | au | -20.0 147.0 | .05 | km=740 to=coral-sea | oc
+cooper-creek | Cooper Creek | Cooper | au | -27.0 140.0 | .1 | km=1300 to=lake-eyre | oc
+diamantina | Diamantina | | au | -24.0 141.0 | .05 | km=941 to=lake-eyre | oc
+waikato | Waikato | | nz | -38.0 175.5 | .2 | km=425 to=tasman-sea | oc
+whanganui | Whanganui | Wanganui | nz | -39.5 175.0 | .05 | km=290 to=tasman-sea | oc
+clutha | Clutha | Mata-Au | nz | -45.8 169.5 | .1 | km=338 to=pacific | oc
+sepik | Sepik | | pg ~ id | -4.0 142.5 | .1 | km=1126 to=bismarck-sea | oc
+fly | Fly | Fly River | pg id | -7.5 141.5 | .1 | km=1050 to=gulf-of-papua | oc border

@@ -1,0 +1,36 @@
+# slug | name | aliases | countries | lat lon | fam | props | tags (continent, cold / ~cold)
+sahara | Sahara | Sahara Desert; Great Desert | dz eg ly ma mr ml ne td sd tn | 23.0 13.0 | .95 | km2=9200000 | af
+libyan-desert | Libyan Desert | Western Desert | ly eg sd | 25.0 25.0 | .2 | | af
+nubian-desert | Nubian Desert | | sd eg | 20.5 33.0 | .15 | | af
+tenere | Ténéré | Tenere | ne td | 18.5 11.0 | .1 | | af
+kalahari | Kalahari | Kalahari Desert | bw na za | -23.0 22.0 | .7 | km2=900000 | af
+namib | Namib | Namib Desert | na ao za | -24.0 15.0 | .5 | | af ~cold
+danakil | Danakil Desert | Danakil; Afar Desert | et er dj | 13.5 41.0 | .15 | | af
+karoo | Karoo | Karoo Desert; Great Karoo | za | -32.0 22.0 | .2 | | ~af
+arabian | Arabian Desert | | sa ye om ae qa kw jo iq | 23.0 45.0 | .5 | km2=2330000 | as
+rub-al-khali | Rub' al Khali | Empty Quarter; Rub al Khali | sa om ae ye | 20.0 50.0 | .4 | km2=650000 | as
+an-nafud | An Nafud | Nafud; Nefud; Great Nafud | sa | 28.3 41.0 | .1 | | as
+syrian-desert | Syrian Desert | Badiyat al-Sham | sy jo iq sa | 32.0 39.0 | .15 | | as
+negev | Negev | Negev Desert | il | 30.8 34.8 | .3 | | as
+wadi-rum | Wadi Rum | Valley of the Moon | jo | 29.6 35.4 | .3 | | as
+gobi | Gobi | Gobi Desert | mn cn | 43.0 105.0 | .85 | km2=1295000 | as cold
+taklamakan | Taklamakan | Taklimakan; Taklamakan Desert | cn | 39.0 83.0 | .35 | km2=337000 | as cold
+thar | Thar Desert | Thar; Great Indian Desert | in pk | 27.0 71.0 | .35 | | as
+karakum | Karakum | Garagum; Kara Kum; Karakum Desert | tm | 39.0 60.0 | .2 | | as ~cold
+kyzylkum | Kyzylkum | Kyzyl Kum; Qizilqum; Kyzylkum Desert | uz kz | 42.0 64.0 | .15 | | as ~cold
+dasht-e-kavir | Dasht-e Kavir | Great Salt Desert; Kavir | ir | 34.5 54.5 | .1 | | as
+dasht-e-lut | Dasht-e Lut | Lut Desert; Lut | ir | 30.5 58.5 | .1 | | as
+atacama | Atacama | Atacama Desert | cl ~ pe | -24.0 -69.5 | .7 | | sa ~cold
+patagonian | Patagonian Desert | Patagonian Steppe | ar cl | -45.0 -69.0 | .2 | | sa cold
+sechura | Sechura Desert | Sechura | pe | -6.0 -80.5 | .05 | | sa
+mojave | Mojave | Mojave Desert | us | 35.0 -116.0 | .55 | | na
+sonoran | Sonoran Desert | Sonoran | us mx | 32.0 -112.5 | .35 | | na
+chihuahuan | Chihuahuan Desert | Chihuahuan | mx us | 29.0 -105.0 | .2 | | na
+great-basin | Great Basin Desert | Great Basin | us | 40.0 -117.0 | .15 | | na cold
+painted-desert | Painted Desert | | us | 36.0 -111.5 | .2 | | na
+great-victoria | Great Victoria Desert | | au | -29.0 129.0 | .25 | | oc
+great-sandy | Great Sandy Desert | | au | -20.5 124.0 | .2 | | oc
+simpson | Simpson Desert | | au | -25.0 137.0 | .2 | | oc
+gibson | Gibson Desert | | au | -24.0 125.0 | .1 | | oc
+tanami | Tanami Desert | Tanami | au | -19.5 130.0 | .05 | | oc
+antarctic-desert | Antarctic Desert | Antarctica; Antarctic polar desert | | -80.0 0.0 | .4 | km2=14000000 | an cold

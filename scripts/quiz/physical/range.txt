@@ -1,0 +1,93 @@
+# slug | name | aliases | countries | lat lon | fam | props | tags (continent, uk, border = runs along an international border)
+alps | Alps | The Alps; Alpen; Alpes; Alpi | fr it ch li at de si mc | 46.5 10.0 | .95 | | eu border
+dolomites | Dolomites | Dolomiti; Dolomiten | it | 46.4 11.9 | .55 | | eu
+julian-alps | Julian Alps | Julijske Alpe; Alpi Giulie | si it | 46.4 13.8 | .1 | | eu ~border
+pyrenees | Pyrenees | Pyrénées; Pirineos; Pirineus | es fr ad | 42.7 1.0 | .8 | | eu border
+apennines | Apennines | Appennini; Apennine Mountains | it sm | 42.5 13.0 | .5 | | eu
+carpathians | Carpathians | Carpathian Mountains; Karpaty; Carpații | cz sk pl ua ro hu rs | 47.5 24.0 | .55 | | eu ~border
+tatras | Tatras | Tatra Mountains; High Tatras; Tatry | sk pl | 49.2 20.0 | .3 | | eu border
+transylvanian-alps | Southern Carpathians | Transylvanian Alps | ro | 45.5 24.5 | .1 | | eu
+sudetes | Sudetes | Sudety; Sudeten | cz pl de | 50.7 16.0 | .1 | | eu border
+ore-mountains | Ore Mountains | Erzgebirge; Krušné hory | de cz | 50.5 13.0 | .1 | | eu border
+balkan-mountains | Balkan Mountains | Stara Planina | bg rs | 42.75 25.0 | .25 | | eu ~border
+dinaric-alps | Dinaric Alps | Dinarides | si hr ba me rs al xk | 43.5 18.0 | .2 | | eu ~border
+pindus | Pindus | Pindos | gr al | 39.7 21.2 | .15 | | eu
+rhodope | Rhodope Mountains | Rhodopes | bg gr | 41.6 24.5 | .1 | | eu ~border
+rila | Rila | Rila Mountains | bg | 42.13 23.55 | .05 | | eu
+jura | Jura | Jura Mountains | fr ch | 46.8 6.5 | .25 | | eu border
+vosges | Vosges | | fr | 48.1 7.0 | .2 | | eu
+massif-central | Massif Central | | fr | 45.5 3.0 | .3 | | eu
+black-forest | Black Forest | Schwarzwald | de | 48.3 8.2 | .45 | | eu
+harz | Harz | Harz Mountains | de | 51.75 10.6 | .15 | | eu
+sierra-nevada-es | Sierra Nevada | Sierra Nevada (Spain) | es | 37.1 -3.3 | .3 | | eu
+cantabrian | Cantabrian Mountains | Cordillera Cantábrica | es | 43.0 -5.0 | .15 | | eu
+picos-de-europa | Picos de Europa | | es | 43.2 -4.85 | .15 | | eu
+scandinavian | Scandinavian Mountains | Scandes; Kjølen; Kölen | no se fi | 64.0 14.0 | .2 | | eu border
+urals | Urals | Ural Mountains; Ural | ru kz | 60.0 59.0 | .7 | | eu as
+caucasus | Caucasus | Caucasus Mountains; Greater Caucasus; Kavkaz | ru ge az am | 42.5 44.0 | .65 | | eu as border
+grampians | Grampian Mountains | Grampians | gb | 56.9 -4.0 | .5 | | eu uk
+cairngorms | Cairngorms | Cairngorm Mountains | gb | 57.08 -3.7 | .5 | | eu uk
+southern-uplands | Southern Uplands | | gb | 55.4 -3.5 | .2 | | eu uk
+pennines | Pennines | Pennine Chain; Pennine Hills | gb | 54.3 -2.2 | .6 | | eu uk
+cumbrian | Cumbrian Mountains | Lake District Fells; Lakeland Fells; Lake District | gb | 54.5 -3.1 | .35 | | eu uk
+cheviots | Cheviot Hills | Cheviots | gb | 55.4 -2.2 | .2 | | eu uk ~border
+snowdonia | Snowdonia | Eryri; Snowdonia mountains | gb | 53.07 -3.9 | .45 | | eu uk
+cambrian | Cambrian Mountains | | gb | 52.3 -3.7 | .25 | | eu uk
+brecon-beacons | Brecon Beacons | Bannau Brycheiniog | gb | 51.88 -3.43 | .45 | | eu uk
+mourne | Mourne Mountains | Mournes; Mountains of Mourne | gb | 54.17 -6.0 | .3 | | eu uk
+peak-district | Peak District | The Peak; Dark Peak; White Peak | gb | 53.35 -1.8 | .55 | | ~eu uk
+yorkshire-dales | Yorkshire Dales | The Dales | gb | 54.25 -2.1 | .45 | | ~eu uk
+north-york-moors | North York Moors | | gb | 54.38 -0.9 | .35 | | ~eu uk
+dartmoor | Dartmoor | | gb | 50.57 -3.92 | .5 | | ~eu uk
+exmoor | Exmoor | | gb | 51.13 -3.65 | .35 | | ~eu uk
+cotswolds | Cotswolds | Cotswold Hills | gb | 51.8 -1.9 | .55 | | ~eu uk
+chilterns | Chiltern Hills | Chilterns | gb | 51.7 -0.8 | .35 | | ~eu uk
+south-downs | South Downs | | gb | 50.9 -0.5 | .4 | | ~eu uk
+north-downs | North Downs | | gb | 51.25 0.0 | .25 | | ~eu uk
+malvern-hills | Malvern Hills | Malverns | gb | 52.08 -2.34 | .25 | | ~eu uk
+mendip-hills | Mendip Hills | Mendips | gb | 51.27 -2.7 | .2 | | ~eu uk
+black-mountains | Black Mountains | | gb | 51.95 -3.1 | .15 | | eu uk ~border
+sperrins | Sperrin Mountains | Sperrins | gb | 54.8 -7.1 | .1 | | eu uk
+himalaya | Himalayas | Himalaya; Himalayan Mountains | np in cn bt pk | 28.5 84.0 | .95 | | as border
+karakoram | Karakoram | Karakorum | pk cn in | 35.5 76.0 | .45 | | as border
+hindu-kush | Hindu Kush | | af pk | 35.5 70.5 | .45 | | as ~border
+pamirs | Pamirs | Pamir Mountains; Pamir | tj kg af cn | 38.5 73.0 | .3 | | as ~border
+tian-shan | Tian Shan | Tien Shan; Tengri Tagh | kz kg cn uz | 42.0 80.0 | .3 | | as border
+altai | Altai | Altai Mountains; Altay | ru kz cn mn | 49.0 89.0 | .25 | | as border
+kunlun | Kunlun | Kunlun Mountains; Kunlun Shan | cn | 36.0 84.0 | .15 | | as
+zagros | Zagros Mountains | Zagros | ir iq tr | 32.0 51.0 | .3 | | as ~border
+alborz | Alborz | Elburz; Alburz | ir | 36.0 52.0 | .2 | | as
+taurus | Taurus Mountains | Toros Dağları; Taurus | tr | 37.0 33.0 | .25 | | as
+western-ghats | Western Ghats | Sahyadri | in | 14.0 75.0 | .3 | | as
+eastern-ghats | Eastern Ghats | | in | 17.0 81.0 | .15 | | as
+aravalli | Aravalli Range | Aravallis; Aravalli | in | 25.5 74.0 | .1 | | as
+japanese-alps | Japanese Alps | Nihon Arupusu | jp | 36.0 137.5 | .2 | | as
+atlas | Atlas Mountains | Atlas | ma dz tn | 32.0 -5.0 | .65 | | af
+drakensberg | Drakensberg | uKhahlamba | za ls | -29.5 29.3 | .4 | | af border
+simien | Simien Mountains | Semien Mountains; Simien | et | 13.2 38.2 | .15 | | af
+rwenzori | Rwenzori Mountains | Rwenzori; Ruwenzori; Mountains of the Moon | ug cd | 0.4 29.9 | .25 | | af border
+virunga | Virunga Mountains | Virungas; Virunga | rw ug cd | -1.45 29.5 | .25 | | af border
+tibesti | Tibesti Mountains | Tibesti | td ly | 21.0 18.0 | .1 | | af ~border
+ahaggar | Ahaggar Mountains | Hoggar; Ahaggar | dz | 23.3 5.5 | .1 | | af
+rockies | Rocky Mountains | Rockies | us ca | 45.0 -112.0 | .85 | | na
+appalachians | Appalachian Mountains | Appalachians | us ca | 38.0 -80.0 | .6 | | na
+cascades | Cascade Range | Cascades; Cascade Mountains | us ca | 45.0 -121.7 | .35 | | na
+sierra-nevada-us | Sierra Nevada | Sierra Nevada (US) | us | 37.8 -119.3 | .45 | | na
+alaska-range | Alaska Range | | us | 63.0 -150.0 | .2 | | na
+coast-mountains | Coast Mountains | | ca us | 53.0 -127.0 | .1 | | na ~border
+saint-elias | Saint Elias Mountains | St Elias Mountains; St. Elias Mountains | us ca | 60.5 -140.0 | .05 | | na border
+adirondacks | Adirondacks | Adirondack Mountains | us | 44.1 -74.2 | .2 | | na
+great-smoky | Great Smoky Mountains | Smokies; Smoky Mountains | us | 35.6 -83.5 | .3 | | na
+blue-ridge | Blue Ridge Mountains | Blue Ridge | us | 37.5 -79.5 | .35 | | na
+brooks-range | Brooks Range | | us | 68.0 -152.0 | .1 | | na
+sierra-madre-occidental | Sierra Madre Occidental | Sierra Madre | mx | 25.0 -105.5 | .1 | | na
+sierra-madre-oriental | Sierra Madre Oriental | Sierra Madre | mx | 23.5 -100.0 | .1 | | na
+andes | Andes | Andes Mountains; Cordillera de los Andes | ve co ec pe bo cl ar | -20.0 -68.0 | .9 | | sa border
+sierra-nevada-de-santa-marta | Sierra Nevada de Santa Marta | | co | 10.8 -73.7 | .02 | | sa
+great-dividing | Great Dividing Range | Eastern Highlands | au | -28.0 150.0 | .45 | | oc
+blue-mountains | Blue Mountains | | au | -33.7 150.3 | .3 | | oc
+australian-alps | Australian Alps | Snowy Mountains | au | -36.5 148.3 | .2 | | oc
+macdonnell | MacDonnell Ranges | MacDonnells | au | -23.7 133.0 | .1 | | oc
+flinders-ranges | Flinders Ranges | | au | -31.5 138.6 | .1 | | oc
+grampians-au | Grampians | Gariwerd; Grampians National Park | au | -37.2 142.4 | .15 | | oc
+southern-alps | Southern Alps | Kā Tiritiri o te Moana | nz | -43.5 170.5 | .4 | | oc

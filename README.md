@@ -1,0 +1,199 @@
+# Rare Air
+
+**A daily geography climb.** Seven open prompts a day: *Name a country that borders Germany. Name a river that flows into the Black Sea. Name a city in Ohio.* Any right answer counts, and the fewer people who'd think of yours, the higher you climb.
+
+**Play it:** LIVE_URL
+
+![Rare Air: home](docs/media/home.png)
+
+![A climb: two answers, the stamp, the altimeter rising](docs/media/climb.gif)
+
+## How it plays
+
+- **Seven prompts, 25 seconds each, one answer.** The same seven for everyone, every day.
+- **Rarer answers climb higher.** Every right answer lifts you up an altimeter of real peaks, from Ben Nevis (1,345 m) to Aconcagua (6,961 m):
+
+  | Band | Climb | Meaning |
+  |---|---|---|
+  | Foothills | +100 m | the answer most people give |
+  | Treeline | +250 m | popular, but not the first |
+  | Snowline | +500 m | off the main path |
+  | Death Zone | +750 m | very few people go this high |
+  | Summit | +1,000 m | almost nobody else will say it |
+  | Detour | +150 m | right on a technicality (France for the Amazon, via French Guiana) |
+
+- **After every prompt** you see how many people said what you said, the most common and the rarest answers, and a map of every answer that fits.
+- **The summit report** shows your altitude, the real mountain you climbed past, how you compare with today's climbers, a climb chart, a logbook (streak, average, best) and a share line:
+
+  ```
+  Rare Air #4: 3,950 m
+  🟪🟨🟪🟩🟩🟦⬜
+  ```
+
+- **Free climb** by pack (Everything, Name games, Regions, Neighbours, Capitals, Cities, States & provinces, Rivers peaks & isles, Size & people, Language & money, Flags) at Mixed, Easy, Medium or Hard, and a **60-second Sprint**. You never see a prompt twice until you've played its whole pack.
+
+![The summit report](docs/media/summit.png)
+
+## Forgiving spelling
+
+Bad spellers welcome. Case, accents, punctuation, "the", St/Saint, Mt/Mount and &/and never matter, and every common alternative name is known (UK, Holland, Burma, Kiev, Bombay). Names are compared by how they sound as well as how they're spelt (Columbia, Phillipines, Isreal, Lichtenstein, Kanchenjunga all work), and up to three typos are fixed in long names when only one place is that close. When it isn't sure, it asks: **Did you mean…?** A typo, or the wrong sort of place (a city when it wants a country), never costs you the prompt.
+
+![Spelling: Kanchenjunga and Clevland](docs/media/spelling.gif)
+
+## On your phone, light or dark
+
+<p>
+  <img src="docs/media/phone.gif" width="260" alt="Playing on a phone" />
+  <img src="docs/media/phone-result.png" width="260" alt="A result on a phone" />
+</p>
+
+![Light theme](docs/media/home-light.png)
+
+## How rarity works
+
+There's no list of "right" rare answers. For each prompt:
+
+1. **A survey estimate.** For every one of the 1,144 prompts, a panel of model raters estimated how many of 100 typical UK players would give each answer, in context. North Dakota is obscure in general but it's what half of people say to "borders South Dakota"; Brazil dominates "the Amazon". Answers the panel didn't list share what's left by how well known they are.
+2. **Real players.** Every answer is counted (anonymously) in [Convex](https://convex.dev). As a prompt collects answers, the real counts take over from the estimate (the estimate counts as 40 players), and once 20 people have played a prompt the result says "212 of 1,048 players said that". The daily percentile switches to real scores once 20 people have climbed that day.
+
+Difficulty tiers come from a model fitted to blind judgements, and every answer list was written by one agent and fact-checked by another. Details: [`src/quiz/DIFFICULTY.md`](src/quiz/DIFFICULTY.md).
+
+## The bank
+
+1,144 prompts over 8,744 places: 197 countries and their capitals, 6,306 cities, 582 states, provinces and counties, and 1,449 rivers, peaks, volcanoes, ranges, islands, lakes, seas, deserts and waterfalls. Every prompt has at least six right answers (four for hand-written lists).
+
+| Pack | Easy | Medium | Hard |
+|---|---|---|---|
+| Cities | 201 | 40 | 65 |
+| Rivers, peaks & isles | 169 | 69 | 52 |
+| States & provinces | 53 | 37 | 58 |
+| Capitals | 87 | 21 | 6 |
+| Name games | 58 | 3 | 0 |
+| Size & people | 69 | 6 | 0 |
+| Language & money | 44 | 4 | 2 |
+| Regions | 36 | 1 | 0 |
+| Flags | 19 | 6 | 4 |
+| Neighbours | 25 | 8 | 1 |
+
+## Run it yourself
+
+Needs Node 20+.
+
+```bash
+npm install
+npx convex dev --once     # creates your own Convex project and writes VITE_CONVEX_URL to .env.local (optional)
+npm run dev               # http://localhost:5190/quiz/
+```
+
+Without Convex the game runs entirely on its estimates.
+
+| Script | What it does |
+|---|---|
+| `npm run test:quiz` | Unit tests: the bank, matching, scoring, live blending, no-repeat draws, the daily seed. |
+| `npm run build` | Type-checks and builds to `dist/`. |
+| `npm run quiz:fetch` / `quiz:data` | Re-download the country sources and rebuild `src/quiz/data/countries.json` and the world map. |
+| `npm run quiz:cities` | Rebuild the cities (Natural Earth + GeoNames). |
+| `npm run quiz:physical` | Rebuild rivers, peaks, islands… from the tables in `scripts/quiz/physical/`. |
+| `npm run quiz:survey` | Merge the survey panel's estimates into `src/quiz/data/survey.json`. |
+| `npx tsx scripts/quiz/capture-media.ts` | Re-record the screenshots and GIFs in `docs/media/` (needs Chrome, ffmpeg and `npm run dev`). |
+
+Deploys to Vercel (`vercel.json`; `/` serves the game); the Convex functions are in `convex/` (`npx convex deploy`).
+
+```
+quiz/index.html          the page
+src/quiz/main.ts         screens and game flow
+src/quiz/scene.ts        the climbing scene and altimeter (GSAP)
+src/quiz/match.ts        forgiving answer matching
+src/quiz/prompts.ts      prompt generators and the difficulty model
+src/quiz/score.ts        rarity bands, survey + live blending, percentile
+src/quiz/live.ts         Convex: anonymous answer counts and daily scores
+src/quiz/pool.ts         run drawing, no-repeat memory, the daily seed
+src/quiz/data/           countries, cities, states, physical features, survey
+convex/                  database schema and functions
+scripts/quiz/            data builds and curation tables
+```
+
+## Data and credits
+
+mledoze/countries (ODbL 1.0) · World Bank population (CC BY 4.0) · Natural Earth (public domain) · GeoNames (CC BY 4.0) · Wikipedia pageviews (CC0) · flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT) · type: Archivo · animation: GSAP. Facts as of December 2026. Rare Air is an original game in the open-answer, rarity-scored genre.
+
+---
+
+## Also here: Roll Call
+
+`/roll/` races every country, cut from the same slab, down the same hill with real rigid-body physics, to find out which country rolls best.
+
+| Script | What it does |
+|---|---|
+| `npm run shapes` | Rebuilds `public/data/shapes.json` from Natural Earth (via `world-atlas`). |
+| `npm run validate` | Checks the simulation against hand-worked physics (29 checks). |
+| `npm run rank` | Races every country headless and writes `public/data/rankings.json` (about 6 minutes). |
+
+### How it works
+
+**Shapes.** Natural Earth 1:10m country outlines. Each country uses its largest
+landmass only (islands and exclaves are left out). It is projected with a Lambert
+azimuthal equal-area projection centred on that landmass, so area is exact and
+shape distortion is as small as it can be (no Mercator-sized Greenland or Russia).
+Every country is scaled to 1 m² and cut from the same 12 cm slab, so they all weigh
+the same; only the outline differs. Countries whose 10m outline has fewer than 24
+points are skipped (Vatican, Monaco, Maldives, Tuvalu…), as are territories without
+a flag. 221 remain.
+
+**Physics.** [Rapier](https://rapier.rs) 3D (`@dimforge/rapier3d-compat` 0.21),
+480 steps a second, 8 solver iterations. The slope is made by tilting gravity, so
+the ground is one long seamless collider.
+
+- **Collision shape = convex hull.** On a flat slope only the convex hull can touch
+  the ground (bays and fjords never do), so a hull collider is exact, not an
+  approximation.
+- **Mass properties = exact.** Mass, centre of mass and the full inertia tensor
+  come from the real outline (holes included, like Lesotho inside South Africa)
+  via Green's theorem, and are set on the collider directly
+  (`src/physics/geometry.ts`).
+- **Upright mode** locks the x and y rotations so each slab can only roll in its
+  own plane: pure rollability. **Free 3D** mode lets it wobble and fall over.
+  (Rapier 0.21 freezes spin entirely if you also lock z translation, so we don't.)
+- **Stuck rule.** A runner is stopped when it is still for 1 s, or makes less
+  than 20 cm of progress in 8 s. The second rule exists because a shape sitting
+  on a gently curved part of its hull can sway like a rocking chair for ever:
+  rigid-body engines have no rolling resistance to damp it.
+
+**Must-roll slope.** For each hull edge we can work out the range of slopes on
+which the country can sit still on that edge (the line of gravity through the
+centre of mass has to land inside the edge). The must-roll slope is the top of
+the highest range: above it the country cannot rest in any orientation. A circle
+is 0°, a hexagon 30°, a square 45°. The roundest countries (Gabon, Sierra Leone,
+Cambodia) are around 33°; Chile is 82°.
+
+**Ranking.** Every country starts from rest at 24 evenly spaced tilts on slopes of
+10°, 15°, 20°, 25° and 30° (120 runs each, 40 m course). Score = average share of
+the course covered; ties go to the faster finish.
+
+### Validation
+
+`npm run validate` checks, among other things:
+
+- polygon area and second moments against brute-force integration;
+- Rapier sees exactly the mass and inertia we set;
+- a disc accelerates at g·sinθ / (1 + k²/R²) ≈ ⅔·g·sinθ and does not skid
+  (within 2.5%: a small, uniform solver bias);
+- a hexagon, pentagon and square sit still 1.5° below 30°, 36° and 45°, and roll
+  1.5° above;
+- rolling 6-, 8- and 12-gons settle at the rimless-wheel steady-state spin,
+  ω*² = 2·g·s·sinθ / ((k² + r²)(1 − ρ²)) with ρ = (k² + r²·cos(2π/n)) / (k² + r²)
+  (McGeer 1990; Coleman et al. 2002), within 3%;
+- a square pushed hard down 20° still stops, as the theory says it must (it keeps
+  only ρ² = 6% of its energy per corner strike, too little to vault the next corner);
+- in free 3D a fast rolling coin stays up and a standing one topples when tipped.
+
+### Layout
+
+```
+src/physics/   geometry.ts (shape maths), race.ts (Rapier world), types.ts — shared by browser and scripts
+src/roll/      the Roll Call page: scene.ts (Three.js), main.ts (UI), flags.ts, style.css
+scripts/       build-shapes.ts, validate-physics.ts, rank.ts
+roll/          the Roll Call HTML entry
+```
+
+Data: Natural Earth (public domain) via `world-atlas`; flags from `flag-icons` (MIT).

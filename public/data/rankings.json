@@ -1,0 +1,3993 @@
+{
+ "generated": "2026-11-26T17:10:49.079Z",
+ "method": "Every country started from rest at 24 evenly spaced tilts (every 15°) on slopes of 10°, 15°, 20°, 25°, 30°: 120 runs each, on a 40 m course, in upright mode. The score is the average share of the course covered, so 100 means it reached the finish every time. Ties go to the faster average finish time.",
+ "slopes": [
+  10,
+  15,
+  20,
+  25,
+  30
+ ],
+ "starts": 24,
+ "courseLength": 40,
+ "rows": [
+  {
+   "id": "ga",
+   "name": "Gabon",
+   "rank": 1,
+   "score": 83.4,
+   "finishRate": 0.833,
+   "meanDistance": 0.833519904271913,
+   "meanFinishTime": 11.399041666666927,
+   "mustRollDeg": 32.95142,
+   "roundness": 0.94214,
+   "bySlope": {
+    "10": 0.625,
+    "15": 0.75,
+    "20": 0.875,
+    "25": 0.958,
+    "30": 0.958
+   }
+  },
+  {
+   "id": "fm",
+   "name": "Micronesia",
+   "rank": 2,
+   "score": 81.7,
+   "finishRate": 0.817,
+   "meanDistance": 0.8172795820078167,
+   "meanFinishTime": 12.671853741497396,
+   "mustRollDeg": 36.97733,
+   "roundness": 0.94447,
+   "bySlope": {
+    "10": 0.5,
+    "15": 0.792,
+    "20": 0.875,
+    "25": 0.917,
+    "30": 1
+   }
+  },
+  {
+   "id": "sl",
+   "name": "Sierra Leone",
+   "rank": 3,
+   "score": 81.7,
+   "finishRate": 0.817,
+   "meanDistance": 0.8169312063769,
+   "meanFinishTime": 11.90714285714337,
+   "mustRollDeg": 33.66004,
+   "roundness": 0.93967,
+   "bySlope": {
+    "10": 0.542,
+    "15": 0.708,
+    "20": 0.875,
+    "25": 0.958,
+    "30": 1
+   }
+  },
+  {
+   "id": "sr",
+   "name": "Suriname",
+   "rank": 4,
+   "score": 75.1,
+   "finishRate": 0.75,
+   "meanDistance": 0.7509671420352607,
+   "meanFinishTime": 14.715578703704834,
+   "mustRollDeg": 40.04726,
+   "roundness": 0.92086,
+   "bySlope": {
+    "10": 0.458,
+    "15": 0.708,
+    "20": 0.75,
+    "25": 0.875,
+    "30": 0.958
+   }
+  },
+  {
+   "id": "fr",
+   "name": "France",
+   "rank": 5,
+   "score": 75.1,
+   "finishRate": 0.75,
+   "meanDistance": 0.7507090858786645,
+   "meanFinishTime": 15.982199074075973,
+   "mustRollDeg": 36.86151,
+   "roundness": 0.91752,
+   "bySlope": {
+    "10": 0.375,
+    "15": 0.667,
+    "20": 0.875,
+    "25": 0.917,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "ag",
+   "name": "Antigua and Barb.",
+   "rank": 6,
+   "score": 73.5,
+   "finishRate": 0.733,
+   "meanDistance": 0.7345184602878302,
+   "meanFinishTime": 14.016998106061902,
+   "mustRollDeg": 38.40277,
+   "roundness": 0.9264,
+   "bySlope": {
+    "10": 0.333,
+    "15": 0.583,
+    "20": 0.833,
+    "25": 0.917,
+    "30": 1
+   }
+  },
+  {
+   "id": "mk",
+   "name": "Macedonia",
+   "rank": 7,
+   "score": 73.4,
+   "finishRate": 0.725,
+   "meanDistance": 0.7340692312822255,
+   "meanFinishTime": 13.098491379311236,
+   "mustRollDeg": 41.42963,
+   "roundness": 0.92602,
+   "bySlope": {
+    "10": 0.333,
+    "15": 0.667,
+    "20": 0.75,
+    "25": 0.917,
+    "30": 0.958
+   }
+  },
+  {
+   "id": "sz",
+   "name": "eSwatini",
+   "rank": 8,
+   "score": 73,
+   "finishRate": 0.725,
+   "meanDistance": 0.7299343631367993,
+   "meanFinishTime": 12.4324473180082,
+   "mustRollDeg": 42.04125,
+   "roundness": 0.90719,
+   "bySlope": {
+    "10": 0.333,
+    "15": 0.667,
+    "20": 0.833,
+    "25": 0.875,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "de",
+   "name": "Germany",
+   "rank": 9,
+   "score": 71.8,
+   "finishRate": 0.717,
+   "meanDistance": 0.7175483142651288,
+   "meanFinishTime": 11.73737887596929,
+   "mustRollDeg": 39.13237,
+   "roundness": 0.91436,
+   "bySlope": {
+    "10": 0.375,
+    "15": 0.625,
+    "20": 0.792,
+    "25": 0.875,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "ax",
+   "name": "Åland",
+   "rank": 10,
+   "score": 67.6,
+   "finishRate": 0.675,
+   "meanDistance": 0.6758526468333366,
+   "meanFinishTime": 14.563451646091751,
+   "mustRollDeg": 40.57432,
+   "roundness": 0.89456,
+   "bySlope": {
+    "10": 0.292,
+    "15": 0.542,
+    "20": 0.75,
+    "25": 0.875,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "pl",
+   "name": "Poland",
+   "rank": 11,
+   "score": 67,
+   "finishRate": 0.658,
+   "meanDistance": 0.6699718916426202,
+   "meanFinishTime": 12.72354957805977,
+   "mustRollDeg": 40.30691,
+   "roundness": 0.90958,
+   "bySlope": {
+    "10": 0.25,
+    "15": 0.583,
+    "20": 0.667,
+    "25": 0.875,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "ad",
+   "name": "Andorra",
+   "rank": 12,
+   "score": 66,
+   "finishRate": 0.658,
+   "meanDistance": 0.6597726329556616,
+   "meanFinishTime": 12.780063291140051,
+   "mustRollDeg": 43.00163,
+   "roundness": 0.8966,
+   "bySlope": {
+    "10": 0.292,
+    "15": 0.542,
+    "20": 0.708,
+    "25": 0.833,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "fj",
+   "name": "Fiji",
+   "rank": 13,
+   "score": 64.4,
+   "finishRate": 0.625,
+   "meanDistance": 0.6441417489675769,
+   "meanFinishTime": 12.611694444444982,
+   "mustRollDeg": 45.89994,
+   "roundness": 0.89862,
+   "bySlope": {
+    "10": 0.292,
+    "15": 0.542,
+    "20": 0.667,
+    "25": 0.75,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "uy",
+   "name": "Uruguay",
+   "rank": 14,
+   "score": 64.1,
+   "finishRate": 0.542,
+   "meanDistance": 0.641098284917877,
+   "meanFinishTime": 12.686762820513213,
+   "mustRollDeg": 49.34016,
+   "roundness": 0.89435,
+   "bySlope": {
+    "10": 0.417,
+    "15": 0.083,
+    "20": 0.5,
+    "25": 0.833,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "sd",
+   "name": "Sudan",
+   "rank": 15,
+   "score": 63.9,
+   "finishRate": 0.633,
+   "meanDistance": 0.6385448721349046,
+   "meanFinishTime": 16.073656798246947,
+   "mustRollDeg": 37.42253,
+   "roundness": 0.87918,
+   "bySlope": {
+    "10": 0.125,
+    "15": 0.5,
+    "20": 0.75,
+    "25": 0.875,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "ls",
+   "name": "Lesotho",
+   "rank": 16,
+   "score": 63.4,
+   "finishRate": 0.625,
+   "meanDistance": 0.6339999041273827,
+   "meanFinishTime": 14.653166666667481,
+   "mustRollDeg": 43.62646,
+   "roundness": 0.90529,
+   "bySlope": {
+    "10": 0.042,
+    "15": 0.583,
+    "20": 0.708,
+    "25": 0.875,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "kh",
+   "name": "Cambodia",
+   "rank": 17,
+   "score": 62,
+   "finishRate": 0.617,
+   "meanDistance": 0.6202321728755427,
+   "meanFinishTime": 13.734431306307682,
+   "mustRollDeg": 33.74702,
+   "roundness": 0.88122,
+   "bySlope": {
+    "10": 0,
+    "15": 0.417,
+    "20": 0.792,
+    "25": 0.875,
+    "30": 1
+   }
+  },
+  {
+   "id": "ci",
+   "name": "Côte d'Ivoire",
+   "rank": 18,
+   "score": 61,
+   "finishRate": 0.6,
+   "meanDistance": 0.6101783535379793,
+   "meanFinishTime": 14.024421296297824,
+   "mustRollDeg": 37.86943,
+   "roundness": 0.89826,
+   "bySlope": {
+    "10": 0,
+    "15": 0.417,
+    "20": 0.75,
+    "25": 0.875,
+    "30": 0.958
+   }
+  },
+  {
+   "id": "lt",
+   "name": "Lithuania",
+   "rank": 19,
+   "score": 60.6,
+   "finishRate": 0.6,
+   "meanDistance": 0.6056383939288814,
+   "meanFinishTime": 13.711574074074484,
+   "mustRollDeg": 41.52255,
+   "roundness": 0.9052,
+   "bySlope": {
+    "10": 0,
+    "15": 0.542,
+    "20": 0.75,
+    "25": 0.792,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "sh",
+   "name": "Saint Helena",
+   "rank": 20,
+   "score": 59.1,
+   "finishRate": 0.583,
+   "meanDistance": 0.5905824654001146,
+   "meanFinishTime": 12.737916666667134,
+   "mustRollDeg": 45.78691,
+   "roundness": 0.87708,
+   "bySlope": {
+    "10": 0.167,
+    "15": 0.5,
+    "20": 0.625,
+    "25": 0.75,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "az",
+   "name": "Azerbaijan",
+   "rank": 21,
+   "score": 58.8,
+   "finishRate": 0.583,
+   "meanDistance": 0.5877774261885407,
+   "meanFinishTime": 13.552708333334543,
+   "mustRollDeg": 37.43991,
+   "roundness": 0.8922,
+   "bySlope": {
+    "10": 0,
+    "15": 0.458,
+    "20": 0.708,
+    "25": 0.833,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "et",
+   "name": "Ethiopia",
+   "rank": 22,
+   "score": 58.8,
+   "finishRate": 0.583,
+   "meanDistance": 0.5875289509914849,
+   "meanFinishTime": 13.496428571429643,
+   "mustRollDeg": 39.72563,
+   "roundness": 0.87077,
+   "bySlope": {
+    "10": 0,
+    "15": 0.458,
+    "20": 0.667,
+    "25": 0.833,
+    "30": 0.958
+   }
+  },
+  {
+   "id": "tz",
+   "name": "Tanzania",
+   "rank": 23,
+   "score": 58.1,
+   "finishRate": 0.567,
+   "meanDistance": 0.5813005989286193,
+   "meanFinishTime": 13.103707107843533,
+   "mustRollDeg": 39.07487,
+   "roundness": 0.88606,
+   "bySlope": {
+    "10": 0.083,
+    "15": 0.333,
+    "20": 0.667,
+    "25": 0.875,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "za",
+   "name": "South Africa",
+   "rank": 24,
+   "score": 58,
+   "finishRate": 0.575,
+   "meanDistance": 0.5799029916793431,
+   "meanFinishTime": 12.408816425120959,
+   "mustRollDeg": 41.76972,
+   "roundness": 0.87832,
+   "bySlope": {
+    "10": 0,
+    "15": 0.458,
+    "20": 0.708,
+    "25": 0.792,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "gt",
+   "name": "Guatemala",
+   "rank": 25,
+   "score": 57.2,
+   "finishRate": 0.567,
+   "meanDistance": 0.5721568804416317,
+   "meanFinishTime": 13.79276960784404,
+   "mustRollDeg": 38.4114,
+   "roundness": 0.90001,
+   "bySlope": {
+    "10": 0,
+    "15": 0.458,
+    "20": 0.708,
+    "25": 0.792,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "xk",
+   "name": "Kosovo",
+   "rank": 26,
+   "score": 56.6,
+   "finishRate": 0.517,
+   "meanDistance": 0.566034192139059,
+   "meanFinishTime": 15.421606182797253,
+   "mustRollDeg": 43.27341,
+   "roundness": 0.88078,
+   "bySlope": {
+    "10": 0,
+    "15": 0.542,
+    "20": 0.542,
+    "25": 0.625,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "ee",
+   "name": "Estonia",
+   "rank": 27,
+   "score": 56.4,
+   "finishRate": 0.558,
+   "meanDistance": 0.5644298571177447,
+   "meanFinishTime": 12.645087064677147,
+   "mustRollDeg": 35.97849,
+   "roundness": 0.89873,
+   "bySlope": {
+    "10": 0,
+    "15": 0.417,
+    "20": 0.667,
+    "25": 0.833,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "ro",
+   "name": "Romania",
+   "rank": 28,
+   "score": 55.9,
+   "finishRate": 0.525,
+   "meanDistance": 0.5591097545557536,
+   "meanFinishTime": 14.488227513228306,
+   "mustRollDeg": 46.84144,
+   "roundness": 0.89237,
+   "bySlope": {
+    "10": 0,
+    "15": 0.458,
+    "20": 0.667,
+    "25": 0.708,
+    "30": 0.792
+   }
+  },
+  {
+   "id": "nu",
+   "name": "Niue",
+   "rank": 29,
+   "score": 54.8,
+   "finishRate": 0.533,
+   "meanDistance": 0.5480819040063428,
+   "meanFinishTime": 11.368912760416958,
+   "mustRollDeg": 38.9734,
+   "roundness": 0.89818,
+   "bySlope": {
+    "10": 0,
+    "15": 0.292,
+    "20": 0.667,
+    "25": 0.792,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "rw",
+   "name": "Rwanda",
+   "rank": 30,
+   "score": 53.9,
+   "finishRate": 0.533,
+   "meanDistance": 0.5391935961896009,
+   "meanFinishTime": 14.897721354167578,
+   "mustRollDeg": 46.12055,
+   "roundness": 0.87039,
+   "bySlope": {
+    "10": 0,
+    "15": 0.458,
+    "20": 0.625,
+    "25": 0.75,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "bo",
+   "name": "Bolivia",
+   "rank": 31,
+   "score": 51.8,
+   "finishRate": 0.5,
+   "meanDistance": 0.5183630547090161,
+   "meanFinishTime": 14.446180555555962,
+   "mustRollDeg": 46.50517,
+   "roundness": 0.86562,
+   "bySlope": {
+    "10": 0,
+    "15": 0.375,
+    "20": 0.667,
+    "25": 0.667,
+    "30": 0.792
+   }
+  },
+  {
+   "id": "vc",
+   "name": "St. Vin. and Gren.",
+   "rank": 32,
+   "score": 51.8,
+   "finishRate": 0.483,
+   "meanDistance": 0.5175278819399711,
+   "meanFinishTime": 12.589762931034368,
+   "mustRollDeg": 45.30892,
+   "roundness": 0.86827,
+   "bySlope": {
+    "10": 0,
+    "15": 0.417,
+    "20": 0.625,
+    "25": 0.542,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "mu",
+   "name": "Mauritius",
+   "rank": 33,
+   "score": 51.4,
+   "finishRate": 0.458,
+   "meanDistance": 0.5140581039105534,
+   "meanFinishTime": 12.287878787879286,
+   "mustRollDeg": 51.86618,
+   "roundness": 0.88037,
+   "bySlope": {
+    "10": 0.125,
+    "15": 0.5,
+    "20": 0.25,
+    "25": 0.583,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "cn",
+   "name": "China",
+   "rank": 34,
+   "score": 51.3,
+   "finishRate": 0.508,
+   "meanDistance": 0.5131894974991185,
+   "meanFinishTime": 13.324931693989342,
+   "mustRollDeg": 42.99236,
+   "roundness": 0.87303,
+   "bySlope": {
+    "10": 0,
+    "15": 0.333,
+    "20": 0.583,
+    "25": 0.75,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "ec",
+   "name": "Ecuador",
+   "rank": 35,
+   "score": 51.1,
+   "finishRate": 0.5,
+   "meanDistance": 0.5110789438347546,
+   "meanFinishTime": 15.594375000001556,
+   "mustRollDeg": 41.53863,
+   "roundness": 0.86486,
+   "bySlope": {
+    "10": 0,
+    "15": 0.292,
+    "20": 0.583,
+    "25": 0.75,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "ng",
+   "name": "Nigeria",
+   "rank": 36,
+   "score": 50.6,
+   "finishRate": 0.5,
+   "meanDistance": 0.505784454120491,
+   "meanFinishTime": 13.669791666667404,
+   "mustRollDeg": 47.67152,
+   "roundness": 0.87944,
+   "bySlope": {
+    "10": 0,
+    "15": 0.375,
+    "20": 0.583,
+    "25": 0.708,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "bw",
+   "name": "Botswana",
+   "rank": 37,
+   "score": 49.6,
+   "finishRate": 0.483,
+   "meanDistance": 0.49634891339901505,
+   "meanFinishTime": 16.531573275864073,
+   "mustRollDeg": 45.18278,
+   "roundness": 0.85579,
+   "bySlope": {
+    "10": 0,
+    "15": 0.375,
+    "20": 0.583,
+    "25": 0.708,
+    "30": 0.75
+   }
+  },
+  {
+   "id": "st",
+   "name": "São Tomé and Principe",
+   "rank": 38,
+   "score": 47.5,
+   "finishRate": 0.458,
+   "meanDistance": 0.47493556728837266,
+   "meanFinishTime": 11.373901515151323,
+   "mustRollDeg": 45.87824,
+   "roundness": 0.8684,
+   "bySlope": {
+    "10": 0,
+    "15": 0.167,
+    "20": 0.583,
+    "25": 0.667,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "zw",
+   "name": "Zimbabwe",
+   "rank": 39,
+   "score": 46.8,
+   "finishRate": 0.425,
+   "meanDistance": 0.46761865554891,
+   "meanFinishTime": 11.77132352941167,
+   "mustRollDeg": 46.70491,
+   "roundness": 0.89578,
+   "bySlope": {
+    "10": 0,
+    "15": 0.167,
+    "20": 0.458,
+    "25": 0.667,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "dj",
+   "name": "Djibouti",
+   "rank": 40,
+   "score": 46.6,
+   "finishRate": 0.458,
+   "meanDistance": 0.46612783223832593,
+   "meanFinishTime": 14.08246212121287,
+   "mustRollDeg": 42.29444,
+   "roundness": 0.86587,
+   "bySlope": {
+    "10": 0,
+    "15": 0.167,
+    "20": 0.5,
+    "25": 0.75,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "ch",
+   "name": "Switzerland",
+   "rank": 41,
+   "score": 46.4,
+   "finishRate": 0.458,
+   "meanDistance": 0.4635083090144204,
+   "meanFinishTime": 11.776628787879094,
+   "mustRollDeg": 40.77437,
+   "roundness": 0.86077,
+   "bySlope": {
+    "10": 0,
+    "15": 0.25,
+    "20": 0.417,
+    "25": 0.75,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "by",
+   "name": "Belarus",
+   "rank": 42,
+   "score": 46.2,
+   "finishRate": 0.425,
+   "meanDistance": 0.46158845089372036,
+   "meanFinishTime": 13.500204248366478,
+   "mustRollDeg": 39.41909,
+   "roundness": 0.89496,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.375,
+    "25": 0.875,
+    "30": 0.875
+   }
+  },
+  {
+   "id": "ug",
+   "name": "Uganda",
+   "rank": 43,
+   "score": 45.1,
+   "finishRate": 0.417,
+   "meanDistance": 0.4510286603656004,
+   "meanFinishTime": 16.489333333335036,
+   "mustRollDeg": 46.41395,
+   "roundness": 0.84881,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.625,
+    "25": 0.667,
+    "30": 0.792
+   }
+  },
+  {
+   "id": "me",
+   "name": "Montenegro",
+   "rank": 44,
+   "score": 43.5,
+   "finishRate": 0.4,
+   "meanDistance": 0.43507981200480883,
+   "meanFinishTime": 14.760243055556552,
+   "mustRollDeg": 40.54724,
+   "roundness": 0.85023,
+   "bySlope": {
+    "10": 0,
+    "15": 0.042,
+    "20": 0.5,
+    "25": 0.625,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "au",
+   "name": "Australia",
+   "rank": 45,
+   "score": 43.5,
+   "finishRate": 0.4,
+   "meanDistance": 0.43476659542748164,
+   "meanFinishTime": 12.604861111111077,
+   "mustRollDeg": 42.60093,
+   "roundness": 0.8986,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.417,
+    "25": 0.75,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "ao",
+   "name": "Angola",
+   "rank": 46,
+   "score": 43.4,
+   "finishRate": 0.425,
+   "meanDistance": 0.43369344919722913,
+   "meanFinishTime": 13.046609477124857,
+   "mustRollDeg": 39.66743,
+   "roundness": 0.86207,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.5,
+    "25": 0.708,
+    "30": 0.917
+   }
+  },
+  {
+   "id": "nf",
+   "name": "Norfolk Island",
+   "rank": 47,
+   "score": 43.3,
+   "finishRate": 0.417,
+   "meanDistance": 0.43290483599246427,
+   "meanFinishTime": 14.197625000000942,
+   "mustRollDeg": 44.89993,
+   "roundness": 0.87056,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.542,
+    "25": 0.708,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "br",
+   "name": "Brazil",
+   "rank": 48,
+   "score": 37.9,
+   "finishRate": 0.35,
+   "meanDistance": 0.3793227700057044,
+   "meanFinishTime": 12.130357142857282,
+   "mustRollDeg": 42.55712,
+   "roundness": 0.86854,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.208,
+    "25": 0.708,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "mo",
+   "name": "Macao",
+   "rank": 49,
+   "score": 36.6,
+   "finishRate": 0.308,
+   "meanDistance": 0.3658320874620495,
+   "meanFinishTime": 12.71897522522553,
+   "mustRollDeg": 47.31518,
+   "roundness": 0.90366,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.167,
+    "25": 0.542,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "kr",
+   "name": "South Korea",
+   "rank": 50,
+   "score": 36.5,
+   "finishRate": 0.342,
+   "meanDistance": 0.3647832016035438,
+   "meanFinishTime": 13.17748983739819,
+   "mustRollDeg": 51.68121,
+   "roundness": 0.8562,
+   "bySlope": {
+    "10": 0,
+    "15": 0.125,
+    "20": 0.458,
+    "25": 0.5,
+    "30": 0.625
+   }
+  },
+  {
+   "id": "ua",
+   "name": "Ukraine",
+   "rank": 51,
+   "score": 36.5,
+   "finishRate": 0.317,
+   "meanDistance": 0.36461476173188806,
+   "meanFinishTime": 13.225109649123153,
+   "mustRollDeg": 52.44482,
+   "roundness": 0.85484,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.333,
+    "25": 0.5,
+    "30": 0.75
+   }
+  },
+  {
+   "id": "bi",
+   "name": "Burundi",
+   "rank": 52,
+   "score": 36.2,
+   "finishRate": 0.317,
+   "meanDistance": 0.3623183656800634,
+   "meanFinishTime": 16.736403508773353,
+   "mustRollDeg": 47.75594,
+   "roundness": 0.86029,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.417,
+    "25": 0.625,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "sa",
+   "name": "Saudi Arabia",
+   "rank": 53,
+   "score": 35.8,
+   "finishRate": 0.325,
+   "meanDistance": 0.35833181897720645,
+   "meanFinishTime": 16.0329594017099,
+   "mustRollDeg": 50.66611,
+   "roundness": 0.81381,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.458,
+    "25": 0.625,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "zm",
+   "name": "Zambia",
+   "rank": 54,
+   "score": 35.7,
+   "finishRate": 0.317,
+   "meanDistance": 0.35667231200351723,
+   "meanFinishTime": 13.83651315789468,
+   "mustRollDeg": 50.25642,
+   "roundness": 0.88286,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.292,
+    "25": 0.583,
+    "30": 0.708
+   }
+  },
+  {
+   "id": "cd",
+   "name": "Dem. Rep. Congo",
+   "rank": 55,
+   "score": 35.3,
+   "finishRate": 0.3,
+   "meanDistance": 0.35304036870794336,
+   "meanFinishTime": 13.02997685185183,
+   "mustRollDeg": 44.5169,
+   "roundness": 0.83551,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.125,
+    "25": 0.625,
+    "30": 0.75
+   }
+  },
+  {
+   "id": "td",
+   "name": "Chad",
+   "rank": 56,
+   "score": 35.2,
+   "finishRate": 0.333,
+   "meanDistance": 0.3524647472647727,
+   "meanFinishTime": 13.10598958333355,
+   "mustRollDeg": 45.53496,
+   "roundness": 0.84108,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.333,
+    "25": 0.5,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "qa",
+   "name": "Qatar",
+   "rank": 57,
+   "score": 35.1,
+   "finishRate": 0.308,
+   "meanDistance": 0.3514526532846987,
+   "meanFinishTime": 16.039245495495987,
+   "mustRollDeg": 52.95889,
+   "roundness": 0.81201,
+   "bySlope": {
+    "10": 0,
+    "15": 0.292,
+    "20": 0.375,
+    "25": 0.5,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "ie",
+   "name": "Ireland",
+   "rank": 58,
+   "score": 35,
+   "finishRate": 0.333,
+   "meanDistance": 0.35038803070714786,
+   "meanFinishTime": 12.35760416666663,
+   "mustRollDeg": 48.94344,
+   "roundness": 0.85969,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.375,
+    "25": 0.542,
+    "30": 0.75
+   }
+  },
+  {
+   "id": "id",
+   "name": "Indonesia",
+   "rank": 59,
+   "score": 35,
+   "finishRate": 0.3,
+   "meanDistance": 0.35034316595739556,
+   "meanFinishTime": 13.492361111111393,
+   "mustRollDeg": 46.62266,
+   "roundness": 0.89275,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.25,
+    "25": 0.417,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "mt",
+   "name": "Malta",
+   "rank": 60,
+   "score": 33.8,
+   "finishRate": 0.25,
+   "meanDistance": 0.3381071546559936,
+   "meanFinishTime": 14.049722222222282,
+   "mustRollDeg": 58.17256,
+   "roundness": 0.81905,
+   "bySlope": {
+    "10": 0,
+    "15": 0.25,
+    "20": 0.333,
+    "25": 0.292,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "ba",
+   "name": "Bosnia and Herz.",
+   "rank": 61,
+   "score": 33.7,
+   "finishRate": 0.283,
+   "meanDistance": 0.33690004696139414,
+   "meanFinishTime": 16.42242647058928,
+   "mustRollDeg": 47.26188,
+   "roundness": 0.82681,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.5,
+    "25": 0.375,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "iq",
+   "name": "Iraq",
+   "rank": 62,
+   "score": 33.7,
+   "finishRate": 0.292,
+   "meanDistance": 0.33676962263310384,
+   "meanFinishTime": 17.324642857144813,
+   "mustRollDeg": 44.32415,
+   "roundness": 0.84908,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.125,
+    "25": 0.542,
+    "30": 0.792
+   }
+  },
+  {
+   "id": "co",
+   "name": "Colombia",
+   "rank": 63,
+   "score": 33.4,
+   "finishRate": 0.258,
+   "meanDistance": 0.3343608511664298,
+   "meanFinishTime": 11.394422043010268,
+   "mustRollDeg": 51.3881,
+   "roundness": 0.85707,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.708,
+    "30": 0.583
+   }
+  },
+  {
+   "id": "be",
+   "name": "Belgium",
+   "rank": 64,
+   "score": 32.4,
+   "finishRate": 0.267,
+   "meanDistance": 0.3240198411496749,
+   "meanFinishTime": 12.926822916667058,
+   "mustRollDeg": 53.80252,
+   "roundness": 0.83275,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.458,
+    "25": 0.25,
+    "30": 0.625
+   }
+  },
+  {
+   "id": "is",
+   "name": "Iceland",
+   "rank": 65,
+   "score": 31.4,
+   "finishRate": 0.258,
+   "meanDistance": 0.3138235093449627,
+   "meanFinishTime": 10.154838709677302,
+   "mustRollDeg": 48.02192,
+   "roundness": 0.8997,
+   "bySlope": {
+    "10": 0,
+    "15": 0.042,
+    "20": 0,
+    "25": 0.542,
+    "30": 0.708
+   }
+  },
+  {
+   "id": "kw",
+   "name": "Kuwait",
+   "rank": 66,
+   "score": 31.3,
+   "finishRate": 0.283,
+   "meanDistance": 0.31291651675292087,
+   "meanFinishTime": 14.857659313725925,
+   "mustRollDeg": 44.23162,
+   "roundness": 0.81727,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.583,
+    "30": 0.833
+   }
+  },
+  {
+   "id": "mr",
+   "name": "Mauritania",
+   "rank": 67,
+   "score": 30.8,
+   "finishRate": 0.242,
+   "meanDistance": 0.30846587784000196,
+   "meanFinishTime": 12.268103448275932,
+   "mustRollDeg": 45.48523,
+   "roundness": 0.87645,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.042,
+    "25": 0.417,
+    "30": 0.75
+   }
+  },
+  {
+   "id": "sg",
+   "name": "Singapore",
+   "rank": 68,
+   "score": 30.8,
+   "finishRate": 0.3,
+   "meanDistance": 0.3076825569934135,
+   "meanFinishTime": 14.58813657407407,
+   "mustRollDeg": 49.18227,
+   "roundness": 0.76808,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.25,
+    "25": 0.542,
+    "30": 0.708
+   }
+  },
+  {
+   "id": "cz",
+   "name": "Czechia",
+   "rank": 69,
+   "score": 30,
+   "finishRate": 0.292,
+   "meanDistance": 0.30019870861602915,
+   "meanFinishTime": 13.5348809523811,
+   "mustRollDeg": 47.6651,
+   "roundness": 0.82733,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.292,
+    "25": 0.458,
+    "30": 0.708
+   }
+  },
+  {
+   "id": "hu",
+   "name": "Hungary",
+   "rank": 70,
+   "score": 28.4,
+   "finishRate": 0.258,
+   "meanDistance": 0.28447979331170853,
+   "meanFinishTime": 18.302419354840705,
+   "mustRollDeg": 52.23437,
+   "roundness": 0.82443,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.292,
+    "25": 0.458,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "lk",
+   "name": "Sri Lanka",
+   "rank": 71,
+   "score": 28.3,
+   "finishRate": 0.25,
+   "meanDistance": 0.2830875072678918,
+   "meanFinishTime": 13.387361111110646,
+   "mustRollDeg": 54.92319,
+   "roundness": 0.774,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.333,
+    "25": 0.417,
+    "30": 0.5
+   }
+  },
+  {
+   "id": "ve",
+   "name": "Venezuela",
+   "rank": 72,
+   "score": 27.9,
+   "finishRate": 0.233,
+   "meanDistance": 0.2787885318260154,
+   "meanFinishTime": 14.818154761904742,
+   "mustRollDeg": 46.68758,
+   "roundness": 0.86492,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.042,
+    "25": 0.458,
+    "30": 0.667
+   }
+  },
+  {
+   "id": "eg",
+   "name": "Egypt",
+   "rank": 73,
+   "score": 27.3,
+   "finishRate": 0.175,
+   "meanDistance": 0.2726925869793195,
+   "meanFinishTime": 14.90793650793744,
+   "mustRollDeg": 53.60611,
+   "roundness": 0.79565,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.083,
+    "25": 0.292,
+    "30": 0.5
+   }
+  },
+  {
+   "id": "kz",
+   "name": "Kazakhstan",
+   "rank": 74,
+   "score": 27.1,
+   "finishRate": 0.208,
+   "meanDistance": 0.2707810201920802,
+   "meanFinishTime": 15.071916666666903,
+   "mustRollDeg": 54.0755,
+   "roundness": 0.82664,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.375,
+    "25": 0.458,
+    "30": 0.208
+   }
+  },
+  {
+   "id": "es",
+   "name": "Spain",
+   "rank": 75,
+   "score": 26.7,
+   "finishRate": 0.208,
+   "meanDistance": 0.2669539896166983,
+   "meanFinishTime": 16.791166666667433,
+   "mustRollDeg": 50.62029,
+   "roundness": 0.81903,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.083,
+    "25": 0.417,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "tj",
+   "name": "Tajikistan",
+   "rank": 76,
+   "score": 26.7,
+   "finishRate": 0.192,
+   "meanDistance": 0.26665557673287066,
+   "meanFinishTime": 15.990942028985685,
+   "mustRollDeg": 54.21733,
+   "roundness": 0.83684,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.125,
+    "25": 0.583,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "ir",
+   "name": "Iran",
+   "rank": 77,
+   "score": 25.9,
+   "finishRate": 0.192,
+   "meanDistance": 0.2588609625252593,
+   "meanFinishTime": 11.436231884057854,
+   "mustRollDeg": 50.89776,
+   "roundness": 0.81548,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.167,
+    "25": 0.25,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "hk",
+   "name": "Hong Kong",
+   "rank": 78,
+   "score": 25.8,
+   "finishRate": 0.183,
+   "meanDistance": 0.25804490871235436,
+   "meanFinishTime": 12.691193181818216,
+   "mustRollDeg": 52.88703,
+   "roundness": 0.82041,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.333,
+    "25": 0.167,
+    "30": 0.417
+   }
+  },
+  {
+   "id": "ht",
+   "name": "Haiti",
+   "rank": 79,
+   "score": 24.3,
+   "finishRate": 0.2,
+   "meanDistance": 0.2425430928050112,
+   "meanFinishTime": 13.708072916666433,
+   "mustRollDeg": 49.30788,
+   "roundness": 0.84283,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.292,
+    "30": 0.708
+   }
+  },
+  {
+   "id": "rs",
+   "name": "Serbia",
+   "rank": 80,
+   "score": 21.6,
+   "finishRate": 0.175,
+   "meanDistance": 0.21579293317708714,
+   "meanFinishTime": 15.058234126984422,
+   "mustRollDeg": 52.62999,
+   "roundness": 0.83382,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.375,
+    "30": 0.5
+   }
+  },
+  {
+   "id": "py",
+   "name": "Paraguay",
+   "rank": 81,
+   "score": 21.5,
+   "finishRate": 0.15,
+   "meanDistance": 0.2150253165464619,
+   "meanFinishTime": 14.734606481481412,
+   "mustRollDeg": 51.05661,
+   "roundness": 0.85002,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.167,
+    "30": 0.583
+   }
+  },
+  {
+   "id": "bf",
+   "name": "Burkina Faso",
+   "rank": 82,
+   "score": 21.3,
+   "finishRate": 0.125,
+   "meanDistance": 0.21315475021376484,
+   "meanFinishTime": 14.390277777777841,
+   "mustRollDeg": 52.08915,
+   "roundness": 0.84475,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.042,
+    "25": 0.208,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "kg",
+   "name": "Kyrgyzstan",
+   "rank": 83,
+   "score": 21.2,
+   "finishRate": 0.175,
+   "meanDistance": 0.21215585309793822,
+   "meanFinishTime": 15.321329365079626,
+   "mustRollDeg": 64.63478,
+   "roundness": 0.68977,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.167,
+    "25": 0.375,
+    "30": 0.333
+   }
+  },
+  {
+   "id": "hr",
+   "name": "Croatia",
+   "rank": 84,
+   "score": 20.8,
+   "finishRate": 0.183,
+   "meanDistance": 0.20795604138512622,
+   "meanFinishTime": 13.709753787878435,
+   "mustRollDeg": 52.38932,
+   "roundness": 0.84655,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.458,
+    "30": 0.458
+   }
+  },
+  {
+   "id": "tm",
+   "name": "Turkmenistan",
+   "rank": 85,
+   "score": 20.2,
+   "finishRate": 0.167,
+   "meanDistance": 0.20205940608823467,
+   "meanFinishTime": 13.261249999999617,
+   "mustRollDeg": 49.30381,
+   "roundness": 0.79745,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.292,
+    "30": 0.542
+   }
+  },
+  {
+   "id": "ke",
+   "name": "Kenya",
+   "rank": 86,
+   "score": 20.1,
+   "finishRate": 0.167,
+   "meanDistance": 0.20128680769331672,
+   "meanFinishTime": 11.934374999999893,
+   "mustRollDeg": 49.45696,
+   "roundness": 0.85442,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.208,
+    "30": 0.625
+   }
+  },
+  {
+   "id": "lc",
+   "name": "Saint Lucia",
+   "rank": 87,
+   "score": 20,
+   "finishRate": 0.1,
+   "meanDistance": 0.19968081329487777,
+   "meanFinishTime": 16.305555555555646,
+   "mustRollDeg": 56.84601,
+   "roundness": 0.7391,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.375,
+    "25": 0.042,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "ss",
+   "name": "S. Sudan",
+   "rank": 88,
+   "score": 18.7,
+   "finishRate": 0.117,
+   "meanDistance": 0.18695962410547212,
+   "meanFinishTime": 11.824255952381055,
+   "mustRollDeg": 44.95354,
+   "roundness": 0.82776,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.5
+   }
+  },
+  {
+   "id": "cy",
+   "name": "Cyprus",
+   "rank": 89,
+   "score": 18.6,
+   "finishRate": 0.133,
+   "meanDistance": 0.1863184620913671,
+   "meanFinishTime": 14.4605468749998,
+   "mustRollDeg": 53.6458,
+   "roundness": 0.78066,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0.042,
+    "25": 0.375,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "ru",
+   "name": "Russia",
+   "rank": 90,
+   "score": 18.1,
+   "finishRate": 0.108,
+   "meanDistance": 0.1810226401546879,
+   "meanFinishTime": 17.785256410257674,
+   "mustRollDeg": 57.40043,
+   "roundness": 0.79481,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.292,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "ki",
+   "name": "Kiribati",
+   "rank": 91,
+   "score": 17.9,
+   "finishRate": 0.108,
+   "meanDistance": 0.17852862315277282,
+   "meanFinishTime": 18.183173076924298,
+   "mustRollDeg": 65.03078,
+   "roundness": 0.73046,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.375,
+    "30": 0.167
+   }
+  },
+  {
+   "id": "gy",
+   "name": "Guyana",
+   "rank": 92,
+   "score": 17.2,
+   "finishRate": 0.133,
+   "meanDistance": 0.17232923311979303,
+   "meanFinishTime": 16.77656250000104,
+   "mustRollDeg": 53.39241,
+   "roundness": 0.79614,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.292,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "dz",
+   "name": "Algeria",
+   "rank": 93,
+   "score": 16.4,
+   "finishRate": 0.117,
+   "meanDistance": 0.1640227350119009,
+   "meanFinishTime": 13.268452380953084,
+   "mustRollDeg": 45.90476,
+   "roundness": 0.86087,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.125,
+    "30": 0.458
+   }
+  },
+  {
+   "id": "lu",
+   "name": "Luxembourg",
+   "rank": 94,
+   "score": 16.3,
+   "finishRate": 0.117,
+   "meanDistance": 0.16291252329188557,
+   "meanFinishTime": 11.667113095237593,
+   "mustRollDeg": 51.07893,
+   "roundness": 0.86127,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.5
+   }
+  },
+  {
+   "id": "ly",
+   "name": "Libya",
+   "rank": 95,
+   "score": 15.9,
+   "finishRate": 0.058,
+   "meanDistance": 0.15862996516346664,
+   "meanFinishTime": 20.35982142857415,
+   "mustRollDeg": 55.48458,
+   "roundness": 0.84131,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.292,
+    "30": 0
+   }
+  },
+  {
+   "id": "bg",
+   "name": "Bulgaria",
+   "rank": 96,
+   "score": 15.6,
+   "finishRate": 0.067,
+   "meanDistance": 0.15644727287380797,
+   "meanFinishTime": 12.877604166666984,
+   "mustRollDeg": 51.73678,
+   "roundness": 0.85081,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "mn",
+   "name": "Mongolia",
+   "rank": 97,
+   "score": 15.4,
+   "finishRate": 0.133,
+   "meanDistance": 0.1540853281573194,
+   "meanFinishTime": 13.357291666666086,
+   "mustRollDeg": 55.49661,
+   "roundness": 0.76157,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.292,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "lv",
+   "name": "Latvia",
+   "rank": 98,
+   "score": 14.7,
+   "finishRate": 0.092,
+   "meanDistance": 0.147407780750788,
+   "meanFinishTime": 12.024999999999771,
+   "mustRollDeg": 46.16729,
+   "roundness": 0.81946,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.042,
+    "30": 0.417
+   }
+  },
+  {
+   "id": "sv",
+   "name": "El Salvador",
+   "rank": 99,
+   "score": 14.2,
+   "finishRate": 0.083,
+   "meanDistance": 0.14163434312398446,
+   "meanFinishTime": 15.924375000000103,
+   "mustRollDeg": 58.00116,
+   "roundness": 0.74784,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.333
+   }
+  },
+  {
+   "id": "pe",
+   "name": "Peru",
+   "rank": 100,
+   "score": 14,
+   "finishRate": 0.1,
+   "meanDistance": 0.14047183030479574,
+   "meanFinishTime": 19.401736111113088,
+   "mustRollDeg": 55.5919,
+   "roundness": 0.79465,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.208,
+    "30": 0.292
+   }
+  },
+  {
+   "id": "ca",
+   "name": "Canada",
+   "rank": 101,
+   "score": 14,
+   "finishRate": 0.092,
+   "meanDistance": 0.13989881457177641,
+   "meanFinishTime": 13.943371212120953,
+   "mustRollDeg": 55.34721,
+   "roundness": 0.82081,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "sn",
+   "name": "Senegal",
+   "rank": 102,
+   "score": 13.8,
+   "finishRate": 0.1,
+   "meanDistance": 0.13822486943585016,
+   "meanFinishTime": 9.628124999999613,
+   "mustRollDeg": 50.61121,
+   "roundness": 0.84225,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.417
+   }
+  },
+  {
+   "id": "ne",
+   "name": "Niger",
+   "rank": 103,
+   "score": 13.8,
+   "finishRate": 0.05,
+   "meanDistance": 0.13812588534512543,
+   "meanFinishTime": 14.948611111110665,
+   "mustRollDeg": 58.84988,
+   "roundness": 0.81316,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.167,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "nl",
+   "name": "Netherlands",
+   "rank": 104,
+   "score": 13.3,
+   "finishRate": 0.05,
+   "meanDistance": 0.13290629853458993,
+   "meanFinishTime": 14.30555555555543,
+   "mustRollDeg": 57.93931,
+   "roundness": 0.8065,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.167
+   }
+  },
+  {
+   "id": "tf",
+   "name": "Fr. S. Antarctic Lands",
+   "rank": 105,
+   "score": 13.2,
+   "finishRate": 0.058,
+   "meanDistance": 0.13153440631755378,
+   "meanFinishTime": 17.42172619047708,
+   "mustRollDeg": 47.71822,
+   "roundness": 0.84374,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.208
+   }
+  },
+  {
+   "id": "vu",
+   "name": "Vanuatu",
+   "rank": 106,
+   "score": 13,
+   "finishRate": 0.075,
+   "meanDistance": 0.13026350985540683,
+   "meanFinishTime": 12.799537037036517,
+   "mustRollDeg": 54.25144,
+   "roundness": 0.76823,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.292
+   }
+  },
+  {
+   "id": "gh",
+   "name": "Ghana",
+   "rank": 107,
+   "score": 12.9,
+   "finishRate": 0.058,
+   "meanDistance": 0.1290535167955174,
+   "meanFinishTime": 17.41904761904837,
+   "mustRollDeg": 51.24328,
+   "roundness": 0.8217,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.042,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "cg",
+   "name": "Congo",
+   "rank": 108,
+   "score": 12.7,
+   "finishRate": 0.083,
+   "meanDistance": 0.12677256950253954,
+   "meanFinishTime": 13.28729166666623,
+   "mustRollDeg": 63.03016,
+   "roundness": 0.77288,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.042,
+    "30": 0.375
+   }
+  },
+  {
+   "id": "ml",
+   "name": "Mali",
+   "rank": 109,
+   "score": 12.7,
+   "finishRate": 0.042,
+   "meanDistance": 0.12670814656399673,
+   "meanFinishTime": 18.19125000000099,
+   "mustRollDeg": 45.03208,
+   "roundness": 0.85338,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.208
+   }
+  },
+  {
+   "id": "tr",
+   "name": "Turkey",
+   "rank": 110,
+   "score": 12.6,
+   "finishRate": 0.075,
+   "meanDistance": 0.12640085851224586,
+   "meanFinishTime": 14.281018518518316,
+   "mustRollDeg": 63.1746,
+   "roundness": 0.73636,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.125,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "gn",
+   "name": "Guinea",
+   "rank": 111,
+   "score": 12.3,
+   "finishRate": 0.058,
+   "meanDistance": 0.12259571928956273,
+   "meanFinishTime": 14.14732142857093,
+   "mustRollDeg": 53.19773,
+   "roundness": 0.83368,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.167,
+    "30": 0.125
+   }
+  },
+  {
+   "id": "bs",
+   "name": "Bahamas",
+   "rank": 112,
+   "score": 10.7,
+   "finishRate": 0.033,
+   "meanDistance": 0.10708881547501431,
+   "meanFinishTime": 20.42343750000277,
+   "mustRollDeg": 56.16233,
+   "roundness": 0.82414,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.167,
+    "30": 0
+   }
+  },
+  {
+   "id": "bt",
+   "name": "Bhutan",
+   "rank": 113,
+   "score": 10.5,
+   "finishRate": 0.017,
+   "meanDistance": 0.10545170638719054,
+   "meanFinishTime": 11.560416666666171,
+   "mustRollDeg": 61.36262,
+   "roundness": 0.80897,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "gl",
+   "name": "Greenland",
+   "rank": 114,
+   "score": 9.9,
+   "finishRate": 0.042,
+   "meanDistance": 0.09884100853270866,
+   "meanFinishTime": 13.131249999999415,
+   "mustRollDeg": 54.10101,
+   "roundness": 0.78186,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.208
+   }
+  },
+  {
+   "id": "pr",
+   "name": "Puerto Rico",
+   "rank": 115,
+   "score": 9.4,
+   "finishRate": 0.058,
+   "meanDistance": 0.0944006834295184,
+   "meanFinishTime": 18.077678571429473,
+   "mustRollDeg": 65.32295,
+   "roundness": 0.6738,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.292
+   }
+  },
+  {
+   "id": "dk",
+   "name": "Denmark",
+   "rank": 116,
+   "score": 9.3,
+   "finishRate": 0.05,
+   "meanDistance": 0.09324883083114402,
+   "meanFinishTime": 11.900347222221706,
+   "mustRollDeg": 57.0716,
+   "roundness": 0.77049,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.125,
+    "30": 0.125
+   }
+  },
+  {
+   "id": "je",
+   "name": "Jersey",
+   "rank": 117,
+   "score": 9.1,
+   "finishRate": 0,
+   "meanDistance": 0.09063444463975127,
+   "meanFinishTime": null,
+   "mustRollDeg": 55.92099,
+   "roundness": 0.80111,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ni",
+   "name": "Nicaragua",
+   "rank": 118,
+   "score": 8.7,
+   "finishRate": 0.05,
+   "meanDistance": 0.08691463329485485,
+   "meanFinishTime": 10.38402777777735,
+   "mustRollDeg": 54.02771,
+   "roundness": 0.78836,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.25
+   }
+  },
+  {
+   "id": "ar",
+   "name": "Argentina",
+   "rank": 119,
+   "score": 8.7,
+   "finishRate": 0.042,
+   "meanDistance": 0.08662489781060381,
+   "meanFinishTime": 16.584166666667087,
+   "mustRollDeg": 71.23461,
+   "roundness": 0.66038,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.125
+   }
+  },
+  {
+   "id": "ye",
+   "name": "Yemen",
+   "rank": 120,
+   "score": 8.3,
+   "finishRate": 0.033,
+   "meanDistance": 0.08315971495628217,
+   "meanFinishTime": 22.551562500004465,
+   "mustRollDeg": 57.73322,
+   "roundness": 0.74579,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.167,
+    "30": 0
+   }
+  },
+  {
+   "id": "bd",
+   "name": "Bangladesh",
+   "rank": 121,
+   "score": 8.1,
+   "finishRate": 0.033,
+   "meanDistance": 0.08146978443267773,
+   "meanFinishTime": 19.031770833335504,
+   "mustRollDeg": 50.93451,
+   "roundness": 0.79293,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.083,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "mm",
+   "name": "Myanmar",
+   "rank": 122,
+   "score": 7.8,
+   "finishRate": 0.025,
+   "meanDistance": 0.07827447407831944,
+   "meanFinishTime": 12.351388888888346,
+   "mustRollDeg": 65.22404,
+   "roundness": 0.67589,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.042,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "do",
+   "name": "Dominican Rep.",
+   "rank": 123,
+   "score": 6.9,
+   "finishRate": 0.017,
+   "meanDistance": 0.06931819351269346,
+   "meanFinishTime": 10.59687499999956,
+   "mustRollDeg": 55.57748,
+   "roundness": 0.79914,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "in",
+   "name": "India",
+   "rank": 124,
+   "score": 6.8,
+   "finishRate": 0.033,
+   "meanDistance": 0.06803184035562482,
+   "meanFinishTime": 13.441666666666064,
+   "mustRollDeg": 51.36023,
+   "roundness": 0.81642,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.167
+   }
+  },
+  {
+   "id": "mx",
+   "name": "Mexico",
+   "rank": 125,
+   "score": 6.5,
+   "finishRate": 0,
+   "meanDistance": 0.06519784106855998,
+   "meanFinishTime": null,
+   "mustRollDeg": 60.0971,
+   "roundness": 0.66352,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "lr",
+   "name": "Liberia",
+   "rank": 126,
+   "score": 6.1,
+   "finishRate": 0.008,
+   "meanDistance": 0.06099714819404654,
+   "meanFinishTime": 21.92291666667063,
+   "mustRollDeg": 59.23698,
+   "roundness": 0.75999,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0.042,
+    "30": 0
+   }
+  },
+  {
+   "id": "hm",
+   "name": "Heard I. and McDonald Is.",
+   "rank": 127,
+   "score": 5.6,
+   "finishRate": 0.017,
+   "meanDistance": 0.055723958031218594,
+   "meanFinishTime": 15.828124999999261,
+   "mustRollDeg": 63.49339,
+   "roundness": 0.67723,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "la",
+   "name": "Laos",
+   "rank": 128,
+   "score": 5.5,
+   "finishRate": 0.025,
+   "meanDistance": 0.05465634307095873,
+   "meanFinishTime": 16.735416666666506,
+   "mustRollDeg": 58.71047,
+   "roundness": 0.74954,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.125
+   }
+  },
+  {
+   "id": "fk",
+   "name": "Falkland Is.",
+   "rank": 129,
+   "score": 5.3,
+   "finishRate": 0,
+   "meanDistance": 0.05270650522862221,
+   "meanFinishTime": null,
+   "mustRollDeg": 57.305,
+   "roundness": 0.78121,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gq",
+   "name": "Eq. Guinea",
+   "rank": 130,
+   "score": 5.2,
+   "finishRate": 0.017,
+   "meanDistance": 0.05175362923700049,
+   "meanFinishTime": 21.513541666670307,
+   "mustRollDeg": 53.78153,
+   "roundness": 0.80646,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.083
+   }
+  },
+  {
+   "id": "af",
+   "name": "Afghanistan",
+   "rank": 131,
+   "score": 5.1,
+   "finishRate": 0,
+   "meanDistance": 0.05139382718838532,
+   "meanFinishTime": null,
+   "mustRollDeg": 65.05302,
+   "roundness": 0.77004,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "jo",
+   "name": "Jordan",
+   "rank": 132,
+   "score": 5,
+   "finishRate": 0.025,
+   "meanDistance": 0.05015100217261232,
+   "meanFinishTime": 12.599305555555,
+   "mustRollDeg": 57.33338,
+   "roundness": 0.77616,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.125
+   }
+  },
+  {
+   "id": "cv",
+   "name": "Cabo Verde",
+   "rank": 133,
+   "score": 4.8,
+   "finishRate": 0,
+   "meanDistance": 0.04816296620422389,
+   "meanFinishTime": null,
+   "mustRollDeg": 60.63095,
+   "roundness": 0.80037,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "tt",
+   "name": "Trinidad and Tobago",
+   "rank": 134,
+   "score": 4.4,
+   "finishRate": 0.008,
+   "meanDistance": 0.044330394600274305,
+   "meanFinishTime": 13.066666666666086,
+   "mustRollDeg": 53.50526,
+   "roundness": 0.77708,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.042
+   }
+  },
+  {
+   "id": "th",
+   "name": "Thailand",
+   "rank": 135,
+   "score": 4.4,
+   "finishRate": 0,
+   "meanDistance": 0.0439701962910476,
+   "meanFinishTime": null,
+   "mustRollDeg": 62.98915,
+   "roundness": 0.76981,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "sy",
+   "name": "Syria",
+   "rank": 136,
+   "score": 4.3,
+   "finishRate": 0,
+   "meanDistance": 0.04277584583124736,
+   "meanFinishTime": null,
+   "mustRollDeg": 54.84184,
+   "roundness": 0.76621,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gr",
+   "name": "Greece",
+   "rank": 137,
+   "score": 4.3,
+   "finishRate": 0,
+   "meanDistance": 0.042619422511961595,
+   "meanFinishTime": null,
+   "mustRollDeg": 58.22893,
+   "roundness": 0.75592,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "at",
+   "name": "Austria",
+   "rank": 138,
+   "score": 4.2,
+   "finishRate": 0,
+   "meanDistance": 0.042223654590922394,
+   "meanFinishTime": null,
+   "mustRollDeg": 67.7834,
+   "roundness": 0.72005,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "im",
+   "name": "Isle of Man",
+   "rank": 139,
+   "score": 4.2,
+   "finishRate": 0,
+   "meanDistance": 0.04182739201683945,
+   "meanFinishTime": null,
+   "mustRollDeg": 63.85686,
+   "roundness": 0.69656,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pf",
+   "name": "Fr. Polynesia",
+   "rank": 140,
+   "score": 4.2,
+   "finishRate": 0,
+   "meanDistance": 0.04162777012018825,
+   "meanFinishTime": null,
+   "mustRollDeg": 61.88318,
+   "roundness": 0.77066,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pg",
+   "name": "Papua New Guinea",
+   "rank": 141,
+   "score": 4.1,
+   "finishRate": 0,
+   "meanDistance": 0.04141177580281693,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.39822,
+   "roundness": 0.66521,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "om",
+   "name": "Oman",
+   "rank": 142,
+   "score": 4.1,
+   "finishRate": 0,
+   "meanDistance": 0.0405619648007329,
+   "meanFinishTime": null,
+   "mustRollDeg": 53.19813,
+   "roundness": 0.79977,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pw",
+   "name": "Palau",
+   "rank": 143,
+   "score": 4,
+   "finishRate": 0,
+   "meanDistance": 0.040458414552513186,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.43468,
+   "roundness": 0.61191,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "tw",
+   "name": "Taiwan",
+   "rank": 144,
+   "score": 3.9,
+   "finishRate": 0,
+   "meanDistance": 0.03923006560606759,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.38355,
+   "roundness": 0.64183,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "bb",
+   "name": "Barbados",
+   "rank": 145,
+   "score": 3.8,
+   "finishRate": 0,
+   "meanDistance": 0.03846003754598921,
+   "meanFinishTime": null,
+   "mustRollDeg": 58.06341,
+   "roundness": 0.81514,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "kp",
+   "name": "North Korea",
+   "rank": 146,
+   "score": 3.8,
+   "finishRate": 0,
+   "meanDistance": 0.0375158729527205,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.33111,
+   "roundness": 0.75065,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "md",
+   "name": "Moldova",
+   "rank": 147,
+   "score": 3.7,
+   "finishRate": 0,
+   "meanDistance": 0.03732677487241743,
+   "meanFinishTime": null,
+   "mustRollDeg": 60.32321,
+   "roundness": 0.75572,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "mp",
+   "name": "N. Mariana Is.",
+   "rank": 148,
+   "score": 3.7,
+   "finishRate": 0,
+   "meanDistance": 0.037315524949053734,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.44196,
+   "roundness": 0.71048,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gw",
+   "name": "Guinea-Bissau",
+   "rank": 149,
+   "score": 3.7,
+   "finishRate": 0,
+   "meanDistance": 0.03689943247710592,
+   "meanFinishTime": null,
+   "mustRollDeg": 67.30204,
+   "roundness": 0.71684,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gd",
+   "name": "Grenada",
+   "rank": 150,
+   "score": 3.6,
+   "finishRate": 0,
+   "meanDistance": 0.03630776315528843,
+   "meanFinishTime": null,
+   "mustRollDeg": 65.98897,
+   "roundness": 0.76386,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "hn",
+   "name": "Honduras",
+   "rank": 151,
+   "score": 3.6,
+   "finishRate": 0,
+   "meanDistance": 0.03567907067476275,
+   "meanFinishTime": null,
+   "mustRollDeg": 65.00717,
+   "roundness": 0.72208,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "it",
+   "name": "Italy",
+   "rank": 152,
+   "score": 3.5,
+   "finishRate": 0,
+   "meanDistance": 0.03536713774428488,
+   "meanFinishTime": null,
+   "mustRollDeg": 69.71908,
+   "roundness": 0.724,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "am",
+   "name": "Armenia",
+   "rank": 153,
+   "score": 3.5,
+   "finishRate": 0,
+   "meanDistance": 0.03517891702104861,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.53926,
+   "roundness": 0.72664,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ae",
+   "name": "United Arab Emirates",
+   "rank": 154,
+   "score": 3.5,
+   "finishRate": 0,
+   "meanDistance": 0.03494809138489473,
+   "meanFinishTime": null,
+   "mustRollDeg": 56.1135,
+   "roundness": 0.75733,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "io",
+   "name": "Br. Indian Ocean Ter.",
+   "rank": 155,
+   "score": 3.5,
+   "finishRate": 0,
+   "meanDistance": 0.034557285447081074,
+   "meanFinishTime": null,
+   "mustRollDeg": 70.10261,
+   "roundness": 0.55596,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "us",
+   "name": "United States of America",
+   "rank": 156,
+   "score": 3.3,
+   "finishRate": 0,
+   "meanDistance": 0.03277507634952295,
+   "meanFinishTime": null,
+   "mustRollDeg": 54.12644,
+   "roundness": 0.80777,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "dm",
+   "name": "Dominica",
+   "rank": 157,
+   "score": 3.2,
+   "finishRate": 0,
+   "meanDistance": 0.032281884885396725,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.95432,
+   "roundness": 0.73712,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "jp",
+   "name": "Japan",
+   "rank": 158,
+   "score": 3.2,
+   "finishRate": 0,
+   "meanDistance": 0.031642559958806195,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.03519,
+   "roundness": 0.65352,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pa",
+   "name": "Panama",
+   "rank": 159,
+   "score": 3.2,
+   "finishRate": 0,
+   "meanDistance": 0.031515194861785834,
+   "meanFinishTime": null,
+   "mustRollDeg": 67.64273,
+   "roundness": 0.73301,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ph",
+   "name": "Philippines",
+   "rank": 160,
+   "score": 3.1,
+   "finishRate": 0,
+   "meanDistance": 0.03070449296451444,
+   "meanFinishTime": null,
+   "mustRollDeg": 57.07692,
+   "roundness": 0.73158,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "sk",
+   "name": "Slovakia",
+   "rank": 161,
+   "score": 3,
+   "finishRate": 0,
+   "meanDistance": 0.030230376652258802,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.48706,
+   "roundness": 0.75111,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "al",
+   "name": "Albania",
+   "rank": 162,
+   "score": 3,
+   "finishRate": 0.008,
+   "meanDistance": 0.030053758229654094,
+   "meanFinishTime": 25.168750000006547,
+   "mustRollDeg": 55.18305,
+   "roundness": 0.73153,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0.042
+   }
+  },
+  {
+   "id": "ps",
+   "name": "Palestine",
+   "rank": 163,
+   "score": 3,
+   "finishRate": 0,
+   "meanDistance": 0.029982848187388896,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.62402,
+   "roundness": 0.76611,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ws",
+   "name": "Samoa",
+   "rank": 164,
+   "score": 2.9,
+   "finishRate": 0,
+   "meanDistance": 0.029084219745946025,
+   "meanFinishTime": null,
+   "mustRollDeg": 62.38366,
+   "roundness": 0.78934,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "fi",
+   "name": "Finland",
+   "rank": 165,
+   "score": 2.8,
+   "finishRate": 0,
+   "meanDistance": 0.028393708268322364,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.44242,
+   "roundness": 0.73555,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gs",
+   "name": "S. Geo. and the Is.",
+   "rank": 166,
+   "score": 2.8,
+   "finishRate": 0,
+   "meanDistance": 0.028222886263420163,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.88754,
+   "roundness": 0.56213,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "np",
+   "name": "Nepal",
+   "rank": 167,
+   "score": 2.8,
+   "finishRate": 0,
+   "meanDistance": 0.02813305888354079,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.16714,
+   "roundness": 0.61949,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "lb",
+   "name": "Lebanon",
+   "rank": 168,
+   "score": 2.8,
+   "finishRate": 0,
+   "meanDistance": 0.02785654829365134,
+   "meanFinishTime": null,
+   "mustRollDeg": 72.75823,
+   "roundness": 0.65102,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "tn",
+   "name": "Tunisia",
+   "rank": 169,
+   "score": 2.8,
+   "finishRate": 0,
+   "meanDistance": 0.027740328882106646,
+   "meanFinishTime": null,
+   "mustRollDeg": 63.11859,
+   "roundness": 0.73986,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "cl",
+   "name": "Chile",
+   "rank": 170,
+   "score": 2.8,
+   "finishRate": 0,
+   "meanDistance": 0.027698985433889895,
+   "meanFinishTime": null,
+   "mustRollDeg": 82.01197,
+   "roundness": 0.32672,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "cm",
+   "name": "Cameroon",
+   "rank": 171,
+   "score": 2.7,
+   "finishRate": 0,
+   "meanDistance": 0.027363467410577866,
+   "meanFinishTime": null,
+   "mustRollDeg": 53.55059,
+   "roundness": 0.73122,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "mz",
+   "name": "Mozambique",
+   "rank": 172,
+   "score": 2.7,
+   "finishRate": 0,
+   "meanDistance": 0.027230329828610896,
+   "meanFinishTime": null,
+   "mustRollDeg": 60.09971,
+   "roundness": 0.69412,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "nz",
+   "name": "New Zealand",
+   "rank": 173,
+   "score": 2.7,
+   "finishRate": 0,
+   "meanDistance": 0.02671080078242994,
+   "meanFinishTime": null,
+   "mustRollDeg": 63.91516,
+   "roundness": 0.65164,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ge",
+   "name": "Georgia",
+   "rank": 174,
+   "score": 2.7,
+   "finishRate": 0,
+   "meanDistance": 0.02661858144702516,
+   "meanFinishTime": null,
+   "mustRollDeg": 70.39661,
+   "roundness": 0.63681,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pt",
+   "name": "Portugal",
+   "rank": 175,
+   "score": 2.6,
+   "finishRate": 0,
+   "meanDistance": 0.026299235268791864,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.07597,
+   "roundness": 0.71459,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "to",
+   "name": "Tonga",
+   "rank": 176,
+   "score": 2.6,
+   "finishRate": 0,
+   "meanDistance": 0.02607763484644238,
+   "meanFinishTime": null,
+   "mustRollDeg": 55.94523,
+   "roundness": 0.7758,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "cw",
+   "name": "Curaçao",
+   "rank": 177,
+   "score": 2.6,
+   "finishRate": 0,
+   "meanDistance": 0.025978032712961677,
+   "meanFinishTime": null,
+   "mustRollDeg": 71.84357,
+   "roundness": 0.49205,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pk",
+   "name": "Pakistan",
+   "rank": 178,
+   "score": 2.6,
+   "finishRate": 0,
+   "meanDistance": 0.0258789375494598,
+   "meanFinishTime": null,
+   "mustRollDeg": 62.81111,
+   "roundness": 0.78231,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "jm",
+   "name": "Jamaica",
+   "rank": 179,
+   "score": 2.6,
+   "finishRate": 0,
+   "meanDistance": 0.025597014966106148,
+   "meanFinishTime": null,
+   "mustRollDeg": 61.77789,
+   "roundness": 0.63416,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "tl",
+   "name": "Timor-Leste",
+   "rank": 180,
+   "score": 2.5,
+   "finishRate": 0,
+   "meanDistance": 0.025445580491780972,
+   "meanFinishTime": null,
+   "mustRollDeg": 70.77619,
+   "roundness": 0.5367,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "vn",
+   "name": "Vietnam",
+   "rank": 181,
+   "score": 2.5,
+   "finishRate": 0,
+   "meanDistance": 0.02507830280057837,
+   "meanFinishTime": null,
+   "mustRollDeg": 69.05003,
+   "roundness": 0.66566,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "kn",
+   "name": "St. Kitts and Nevis",
+   "rank": 182,
+   "score": 2.5,
+   "finishRate": 0,
+   "meanDistance": 0.02474589149688351,
+   "meanFinishTime": null,
+   "mustRollDeg": 74.57691,
+   "roundness": 0.57048,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "so",
+   "name": "Somalia",
+   "rank": 183,
+   "score": 2.5,
+   "finishRate": 0,
+   "meanDistance": 0.024709613583166482,
+   "meanFinishTime": null,
+   "mustRollDeg": 73.47044,
+   "roundness": 0.51432,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "sc",
+   "name": "Seychelles",
+   "rank": 184,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.024111354499330752,
+   "meanFinishTime": null,
+   "mustRollDeg": 60.91411,
+   "roundness": 0.68637,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "bn",
+   "name": "Brunei",
+   "rank": 185,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.02409398659595354,
+   "meanFinishTime": null,
+   "mustRollDeg": 67.29348,
+   "roundness": 0.66778,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gm",
+   "name": "Gambia",
+   "rank": 186,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.02408827997165947,
+   "meanFinishTime": null,
+   "mustRollDeg": 75.57982,
+   "roundness": 0.46062,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "vi",
+   "name": "U.S. Virgin Is.",
+   "rank": 187,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.023904705850697296,
+   "meanFinishTime": null,
+   "mustRollDeg": 75.77918,
+   "roundness": 0.49179,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "si",
+   "name": "Slovenia",
+   "rank": 188,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.023844768332704304,
+   "meanFinishTime": null,
+   "mustRollDeg": 56.00953,
+   "roundness": 0.78718,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "se",
+   "name": "Sweden",
+   "rank": 189,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.02381649818181662,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.14476,
+   "roundness": 0.60284,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "eh",
+   "name": "W. Sahara",
+   "rank": 190,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.023770704833799148,
+   "meanFinishTime": null,
+   "mustRollDeg": 75.58591,
+   "roundness": 0.53366,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "er",
+   "name": "Eritrea",
+   "rank": 191,
+   "score": 2.4,
+   "finishRate": 0,
+   "meanDistance": 0.02368053314751704,
+   "meanFinishTime": null,
+   "mustRollDeg": 69.02334,
+   "roundness": 0.64707,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "cr",
+   "name": "Costa Rica",
+   "rank": 192,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.023279254068620494,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.67228,
+   "roundness": 0.73295,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "il",
+   "name": "Israel",
+   "rank": 193,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.02323733094185325,
+   "meanFinishTime": null,
+   "mustRollDeg": 74.94553,
+   "roundness": 0.46597,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "mg",
+   "name": "Madagascar",
+   "rank": 194,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.023145172007098154,
+   "meanFinishTime": null,
+   "mustRollDeg": 65.59084,
+   "roundness": 0.67673,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "km",
+   "name": "Comoros",
+   "rank": 195,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.023106766547437773,
+   "meanFinishTime": null,
+   "mustRollDeg": 65.81807,
+   "roundness": 0.68779,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "my",
+   "name": "Malaysia",
+   "rank": 196,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.022867096268500968,
+   "meanFinishTime": null,
+   "mustRollDeg": 71.91384,
+   "roundness": 0.622,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "bj",
+   "name": "Benin",
+   "rank": 197,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.022818106570518158,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.87586,
+   "roundness": 0.70758,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "bz",
+   "name": "Belize",
+   "rank": 198,
+   "score": 2.3,
+   "finishRate": 0,
+   "meanDistance": 0.02274111326079643,
+   "meanFinishTime": null,
+   "mustRollDeg": 69.96285,
+   "roundness": 0.65625,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "tg",
+   "name": "Togo",
+   "rank": 199,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.022362597618627356,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.46156,
+   "roundness": 0.546,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "cf",
+   "name": "Central African Rep.",
+   "rank": 200,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.022098352906747703,
+   "meanFinishTime": null,
+   "mustRollDeg": 63.85935,
+   "roundness": 0.74691,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gb",
+   "name": "United Kingdom",
+   "rank": 201,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.022052249752347666,
+   "meanFinishTime": null,
+   "mustRollDeg": 62.23759,
+   "roundness": 0.7201,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ky",
+   "name": "Cayman Is.",
+   "rank": 202,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.021997468353938524,
+   "meanFinishTime": null,
+   "mustRollDeg": 69.35725,
+   "roundness": 0.63315,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "li",
+   "name": "Liechtenstein",
+   "rank": 203,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.02195429950048491,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.02797,
+   "roundness": 0.66935,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "mw",
+   "name": "Malawi",
+   "rank": 204,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.021925612980085128,
+   "meanFinishTime": null,
+   "mustRollDeg": 69.56186,
+   "roundness": 0.59723,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "nc",
+   "name": "New Caledonia",
+   "rank": 205,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.021925512945736046,
+   "meanFinishTime": null,
+   "mustRollDeg": 76.54291,
+   "roundness": 0.37405,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "vg",
+   "name": "British Virgin Is.",
+   "rank": 206,
+   "score": 2.2,
+   "finishRate": 0,
+   "meanDistance": 0.0218846184954297,
+   "meanFinishTime": null,
+   "mustRollDeg": 74.54637,
+   "roundness": 0.52328,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ma",
+   "name": "Morocco",
+   "rank": 207,
+   "score": 2.1,
+   "finishRate": 0,
+   "meanDistance": 0.02140015743645563,
+   "meanFinishTime": null,
+   "mustRollDeg": 73.92079,
+   "roundness": 0.49735,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "bm",
+   "name": "Bermuda",
+   "rank": 208,
+   "score": 2.1,
+   "finishRate": 0,
+   "meanDistance": 0.021091476388191956,
+   "meanFinishTime": null,
+   "mustRollDeg": 73.62451,
+   "roundness": 0.5942,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "fo",
+   "name": "Faeroe Is.",
+   "rank": 209,
+   "score": 2,
+   "finishRate": 0,
+   "meanDistance": 0.020400732864266795,
+   "meanFinishTime": null,
+   "mustRollDeg": 75.57366,
+   "roundness": 0.53292,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "tc",
+   "name": "Turks and Caicos Is.",
+   "rank": 210,
+   "score": 2,
+   "finishRate": 0,
+   "meanDistance": 0.020205414030260726,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.9483,
+   "roundness": 0.68463,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gu",
+   "name": "Guam",
+   "rank": 211,
+   "score": 2,
+   "finishRate": 0,
+   "meanDistance": 0.020014040209483323,
+   "meanFinishTime": null,
+   "mustRollDeg": 68.04237,
+   "roundness": 0.68089,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "no",
+   "name": "Norway",
+   "rank": 212,
+   "score": 2,
+   "finishRate": 0,
+   "meanDistance": 0.01967998692033689,
+   "meanFinishTime": null,
+   "mustRollDeg": 76.40074,
+   "roundness": 0.54103,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "cu",
+   "name": "Cuba",
+   "rank": 213,
+   "score": 1.8,
+   "finishRate": 0,
+   "meanDistance": 0.01827493680148715,
+   "meanFinishTime": null,
+   "mustRollDeg": 64.69497,
+   "roundness": 0.46327,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "sb",
+   "name": "Solomon Is.",
+   "rank": 214,
+   "score": 1.8,
+   "finishRate": 0,
+   "meanDistance": 0.01808470830089391,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.40111,
+   "roundness": 0.68986,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "aw",
+   "name": "Aruba",
+   "rank": 215,
+   "score": 1.8,
+   "finishRate": 0,
+   "meanDistance": 0.01784438740885587,
+   "meanFinishTime": null,
+   "mustRollDeg": 74.8823,
+   "roundness": 0.58172,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "pm",
+   "name": "St. Pierre and Miquelon",
+   "rank": 216,
+   "score": 1.8,
+   "finishRate": 0,
+   "meanDistance": 0.017805036036024825,
+   "meanFinishTime": null,
+   "mustRollDeg": 66.85045,
+   "roundness": 0.60478,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "bh",
+   "name": "Bahrain",
+   "rank": 217,
+   "score": 1.7,
+   "finishRate": 0,
+   "meanDistance": 0.016771263716188207,
+   "meanFinishTime": null,
+   "mustRollDeg": 65.86666,
+   "roundness": 0.63836,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "gg",
+   "name": "Guernsey",
+   "rank": 218,
+   "score": 1.6,
+   "finishRate": 0,
+   "meanDistance": 0.016284108073868986,
+   "meanFinishTime": null,
+   "mustRollDeg": 57.7138,
+   "roundness": 0.70919,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "uz",
+   "name": "Uzbekistan",
+   "rank": 219,
+   "score": 1.6,
+   "finishRate": 0,
+   "meanDistance": 0.016280456268787023,
+   "meanFinishTime": null,
+   "mustRollDeg": 59.51197,
+   "roundness": 0.71059,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "na",
+   "name": "Namibia",
+   "rank": 220,
+   "score": 1.6,
+   "finishRate": 0,
+   "meanDistance": 0.015931562994413374,
+   "meanFinishTime": null,
+   "mustRollDeg": 54.53697,
+   "roundness": 0.74317,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  },
+  {
+   "id": "ai",
+   "name": "Anguilla",
+   "rank": 221,
+   "score": 1.5,
+   "finishRate": 0,
+   "meanDistance": 0.014876114405597024,
+   "meanFinishTime": null,
+   "mustRollDeg": 71.34219,
+   "roundness": 0.48965,
+   "bySlope": {
+    "10": 0,
+    "15": 0,
+    "20": 0,
+    "25": 0,
+    "30": 0
+   }
+  }
+ ]
+}
