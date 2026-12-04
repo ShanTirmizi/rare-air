@@ -178,7 +178,13 @@ body[data-screen='play'] .rail, body[data-screen='done'] .rail { opacity: 1; }
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .lede { max-width: 30em; font-size: clamp(17px, 1.6vw, 20px); line-height: 1.55; color: var(--mute); margin-top: 26px; }
-.today { margin-top: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; }
+.today { margin-top: 34px; display: grid; gap: 16px; justify-items: start; }
+.today-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.go.alt {
+  background: var(--glass); color: var(--ink); border: 1px solid var(--line-strong);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: none;
+}
+.go.alt:hover { border-color: var(--accent); box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 22%, transparent); }
 .today-meta { color: var(--mute); font-size: 14.5px; font-variant-numeric: tabular-nums; }
 
 .lower {

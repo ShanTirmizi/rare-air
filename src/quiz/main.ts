@@ -193,7 +193,7 @@ function segment<T extends string>(el: HTMLElement, opts: { id: T; label: string
 
 // ------------------------------------------------------------------ starting
 
-function start(mode: Mode, theme: ThemeChoice = 'all') {
+function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: TierChoice) {
   sound.unlock();
   run.mode = mode;
   run.theme = theme;
@@ -209,7 +209,7 @@ function start(mode: Mode, theme: ThemeChoice = 'all') {
     const rec = dailyRecord(run.date);
     if (rec) return replayDaily(rec);
   } else {
-    const tier = mode === 'sprint' ? 'mixed' : settings.tier;
+    const tier = mode === 'sprint' ? 'mixed' : tierOverride ?? settings.tier;
     const r = rng(Date.now() ^ Math.floor(Math.random() * 1e9));
     const length = mode === 'sprint' ? 40 : RUN_LENGTH;
     let draw = drawRun(BANK, theme, tier, seen.set, r, length);
@@ -219,7 +219,7 @@ function start(mode: Mode, theme: ThemeChoice = 'all') {
       toast("You've climbed every prompt in this pack. It starts again in a new order.");
     }
     run.prompts = draw.prompts;
-    run.label = mode === 'sprint' ? 'Sprint' : `${THEME_LABEL[theme as Theme] ?? 'Everything'}, ${TIERS.find(t => t.id === tier)!.label.toLowerCase()}`;
+    run.label = mode === 'sprint' ? 'Sprint' : theme === 'all' && tierOverride ? 'Random climb' : `${THEME_LABEL[theme as Theme] ?? 'Everything'}, ${TIERS.find(t => t.id === tier)!.label.toLowerCase()}`;
     if (mode === 'sprint') {
       run.sprintEnd = performance.now() + SPRINT_SECONDS * 1000;
       scene.setMax(9000);
@@ -704,6 +704,8 @@ function goHome() {
 // ------------------------------------------------------------------ wiring
 
 $('dailyBtn').onclick = () => start('daily');
+// Seven fresh prompts from every pack, easy to hard, skipping ones you've seen.
+$('randomBtn').onclick = () => start('free', 'all', 'mixed');
 $('sprintBtn').onclick = () => start('sprint');
 $('form').onsubmit = e => { e.preventDefault(); submit($<HTMLInputElement>('answer').value); };
 $('answer').addEventListener('input', () => { sound.key(); if (run.pending) { run.pending = null; $('offers').replaceChildren(); } });
