@@ -2,7 +2,7 @@
 
 **A daily geography climb.** Seven open prompts a day: *Name a country that borders Germany. Name a river that flows into the Black Sea. Name a city in Ohio.* Any right answer counts, and the fewer people who'd think of yours, the higher you climb.
 
-**Play it:** https://rare-air-fawn.vercel.app
+**Play it:** https://rareair.shantirmizi.com
 
 ![Rare Air: home](docs/media/home.png)
 
