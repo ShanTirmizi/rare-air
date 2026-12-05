@@ -1,47 +1,169 @@
-// The map quiz's map: Natural Earth 1:50m countries projected in the browser, one
-// projection per region, drawn as SVG. Pan with a drag, zoom with the wheel, a pinch
-// or the buttons; a tap (not a drag) drops a pin. Pins, rings and labels keep the same
-// size on screen at any zoom.
+// The map quiz's map. Natural Earth countries, projected in the browser (one
+// projection per region) and painted on a canvas: at 1:50m to start, and at 1:10m
+// (loaded in the background) once you zoom in, so coastlines stay true up close.
+// Pins, targets and routes sit in an SVG on top, which also takes the input: drag to
+// pan, wheel / pinch / double-tap / buttons to zoom, tap to drop a pin.
 import { geoPath, geoEqualEarth, geoConicEqualArea, geoAzimuthalEqualArea, geoContains, geoDistance, geoBounds, geoArea, geoInterpolate, type GeoProjection, type GeoPath } from 'd3-geo';
-import { merge, mesh, feature } from 'topojson-client';
-import type { Feature, MultiPolygon, MultiLineString, Polygon, Position } from 'geojson';
+import { mesh, feature } from 'topojson-client';
+import type { Feature, MultiPolygon, MultiLineString, Polygon, Position, Geometry } from 'geojson';
 import type { Board as BoardKind, Region, Line } from './questions.ts';
 
-export interface World {
-  states: Map<string, Feature<MultiPolygon>>;
-  land: MultiPolygon;
-  antarctica: Feature | null;
+// ------------------------------------------------------------------ data
+
+/** One resolution of the world, unprojected. */
+export interface Res {
+  states: Map<string, Feature<Geometry>>;
+  /** Land that isn't a state: Greenland, Western Sahara, Antarctica… */
+  others: Feature<Geometry>[];
+  /** Borders between states, and coastlines. */
   borders: MultiLineString;
-  /** [west, south, east, north] per state, to skip most states when hit-testing. */
+  coast: MultiLineString;
+  /** [[west, south], [east, north]] per state, to skip most states when hit-testing. */
   boxes: Map<string, [[number, number], [number, number]]>;
 }
+export interface World { coarse: Res }
+
+/**
+ * d3 reads a ring's winding to tell inside from out, and a few Natural Earth 1:10m
+ * polygons (the Maldives) are wound the other way: drawn as-is they'd cover the whole
+ * globe except the islands. Any polygon "bigger" than half the sphere is turned round.
+ */
+function fixWinding(f: Feature<Geometry>): Feature<Geometry> {
+  const g = f.geometry;
+  const fix = (poly: Position[][]) => (geoArea({ type: 'Polygon', coordinates: poly } as Polygon) > 2 * Math.PI ? poly.map(r => r.slice().reverse()) : poly);
+  if (g.type === 'Polygon') g.coordinates = fix(g.coordinates);
+  else if (g.type === 'MultiPolygon') g.coordinates = g.coordinates.map(fix);
+  return f;
+}
+
+function toRes(topo: any): Res {
+  const geoms: any[] = topo.objects.countries.geometries;
+  const states = new Map<string, Feature<Geometry>>();
+  const others: Feature<Geometry>[] = [];
+  const parts = new Map<string, any[]>();
+  for (const g of geoms) {
+    if (g.id && g.id !== 'aq') parts.set(g.id, [...(parts.get(g.id) ?? []), g]);
+    else others.push(fixWinding(feature(topo, g) as unknown as Feature<Geometry>));
+  }
+  for (const [id, gs] of parts) {
+    let f: Feature<Geometry>;
+    if (gs.length === 1) f = feature(topo, gs[0]) as unknown as Feature<Geometry>;
+    else {
+      // A state Natural Earth splits in two (Cyprus, Somalia): one shape with every part.
+      const coords: Position[][][] = [];
+      for (const g of gs) {
+        const x = feature(topo, g) as unknown as Feature<Polygon | MultiPolygon>;
+        if (x.geometry.type === 'Polygon') coords.push(x.geometry.coordinates);
+        else coords.push(...x.geometry.coordinates);
+      }
+      f = { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: coords } };
+    }
+    f.id = id;
+    states.set(id, fixWinding(f));
+  }
+  const boxes = new Map<string, [[number, number], [number, number]]>();
+  for (const [id, f] of states) boxes.set(id, geoBounds(f) as [[number, number], [number, number]]);
+  const key = (a: any) => a.id ?? a;
+  const borders = mesh(topo, topo.objects.countries, (a: any, b: any) => a !== b && key(a) !== key(b)) as MultiLineString;
+  const coast = mesh(topo, topo.objects.countries, (a: any, b: any) => a === b) as MultiLineString;
+  return { states, others, borders, coast, boxes };
+}
+
+const fetchJson = (file: string) => fetch(`${import.meta.env.BASE_URL}data/${file}`).then(r => {
+  if (!r.ok) throw new Error(`map: ${r.status}`);
+  return r.json();
+});
 
 let worldP: Promise<World> | null = null;
 export function loadMapWorld(): Promise<World> {
-  worldP ??= fetch(`${import.meta.env.BASE_URL}data/map-world.json`)
-    .then(r => {
-      if (!r.ok) throw new Error(`map: ${r.status}`);
-      return r.json();
-    })
-    .then((topo: any) => {
-      const geoms: any[] = topo.objects.countries.geometries;
-      const groups = new Map<string, any[]>();
-      const aq = geoms.find(g => g.id === 'aq');
-      for (const g of geoms) if (g.id && g !== aq) groups.set(g.id, [...(groups.get(g.id) ?? []), g]);
-      const states = new Map<string, Feature<MultiPolygon>>();
-      const boxes = new Map<string, [[number, number], [number, number]]>();
-      for (const [id, gs] of groups) {
-        const f: Feature<MultiPolygon> = { type: 'Feature', id, properties: {}, geometry: merge(topo, gs) as MultiPolygon };
-        states.set(id, f);
-        boxes.set(id, geoBounds(f) as [[number, number], [number, number]]);
-      }
-      const land = merge(topo, geoms.filter(g => g !== aq)) as MultiPolygon;
-      const antarctica = aq ? (feature(topo, aq) as unknown as Feature) : null;
-      const borders = mesh(topo, topo.objects.countries, (a: any, b: any) => a !== b && (a.id ?? a) !== (b.id ?? b)) as MultiLineString;
-      return { states, land, antarctica, borders, boxes };
-    });
+  worldP ??= fetchJson('map-world.json').then(t => ({ coarse: toRes(t) }));
   return worldP;
 }
+let fineP: Promise<Res> | null = null;
+function loadFine(): Promise<Res> {
+  if (!fineP) {
+    fineP = fetchJson('map-world-10m.json').then(toRes);
+    fineP.catch(() => { fineP = null; });
+  }
+  return fineP;
+}
+
+// ------------------------------------------------------------------ projected shapes
+
+type Box = [number, number, number, number];
+interface Shape { p: Path2D; box: Box }
+interface Projected {
+  states: Map<string, Shape>;
+  others: Shape[];
+  borders: Shape[];
+  coast: Shape[];
+}
+
+/** A d3 path context that builds a Path2D and measures it as it goes. */
+function shapeOf(proj: GeoProjection, g: any): Shape {
+  const p = new Path2D();
+  const box: Box = [Infinity, Infinity, -Infinity, -Infinity];
+  const ext = (x: number, y: number) => {
+    if (x < box[0]) box[0] = x;
+    if (y < box[1]) box[1] = y;
+    if (x > box[2]) box[2] = x;
+    if (y > box[3]) box[3] = y;
+  };
+  const ctx = {
+    moveTo(x: number, y: number) { p.moveTo(x, y); ext(x, y); },
+    lineTo(x: number, y: number) { p.lineTo(x, y); ext(x, y); },
+    closePath() { p.closePath(); },
+    arc() { /* points are not drawn */ },
+  };
+  geoPath(proj, ctx as any)(g);
+  return { p, box };
+}
+
+const line = (c: Position[]) => ({ type: 'LineString', coordinates: c });
+
+/** Projects a resolution all at once (1:50m: a few tens of ms). */
+function projectNow(proj: GeoProjection, res: Res): Projected {
+  const states = new Map<string, Shape>();
+  for (const [id, f] of res.states) states.set(id, shapeOf(proj, f));
+  return {
+    states,
+    others: res.others.map(f => shapeOf(proj, f)),
+    borders: res.borders.coordinates.map(c => shapeOf(proj, line(c))),
+    coast: res.coast.coordinates.map(c => shapeOf(proj, line(c))),
+  };
+}
+
+/** Projects a resolution, giving the page back every 10 ms (1:10m is big). */
+async function projectSlowly(proj: GeoProjection, res: Res, live: () => boolean): Promise<Projected | null> {
+  const out: Projected = { states: new Map(), others: [], borders: [], coast: [] };
+  let t = performance.now();
+  const breathe = async () => {
+    if (performance.now() - t > 10) {
+      await new Promise(r => setTimeout(r, 0));
+      t = performance.now();
+    }
+    return live();
+  };
+  for (const [id, f] of res.states) {
+    out.states.set(id, shapeOf(proj, f));
+    if (!(await breathe())) return null;
+  }
+  for (const f of res.others) {
+    out.others.push(shapeOf(proj, f));
+    if (!(await breathe())) return null;
+  }
+  for (const c of res.coast.coordinates) {
+    out.coast.push(shapeOf(proj, line(c)));
+    if (!(await breathe())) return null;
+  }
+  for (const c of res.borders.coordinates) {
+    out.borders.push(shapeOf(proj, line(c)));
+    if (!(await breathe())) return null;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ regions
 
 const NS = 'http://www.w3.org/2000/svg';
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}, parent?: Element): SVGElementTagNameMap[K] {
@@ -52,6 +174,10 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 const W = 1000;
+/** Closest zoom: about this many km across the map. */
+const MIN_KM = 140;
+/** Switch to 1:10m once the view is this much narrower than the whole map. */
+const FINE_AT = 2.5;
 
 function projectionFor(reg: Region): GeoProjection {
   switch (reg.id) {
@@ -87,8 +213,23 @@ export interface Options {
   tiny: Set<string>;
 }
 
+interface Colours { sea: string; deep: string; land: string; border: string; coast: string; halo: string; ink: string; mute: string; accent: string; hit: string; bad: string; line: string }
+
+const SHADE: Record<string, (c: Colours) => string> = {
+  ask: c => c.accent,
+  hit: c => c.hit,
+  answer: c => c.accent,
+  wrong: c => c.bad,
+};
+
+const dprOf = () => Math.min(window.devicePixelRatio || 1, 2);
+
+// ------------------------------------------------------------------ the board
+
 export class MapBoard {
   readonly svg: SVGSVGElement;
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
   proj!: GeoProjection;
   path!: GeoPath;
   H = 500;
@@ -96,30 +237,52 @@ export class MapBoard {
   kind: BoardKind = 'borders';
   onPick?: (xy: [number, number], ll: [number, number]) => void;
   private world!: World;
-  private gLand!: SVGGElement;
-  private gLabels!: SVGGElement;
-  private gRings!: SVGGElement;
+  private fine: Res | null = null;
+  private coarseShapes: Projected | null = null;
+  private fineShapes: Projected | null = null;
+  private sphere: Path2D | null = null;
   private gOver!: SVGGElement;
   private gTop!: SVGGElement;
-  private hover!: SVGPathElement;
-  private pathCache = new Map<string, string>();
-  private labelSizes = new Map<string, number>();
-  private labelTimer = 0;
-  private tween: { kill(): void } | null = null;
+  private shades: { id: string; cls: string }[] = [];
+  private hoverId: string | null = null;
+  private labelPts = new Map<string, [number, number]>();
+  private labelSize = new Map<string, number>();
+  private minW = W / 30;
+  private colours!: Colours;
+  private raf = 0;
+  private anim: { kill(): void } | null = null;
+  private generation = 0;
+  private textW = new Map<string, number>();
 
   constructor(private host: HTMLElement, private opts: Options) {
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'mq-canvas';
+    this.ctx = this.canvas.getContext('2d')!;
     this.svg = el('svg', { class: 'mq-svg', role: 'img' });
-    host.prepend(this.svg);
+    host.prepend(this.canvas, this.svg);
     if (opts.interactive) this.bindInput();
     new ResizeObserver(() => this.resized()).observe(host);
+    new MutationObserver(() => { this.readColours(); this.render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    this.readColours();
+  }
+
+  private readColours() {
+    const s = getComputedStyle(this.host);
+    const v = (n: string) => s.getPropertyValue(n).trim();
+    this.colours = {
+      sea: v('--mq-sea'), deep: v('--mq-sea-deep'), land: v('--mq-land'), border: v('--mq-border'), coast: v('--mq-coast'), halo: v('--mq-halo'),
+      ink: v('--ink'), mute: v('--mute'), accent: v('--accent'), hit: v('--l0'), bad: v('--bad'), line: v('--line-strong'),
+    };
   }
 
   /** Draws the region's map at this board's level of detail. */
   draw(world: World, reg: Region, kind: BoardKind) {
+    const gen = ++this.generation;
     this.world = world;
     this.kind = kind;
-    this.pathCache.clear();
-    this.labelSizes.clear();
+    this.shades = [];
+    this.hoverId = null;
+    this.readColours();
     const proj = projectionFor(reg);
     if (reg.id === 'world') proj.fitWidth(W, { type: 'Sphere' });
     else proj.fitWidth(W, boxOutline(reg));
@@ -128,41 +291,45 @@ export class MapBoard {
     proj.translate([proj.translate()[0], proj.translate()[1] - b[0][1]]);
     proj.clipExtent([[-W * 0.4, -this.H * 0.4], [W * 1.4, this.H * 1.4]]);
     this.proj = proj;
-    this.path = geoPath(proj).digits(2);
+    this.path = geoPath(proj).digits(3);
+    this.sphere = reg.id === 'world' ? new Path2D(this.path({ type: 'Sphere' }) ?? '') : null;
+    this.coarseShapes = projectNow(proj, world.coarse);
+    this.fineShapes = null;
 
-    const svg = this.svg;
-    svg.replaceChildren();
-    svg.dataset.board = kind;
-    el('rect', { x: -W, y: -this.H, width: W * 3, height: this.H * 3, class: 'mq-sea' }, svg);
-    if (reg.id === 'world') el('path', { d: this.path({ type: 'Sphere' }) ?? '', class: 'mq-sphere' }, svg);
-    this.gLand = el('g', { class: 'mq-land-g' }, svg);
-    el('path', { d: this.path(world.land) ?? '', class: 'mq-land' }, this.gLand);
-    if (world.antarctica) el('path', { d: this.path(world.antarctica) ?? '', class: 'mq-land' }, this.gLand);
-    if (kind !== 'bare') el('path', { d: this.path(world.borders) ?? '', class: 'mq-borders' }, this.gLand);
-    this.hover = el('path', { class: 'mq-hover' }, svg);
-    this.gOver = el('g', { class: 'mq-over' }, svg);
-    this.gRings = el('g', { class: 'mq-rings' }, svg);
-    if (kind !== 'bare') {
-      for (const id of this.opts.tiny) {
-        const at = this.opts.labelAt.get(id);
-        if (!at) continue;
-        const p = this.proj(at);
-        if (!p) continue;
-        const g = el('g', { 'data-at': `${p[0]} ${p[1]}` }, this.gRings);
-        el('circle', { r: 5, class: 'mq-ring' }, g);
-      }
+    // Name positions and sizes (for which names fit at which zoom).
+    this.labelPts.clear();
+    this.labelSize.clear();
+    for (const [id, ll] of this.opts.labelAt) {
+      const p = proj(ll);
+      if (p) this.labelPts.set(id, [p[0], p[1]]);
+      const f = world.coarse.states.get(id);
+      this.labelSize.set(id, f ? Math.sqrt(Math.max(0, this.path.area(f))) : 0);
     }
-    this.gLabels = el('g', { class: 'mq-labels' }, svg);
-    this.gTop = el('g', { class: 'mq-top' }, svg);
-    if (kind === 'names') {
-      for (const [id, f] of world.states) {
-        const a = this.path.area(f);
-        this.labelSizes.set(id, Math.sqrt(Math.max(a, 0)));
-      }
-    }
+
+    // The closest zoom: about MIN_KM across, measured at the middle of the region.
+    const mid = (proj.invert!([W / 2, this.H / 2]) ?? [0, 0]) as [number, number];
+    const a = proj([mid[0] - 0.5, mid[1]]), c = proj([mid[0] + 0.5, mid[1]]);
+    const unitsPerKm = a && c ? Math.hypot(c[0] - a[0], c[1] - a[1]) / (111.32 * Math.max(0.2, Math.cos((mid[1] * Math.PI) / 180))) : 0.02;
+    this.minW = Math.max(W / 400, MIN_KM * unitsPerKm);
+
+    this.svg.replaceChildren();
+    this.gOver = el('g', { class: 'mq-over' }, this.svg);
+    this.gTop = el('g', { class: 'mq-top' }, this.svg);
     this.view = this.fullView();
+    this.sizeCanvas();
     this.apply();
-    this.placeLabels();
+
+    // The detailed map, for when the player zooms in.
+    if (this.opts.interactive) {
+      void loadFine().then(async res => {
+        if (gen !== this.generation) return;
+        this.fine = res;
+        const shapes = await projectSlowly(proj, res, () => gen === this.generation);
+        if (!shapes || gen !== this.generation) return;
+        this.fineShapes = shapes;
+        this.render();
+      }).catch(() => { /* the 1:50m map will do */ });
+    }
   }
 
   // ------------------------------------------------------------------ view
@@ -183,7 +350,7 @@ export class MapBoard {
 
   private clamp(v: View): View {
     const full = this.fullView();
-    const w = Math.min(full.w, Math.max(full.w / 18, v.w));
+    const w = Math.min(full.w, Math.max(this.minW, v.w));
     const h = w * (full.h / full.w);
     let cx = v.x + v.w / 2, cy = v.y + v.h / 2;
     cx = w >= W ? W / 2 : Math.min(W - w * 0.2, Math.max(w * 0.2, cx));
@@ -193,25 +360,173 @@ export class MapBoard {
 
   /** Map units per screen pixel. */
   unit() {
-    const r = this.svg.getBoundingClientRect();
+    const r = this.host.getBoundingClientRect();
     return r.width ? this.view.w / r.width : 1;
   }
 
+  private sizeCanvas() {
+    const r = this.host.getBoundingClientRect();
+    const dpr = dprOf();
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+  }
+
+  /** After the view changes: move the SVG marks now, repaint on the next frame. */
   private apply() {
     const v = this.view;
-    this.svg.setAttribute('viewBox', `${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`);
+    this.svg.setAttribute('viewBox', `${v.x.toFixed(4)} ${v.y.toFixed(4)} ${v.w.toFixed(4)} ${v.h.toFixed(4)}`);
     const u = this.unit();
-    this.svg.style.setProperty('--u', String(u));
     for (const g of this.svg.querySelectorAll<SVGGElement>('[data-at]')) {
       g.setAttribute('transform', `translate(${g.dataset.at!.replace(' ', ',')}) scale(${u})`);
     }
-    clearTimeout(this.labelTimer);
-    this.labelTimer = window.setTimeout(() => this.placeLabels(), 90);
+    this.render();
   }
 
+  private render() {
+    if (this.raf || !this.coarseShapes) return;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      this.paint();
+    });
+  }
+
+  private paint() {
+    const ctx = this.ctx, c = this.colours, v = this.view;
+    if (!this.coarseShapes) return;
+    const cw = this.canvas.width, ch = this.canvas.height;
+    const dpr = dprOf();
+    const s = cw / v.w; // device pixels per map unit
+    const px = dpr / s; // map units per CSS pixel
+    const shapes = this.fineShapes && v.w < this.fullView().w / FINE_AT ? this.fineShapes : this.coarseShapes;
+    const vis = (b: Box) => b[2] >= v.x && b[0] <= v.x + v.w && b[3] >= v.y && b[1] <= v.y + v.h;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = this.sphere ? c.deep : c.sea;
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.setTransform(s, 0, 0, s, -v.x * s, -v.y * s);
+    if (this.sphere) {
+      ctx.fillStyle = c.sea;
+      ctx.fill(this.sphere);
+    }
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Land.
+    ctx.fillStyle = c.land;
+    for (const sh of shapes.others) if (vis(sh.box)) ctx.fill(sh.p);
+    for (const sh of shapes.states.values()) if (vis(sh.box)) ctx.fill(sh.p);
+    // Borders. On the coastline-only map they're drawn in the land's own colour, which
+    // hides the hairline seams where neighbouring countries meet.
+    ctx.strokeStyle = this.kind === 'bare' ? c.land : c.border;
+    ctx.lineWidth = (this.kind === 'bare' ? 1.2 : 0.9) * px;
+    for (const sh of shapes.borders) if (vis(sh.box)) ctx.stroke(sh.p);
+
+    // Lit-up countries, and the one under the cursor.
+    const asking = this.shades.some(x => x.cls === 'ask');
+    const pulse = asking ? 0.72 + 0.28 * Math.cos(performance.now() / 320) : 1;
+    for (const { id, cls } of this.shades) {
+      const sh = shapes.states.get(id) ?? this.coarseShapes.states.get(id);
+      if (!sh) continue;
+      ctx.globalAlpha = cls === 'wrong' ? 0.45 : cls === 'ask' ? pulse : 1;
+      ctx.fillStyle = SHADE[cls]?.(c) ?? c.accent;
+      ctx.fill(sh.p);
+      ctx.globalAlpha = 1;
+      if (cls !== 'wrong') {
+        ctx.strokeStyle = c.ink;
+        ctx.lineWidth = 1.4 * px;
+        ctx.stroke(sh.p);
+      }
+    }
+    if (this.hoverId) {
+      const sh = shapes.states.get(this.hoverId);
+      if (sh) {
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = c.ink;
+        ctx.fill(sh.p);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Coastlines: a fine line on every map. It shows the shape of the land, never borders.
+    ctx.strokeStyle = c.coast;
+    ctx.lineWidth = 0.8 * px;
+    for (const sh of shapes.coast) if (vis(sh.box)) ctx.stroke(sh.p);
+    if (this.sphere) {
+      ctx.strokeStyle = c.line;
+      ctx.lineWidth = px;
+      ctx.stroke(this.sphere);
+    }
+
+    // Rings round tiny states, and names: in screen pixels.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const k = s / dpr; // CSS pixels per map unit
+    const toScreen = (p: [number, number]) => [(p[0] - v.x) * k, (p[1] - v.y) * k] as const;
+    const sw = cw / dpr, shh = ch / dpr;
+    if (this.kind !== 'bare') {
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.2;
+      for (const id of this.opts.tiny) {
+        const p = this.labelPts.get(id);
+        if (!p) continue;
+        const [x, y] = toScreen(p);
+        if (x < -10 || y < -10 || x > sw + 10 || y > shh + 10) continue;
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    if (this.kind === 'names') this.paintNames(toScreen, sw, shh, k);
+    if (asking) this.render();
+  }
+
+  /** Country names, biggest first, as many as fit without overlapping. */
+  private paintNames(toScreen: (p: [number, number]) => readonly [number, number], sw: number, sh: number, k: number) {
+    const ctx = this.ctx, c = this.colours;
+    const placed: Box[] = [];
+    const order = [...this.labelSize.entries()].sort((a, b) => b[1] - a[1]);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const [id, size] of order) {
+      const scr = Math.max(size, this.opts.tiny.has(id) ? 9 : 0) * k;
+      if (scr < 26) continue;
+      const p = this.labelPts.get(id);
+      if (!p) continue;
+      const [x, y] = toScreen(p);
+      if (x < -60 || y < -20 || x > sw + 60 || y > sh + 20) continue;
+      const name = this.opts.names.get(id) ?? id;
+      const big = scr > 120;
+      const font = big ? '750 13px Archivo, system-ui, sans-serif' : '650 11.5px Archivo, system-ui, sans-serif';
+      ctx.font = font;
+      const key = `${font}|${name}`;
+      let tw = this.textW.get(key);
+      if (tw == null) { tw = ctx.measureText(name).width; this.textW.set(key, tw); }
+      const hh = big ? 15 : 13;
+      const box: Box = [x - tw / 2 - 3, y - hh / 2, x + tw / 2 + 3, y + hh / 2];
+      if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue;
+      placed.push(box);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = c.halo;
+      ctx.strokeText(name, x, y);
+      ctx.fillStyle = big ? c.ink : c.mute;
+      ctx.globalAlpha = big ? 0.82 : 1;
+      ctx.fillText(name, x, y);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  private stop() {
+    this.anim?.kill();
+    this.anim = null;
+  }
+
+  /** Animates to a view (eased, zooming in log space so it doesn't lurch). */
   setView(v: View, seconds = 0) {
     const to = this.clamp(v);
-    this.tween?.kill();
+    this.stop();
     if (!seconds || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.view = to;
       this.apply();
@@ -219,33 +534,33 @@ export class MapBoard {
     }
     const from = { ...this.view };
     const t0 = performance.now();
+    const lf = Math.log(from.w), lt = Math.log(to.w);
     let raf = 0;
     const step = (now: number) => {
       const k = Math.min(1, (now - t0) / (seconds * 1000));
-      const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-      // Zoom in log space so it doesn't lurch.
-      const w = Math.exp(Math.log(from.w) + (Math.log(to.w) - Math.log(from.w)) * e);
+      const e = 1 - (1 - k) ** 4;
+      const w = Math.exp(lf + (lt - lf) * e);
       const h = w * (to.h / to.w);
       const cx = from.x + from.w / 2 + (to.x + to.w / 2 - from.x - from.w / 2) * e;
       const cy = from.y + from.h / 2 + (to.y + to.h / 2 - from.y - from.h / 2) * e;
       this.view = { x: cx - w / 2, y: cy - h / 2, w, h };
       this.apply();
       if (k < 1) raf = requestAnimationFrame(step);
-      else this.tween = null;
+      else this.anim = null;
     };
     raf = requestAnimationFrame(step);
-    this.tween = { kill: () => cancelAnimationFrame(raf) };
+    this.anim = { kill: () => cancelAnimationFrame(raf) };
   }
 
   reset(seconds = 0.6) {
     this.setView(this.fullView(), seconds);
   }
 
-  zoomBy(f: number, about?: [number, number], seconds = 0.25) {
+  /** Zooms by `f` about a map point (the middle by default), keeping that point still. */
+  zoomBy(f: number, about?: [number, number], seconds = 0.35) {
     const v = this.view;
     const [ax, ay] = about ?? [v.x + v.w / 2, v.y + v.h / 2];
-    const w = v.w / f, h = v.h / f;
-    this.setView({ x: ax - (ax - v.x) / f, y: ay - (ay - v.y) / f, w, h }, seconds);
+    this.setView({ x: ax - (ax - v.x) / f, y: ay - (ay - v.y) / f, w: v.w / f, h: v.h / f }, seconds);
   }
 
   /** Shows a box of map units, with room around it, no closer than `minW` wide. */
@@ -261,21 +576,19 @@ export class MapBoard {
 
   private resized() {
     if (!this.proj) return;
+    this.sizeCanvas();
     const full = this.fullView();
-    // Keep the centre and the zoom level, at the new shape.
-    const k = this.view.w / (this.view.w > 0 ? full.w : 1);
+    const k = Math.min(1, this.view.w / full.w || 1);
     const cx = this.view.x + this.view.w / 2, cy = this.view.y + this.view.h / 2;
-    const w = full.w * Math.min(1, k || 1), h = full.h * Math.min(1, k || 1);
-    this.view = this.clamp({ x: cx - w / 2, y: cy - h / 2, w, h });
+    this.view = this.clamp({ x: cx - (full.w * k) / 2, y: cy - (full.h * k) / 2, w: full.w * k, h: full.h * k });
     this.apply();
   }
 
   // ------------------------------------------------------------------ input
 
   private toMap(clientX: number, clientY: number): [number, number] {
-    const r = this.svg.getBoundingClientRect();
+    const r = this.host.getBoundingClientRect();
     const v = this.view;
-    // preserveAspectRatio meet, centred: the view fills one axis exactly.
     const s = Math.min(r.width / v.w, r.height / v.h);
     const ox = (r.width - v.w * s) / 2, oy = (r.height - v.h * s) / 2;
     return [v.x + (clientX - r.left - ox) / s, v.y + (clientY - r.top - oy) / s];
@@ -288,17 +601,36 @@ export class MapBoard {
     let pinch: { d: number; mid: [number, number]; view: View } | null = null;
     let moved = false;
     let hoverRaf = 0;
+    let trail: { t: number; x: number; y: number }[] = [];
+    let lastTap = { t: 0, x: 0, y: 0 };
+
+    // The wheel eases towards where it's heading, so a burst of notches is one smooth zoom.
+    let wheelGoal = 0, wheelAt: [number, number] = [0, 0], wheelRaf = 0;
+    const wheelStep = () => {
+      wheelRaf = 0;
+      if (!wheelGoal) return;
+      const v = this.view;
+      const w = Math.exp(Math.log(v.w) + (Math.log(wheelGoal) - Math.log(v.w)) * 0.3);
+      const f = v.w / w;
+      const [ax, ay] = wheelAt;
+      this.view = this.clamp({ x: ax - (ax - v.x) / f, y: ay - (ay - v.y) / f, w, h: v.h / f });
+      this.apply();
+      if (Math.abs(Math.log(wheelGoal / this.view.w)) > 0.003) wheelRaf = requestAnimationFrame(wheelStep);
+      else wheelGoal = 0;
+    };
 
     svg.addEventListener('pointerdown', e => {
       try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      this.tween?.kill();
+      this.stop();
+      wheelGoal = 0;
       if (pts.size === 1) {
         start = { x: e.clientX, y: e.clientY, view: { ...this.view }, t: performance.now() };
+        trail = [{ t: performance.now(), x: e.clientX, y: e.clientY }];
         moved = false;
       } else if (pts.size === 2) {
         const [a, b] = [...pts.values()];
-        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mid: this.toMap((a.x + b.x) / 2, (a.y + b.y) / 2), view: { ...this.view } };
+        pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), mid: this.toMap((a.x + b.x) / 2, (a.y + b.y) / 2), view: { ...this.view } };
         moved = true;
       }
     });
@@ -309,25 +641,23 @@ export class MapBoard {
           hoverRaf = requestAnimationFrame(() => {
             hoverRaf = 0;
             const ll = this.proj.invert?.(this.toMap(e.clientX, e.clientY));
-            const id = ll ? this.stateAt(ll as [number, number]) : undefined;
-            this.hover.setAttribute('d', id ? this.statePath(id) : '');
+            const id = (ll && this.stateAt(ll as [number, number])) ?? null;
+            if (id !== this.hoverId) { this.hoverId = id; this.render(); }
           });
         }
         return;
       }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 2 && pinch) {
+        // Pinch: the map point that started under the fingers stays under them.
         const [a, b] = [...pts.values()];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const f = d / pinch.d;
+        const f = Math.hypot(a.x - b.x, a.y - b.y) / pinch.d;
         const v = pinch.view;
-        const r = this.svg.getBoundingClientRect();
-        const s = Math.min(r.width / v.w, r.height / v.h);
-        const midNow = [(a.x + b.x) / 2, (a.y + b.y) / 2];
-        const w = v.w / f, h = v.h / f;
-        // Keep the map point under the fingers' midpoint under it.
-        const px = (midNow[0] - r.left) / (s * f), py = (midNow[1] - r.top) / (s * f);
-        this.view = this.clamp({ x: pinch.mid[0] - px, y: pinch.mid[1] - py, w, h });
+        const r = this.host.getBoundingClientRect();
+        const w = Math.max(this.minW, Math.min(this.fullView().w, v.w / f));
+        const s = r.width / w; // CSS px per map unit at the new zoom
+        const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+        this.view = this.clamp({ x: pinch.mid[0] - mx / s, y: pinch.mid[1] - my / s, w, h: w * (v.h / v.w) });
         this.apply();
         return;
       }
@@ -336,10 +666,13 @@ export class MapBoard {
         if (!moved && Math.hypot(dx, dy) < 6) return;
         moved = true;
         svg.classList.add('dragging');
-        const r = this.svg.getBoundingClientRect();
-        const s = Math.min(r.width / start.view.w, r.height / start.view.h);
+        this.hoverId = null;
+        const r = this.host.getBoundingClientRect();
+        const s = r.width / start.view.w;
         this.view = this.clamp({ ...start.view, x: start.view.x - dx / s, y: start.view.y - dy / s });
         this.apply();
+        trail.push({ t: performance.now(), x: e.clientX, y: e.clientY });
+        if (trail.length > 6) trail.shift();
       }
     });
     const end = (e: PointerEvent) => {
@@ -348,33 +681,66 @@ export class MapBoard {
       if (pts.size < 2) pinch = null;
       if (pts.size === 0) {
         svg.classList.remove('dragging');
-        if (!moved && start && e.type === 'pointerup' && performance.now() - start.t < 900) {
+        const now = performance.now();
+        if (!moved && start && e.type === 'pointerup' && now - start.t < 600) {
           const xy = this.toMap(e.clientX, e.clientY);
-          const ll = this.proj.invert?.(xy);
-          if (ll && Number.isFinite(ll[0])) this.onPick?.(xy, ll as [number, number]);
+          // A second tap on the same spot zooms in there (a mouse has double-click).
+          if (e.pointerType !== 'mouse' && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+            lastTap.t = 0;
+            this.zoomBy(2.2, xy);
+          } else {
+            lastTap = { t: now, x: e.clientX, y: e.clientY };
+            const ll = this.proj.invert?.(xy);
+            if (ll && Number.isFinite(ll[0])) this.onPick?.(xy, ll as [number, number]);
+          }
+        } else if (moved && start && trail.length > 1) {
+          // A flick carries on and slows down.
+          const a = trail[0], b = trail[trail.length - 1];
+          const dt = Math.max(1, b.t - a.t);
+          let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+          if (now - b.t < 60 && Math.hypot(vx, vy) > 0.25) {
+            let t = now, raf = 0;
+            const glide = (n: number) => {
+              const step = Math.min(40, n - t);
+              t = n;
+              const r = this.host.getBoundingClientRect();
+              const s = r.width / this.view.w;
+              this.view = this.clamp({ ...this.view, x: this.view.x - (vx * step) / s, y: this.view.y - (vy * step) / s });
+              this.apply();
+              const decay = Math.pow(0.93, step / 16);
+              vx *= decay;
+              vy *= decay;
+              if (Math.hypot(vx, vy) > 0.02) raf = requestAnimationFrame(glide);
+              else this.anim = null;
+            };
+            raf = requestAnimationFrame(glide);
+            this.anim = { kill: () => cancelAnimationFrame(raf) };
+          }
         }
         start = null;
       } else if (pts.size === 1) {
         // One finger left after a pinch: carry on as a drag from here.
         const [p] = [...pts.values()];
         start = { x: p.x, y: p.y, view: { ...this.view }, t: 0 };
+        trail = [];
       }
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
-    svg.addEventListener('pointerleave', () => { if (!pts.size) this.hover.setAttribute('d', ''); });
+    svg.addEventListener('pointerleave', () => { if (!pts.size && this.hoverId) { this.hoverId = null; this.render(); } });
     svg.addEventListener('wheel', e => {
       e.preventDefault();
-      const f = Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0022));
-      const about = this.toMap(e.clientX, e.clientY);
-      this.tween?.kill();
-      const v = this.view;
-      this.view = this.clamp({ x: about[0] - (about[0] - v.x) / f, y: about[1] - (about[1] - v.y) / f, w: v.w / f, h: v.h / f });
-      this.apply();
+      this.stop();
+      // Trackpad pinches arrive as wheel events with ctrlKey and small deltas.
+      const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const f = Math.exp(-d * (e.ctrlKey ? 0.012 : 0.0028));
+      wheelAt = this.toMap(e.clientX, e.clientY);
+      wheelGoal = Math.max(this.minW, Math.min(this.fullView().w, (wheelGoal || this.view.w) / f));
+      if (!wheelRaf) wheelRaf = requestAnimationFrame(wheelStep);
     }, { passive: false });
     svg.addEventListener('dblclick', e => {
       e.preventDefault();
-      this.zoomBy(2, this.toMap(e.clientX, e.clientY));
+      this.zoomBy(2.2, this.toMap(e.clientX, e.clientY));
     });
   }
 
@@ -385,30 +751,45 @@ export class MapBoard {
     return p ? [p[0], p[1]] : null;
   }
 
+  /** The most detailed shapes loaded so far. */
+  private best(): Res {
+    return this.fine ?? this.world.coarse;
+  }
+
   /** The state a longitude/latitude falls in, if any. */
   stateAt(ll: [number, number]): string | undefined {
-    for (const [id, [[w, s], [e, n]]] of this.world.boxes) {
+    const res = this.best();
+    for (const [id, [[w, s], [e, n]]] of res.boxes) {
       if (ll[1] < s || ll[1] > n) continue;
       const inLon = w <= e ? ll[0] >= w && ll[0] <= e : ll[0] >= w || ll[0] <= e;
       if (!inLon) continue;
-      if (geoContains(this.world.states.get(id)!, ll)) return id;
+      if (geoContains(res.states.get(id)!, ll)) return id;
     }
     return undefined;
   }
 
   hasShape(id: string) {
-    return this.world.states.has(id);
+    return this.world.coarse.states.has(id) || !!this.fine?.states.has(id);
+  }
+
+  private feature(id: string) {
+    return this.best().states.get(id) ?? this.world.coarse.states.get(id);
+  }
+
+  private rings(id: string): Position[][] {
+    const g = this.feature(id)?.geometry;
+    if (!g) return [];
+    return g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : [];
   }
 
   /** Distance in km from a point to the nearest edge of a state (0 inside it). */
   kmToState(id: string, ll: [number, number], fallback?: [number, number]): number {
-    const f = this.world.states.get(id);
+    const f = this.feature(id);
     if (!f) return fallback ? geoDistance(ll, fallback) * 6371 : Infinity;
     if (geoContains(f, ll)) return 0;
     let best = Infinity;
-    for (const poly of f.geometry.coordinates) {
-      const ring = poly[0];
-      const step = Math.max(1, Math.floor(ring.length / 400));
+    for (const ring of this.rings(id)) {
+      const step = Math.max(1, Math.floor(ring.length / 2000));
       for (let i = 0; i < ring.length; i += step) best = Math.min(best, geoDistance(ll, ring[i] as [number, number]));
     }
     return best * 6371;
@@ -416,11 +797,9 @@ export class MapBoard {
 
   /** The nearest point of a state's edge to a point (for the line drawn after a miss). */
   nearestPoint(id: string, ll: [number, number]): [number, number] | undefined {
-    const f = this.world.states.get(id);
-    if (!f) return undefined;
     let best = Infinity, at: [number, number] | undefined;
-    for (const poly of f.geometry.coordinates) {
-      for (const p of poly[0]) {
+    for (const ring of this.rings(id)) {
+      for (const p of ring) {
         const d = geoDistance(ll, p as [number, number]);
         if (d < best) { best = d; at = p as [number, number]; }
       }
@@ -428,25 +807,14 @@ export class MapBoard {
     return at;
   }
 
-  private statePath(id: string): string {
-    let d = this.pathCache.get(id);
-    if (d == null) {
-      const f = this.world.states.get(id);
-      d = f ? this.path(f) ?? '' : '';
-      this.pathCache.set(id, d);
-    }
-    return d;
-  }
-
   /** Map-unit box of a state's main landmass (France without French Guiana). */
   stateBox(id: string): [[number, number], [number, number]] | undefined {
-    const f = this.world.states.get(id);
-    if (!f) {
-      const at = this.opts.labelAt.get(id);
-      const p = at && this.proj(at);
+    const g = (this.world.coarse.states.get(id) ?? this.fine?.states.get(id))?.geometry;
+    if (!g) {
+      const p = this.labelPts.get(id);
       return p ? [[p[0] - 4, p[1] - 4], [p[0] + 4, p[1] + 4]] : undefined;
     }
-    const polys = f.geometry.coordinates;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
     const areas = polys.map(p => geoArea({ type: 'Polygon', coordinates: p } as Polygon));
     const main = polys[areas.indexOf(Math.max(...areas))];
     return this.path.bounds({ type: 'Polygon', coordinates: main } as Polygon) as [[number, number], [number, number]];
@@ -457,16 +825,17 @@ export class MapBoard {
   clear() {
     this.gOver.replaceChildren();
     this.gTop.replaceChildren();
-    this.hover.setAttribute('d', '');
+    this.shades = [];
+    this.hoverId = null;
+    this.render();
   }
 
   /** Fills a state (and rings it if it's tiny, so it can be seen). */
   shade(id: string, cls: string) {
-    const d = this.statePath(id);
-    if (d) el('path', { d, class: `mq-shade ${cls}` }, this.gOver);
-    if (!d || this.opts.tiny.has(id)) {
-      const at = this.opts.labelAt.get(id);
-      const p = at && this.proj(at);
+    this.shades = this.shades.filter(x => x.id !== id);
+    this.shades.push({ id, cls });
+    if (!this.hasShape(id) || this.opts.tiny.has(id)) {
+      const p = this.labelPts.get(id);
       if (p) {
         const g = el('g', { 'data-at': `${p[0]} ${p[1]}` }, this.gTop);
         el('circle', { r: 11, class: `mq-target-ring ${cls}` }, g);
@@ -507,7 +876,7 @@ export class MapBoard {
     const p = this.proj(ll);
     if (!p) return;
     const g = el('g', { class: `mq-callout ${cls}`, 'data-at': `${p[0]} ${p[1]}` }, this.gTop);
-    this.tag(g, text, 0, 4);
+    this.tag(g, text, 0, cls === 'km' ? -8 : 4);
     this.apply();
   }
 
@@ -532,38 +901,5 @@ export class MapBoard {
     const ps = lls.map(ll => this.proj(ll)).filter((p): p is [number, number] => !!p);
     if (!ps.length) return undefined;
     return [[Math.min(...ps.map(p => p[0])), Math.min(...ps.map(p => p[1]))], [Math.max(...ps.map(p => p[0])), Math.max(...ps.map(p => p[1]))]];
-  }
-
-  // ------------------------------------------------------------------ names
-
-  /** Country names, biggest first, as many as fit without overlapping at this zoom. */
-  private placeLabels() {
-    if (!this.gLabels) return;
-    this.gLabels.replaceChildren();
-    if (this.kind !== 'names') return;
-    const u = this.unit();
-    const v = this.view;
-    const placed: [number, number, number, number][] = [];
-    const order = [...this.labelSizes.entries()].sort((a, b) => b[1] - a[1]);
-    for (const id of this.opts.tiny) if (!this.labelSizes.has(id)) order.push([id, 0]);
-    for (const [id, size] of order) {
-      const px = Math.max(size, this.opts.tiny.has(id) ? 9 : 0) / u;
-      if (px < 26) continue;
-      const at = this.opts.labelAt.get(id);
-      const p = at && this.proj(at);
-      if (!p) continue;
-      if (p[0] < v.x || p[0] > v.x + v.w || p[1] < v.y || p[1] > v.y + v.h) continue;
-      const name = this.opts.names.get(id) ?? id;
-      const big = px > 120;
-      const fs = big ? 13 : 11.5;
-      const wpx = name.length * fs * 0.56 + 6, hpx = fs + 4;
-      const sx = (p[0] - v.x) / u, sy = (p[1] - v.y) / u;
-      const box: [number, number, number, number] = [sx - wpx / 2, sy - hpx / 2, sx + wpx / 2, sy + hpx / 2];
-      if (placed.some(b => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue;
-      placed.push(box);
-      const g = el('g', { transform: `translate(${p[0]},${p[1]}) scale(${u})` }, this.gLabels);
-      const t = el('text', { class: `mq-name${big ? ' big' : ''}`, 'text-anchor': 'middle', y: fs * 0.35 }, g);
-      t.textContent = name;
-    }
   }
 }

@@ -94,3 +94,9 @@ test('the map file has a shape for every state but Tuvalu', () => {
   const missing = data.countries.map(c => c.id).filter(id => !ids.has(id));
   assert.deepEqual(missing, ['tv']);
 });
+
+test('the detailed 1:10m map has every state, Tuvalu included', () => {
+  const topo = JSON.parse(readFileSync('public/data/map-world-10m.json', 'utf8'));
+  const ids = new Set(topo.objects.countries.geometries.map((g: { id?: string }) => g.id).filter(Boolean));
+  assert.deepEqual(data.countries.map(c => c.id).filter(id => !ids.has(id)), []);
+});

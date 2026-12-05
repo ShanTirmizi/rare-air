@@ -7,6 +7,7 @@
   --mq-sea-deep: #070f24;
   --mq-land: #2c3d68;
   --mq-border: rgba(214, 226, 250, 0.34);
+  --mq-coast: rgba(190, 210, 245, 0.32);
   --mq-halo: rgba(10, 21, 48, 0.85);
 }
 [data-theme='light'] {
@@ -14,6 +15,7 @@
   --mq-sea-deep: #bcd2e8;
   --mq-land: #fbf8f1;
   --mq-border: rgba(40, 70, 110, 0.38);
+  --mq-coast: rgba(40, 80, 130, 0.42);
   --mq-halo: rgba(251, 248, 241, 0.92);
 }
 
@@ -81,30 +83,16 @@
   position: relative; height: clamp(420px, calc(100svh - 190px), 760px); border-radius: 26px; overflow: hidden;
   background: var(--mq-sea-deep); border: 1px solid var(--line); box-shadow: var(--shadow);
 }
-.mq-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.mq-canvas, .mq-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mq-svg { touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; overflow: hidden; }
 .mq-svg.dragging { cursor: grabbing; }
 .mq-zoom { position: absolute; right: 14px; top: 14px; z-index: 2; display: grid; gap: 6px; }
 .mq-zoom .tool { font-size: 20px; font-weight: 600; line-height: 1; background: var(--glass-strong); }
 
-.mq-sea { fill: var(--mq-sea-deep); }
-.mq-sphere { fill: var(--mq-sea); stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.mq-svg:not(:has(.mq-sphere)) .mq-sea { fill: var(--mq-sea); }
-.mq-land { fill: var(--mq-land); stroke: var(--mq-land); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
-.mq-borders { fill: none; stroke: var(--mq-border); stroke-width: 0.8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mq-hover { fill: color-mix(in srgb, var(--ink) 13%, transparent); pointer-events: none; }
-.mq-ring { fill: none; stroke: var(--mq-border); stroke-width: 1.2; }
-.mq-rings, .mq-labels, .mq-over, .mq-top { pointer-events: none; }
+.mq-over, .mq-top { pointer-events: none; }
 
-.mq-name { font-size: 11.5px; font-weight: 650; fill: var(--mute); paint-order: stroke; stroke: var(--mq-halo); stroke-width: 3px; stroke-linejoin: round; }
-.mq-name.big { font-size: 13px; font-weight: 750; fill: color-mix(in srgb, var(--ink) 75%, transparent); letter-spacing: 0.01em; }
 
-.mq-shade { stroke: var(--ink); stroke-width: 1.3; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.mq-shade.ask { fill: var(--accent); animation: mq-glow 1.8s ease-in-out infinite; }
-.mq-shade.hit { fill: var(--l0); }
-.mq-shade.answer { fill: var(--accent); }
-.mq-shade.wrong { fill: color-mix(in srgb, var(--bad) 45%, transparent); stroke: none; }
 @keyframes mq-fade { from { opacity: 0; } }
-@keyframes mq-glow { 50% { fill-opacity: 0.6; } }
 .mq-target-ring.ask, .mq-target-ring.answer { fill: none; stroke: var(--accent); stroke-width: 2.5; }
 .mq-target-ring.hit { fill: none; stroke: var(--l0); stroke-width: 2.5; }
 .mq-target-ring.wrong { display: none; }
