@@ -35,9 +35,11 @@ let BANK: Prompt[] = [];
 let atlas!: Atlas;
 let matcher!: Matcher;
 let fam!: FamLookup;
+let bankModule!: typeof import('./bank.ts');
 let loading: Promise<void> | null = null;
 function loadData(): Promise<void> {
   loading ??= import('./bank.ts').then(m => {
+    bankModule = m;
     BANK = m.bank();
     atlas = m.atlas;
     matcher = new Matcher(atlas);
@@ -84,6 +86,7 @@ const sound = new Sound(settings.muted);
 /** Metres climbed per point. A perfect daily (7 × 100) reaches 7,000 m. */
 const M_PER_POINT = 10;
 const PROMPT_SECONDS = 25;
+const MAP_OPEN = 'rare-air:answer-map';
 const SPRINT_SECONDS = 60;
 
 // ------------------------------------------------------------------ run state
@@ -109,8 +112,8 @@ const run = {
 
 // ------------------------------------------------------------------ screens
 
-function show(screen: 'home' | 'play' | 'done') {
-  for (const id of ['home', 'play', 'done']) $(id).hidden = id !== screen;
+function show(screen: 'home' | 'play' | 'done' | 'mapq') {
+  for (const id of ['home', 'play', 'done', 'mapq']) $(id).hidden = id !== screen;
   document.body.dataset.screen = screen;
   window.scrollTo({ top: 0 });
   scrollTop();
@@ -547,11 +550,32 @@ function result(a: Answer) {
   $('common').replaceChildren(...common.map(([k, r]) => chip(k, r, k === a.key)));
   $('rarest').replaceChildren(...rare.map(([k, r]) => chip(k, r, k === a.key)));
   $('rarest').parentElement!.hidden = !rare.length;
-  $('fitCount').textContent = `${p.valid.length + p.lenient.length} answers fit`;
+  $('fitCount').textContent = `Where all ${p.valid.length + p.lenient.length} answers are`;
+  // The answer map, open unless the player has closed it: shades play in from the
+  // most common answers to the rarest, then your own answer pings.
   const mapbox = $<HTMLDetailsElement>('mapbox');
-  const draw = () => void drawMap($('map') as unknown as SVGSVGElement, marksFor(p, a.key, counts));
-  mapbox.ontoggle = () => { if (mapbox.open) draw(); };
-  if (mapbox.open) draw();
+  mapbox.open = store.get(MAP_OPEN) !== '0';
+  const marks = marksFor(p, a.key, counts);
+  const levels = [...new Set(marks.map(m => m.level))].sort();
+  $('mapKey').replaceChildren(...levels.map(l => h('li', { class: `l${l}` }, h('i'), l === 0 && marks.some(m => m.level === 0 && p.lenient.length) ? `${LEVELS[0].name} / ${DETOUR.name}` : LEVELS[l].name)));
+  let drawn = false;
+  const draw = (animate: boolean) => {
+    drawn = true;
+    const svg = $('map') as unknown as SVGSVGElement;
+    void drawMap(svg, marks).then(() => {
+      if (!animate || reduced) return;
+      const hits = [...svg.querySelectorAll<SVGElement>('.m-hit, .m-dot:not(.m-you)')];
+      const level = (e: Element) => Number([...e.classList].find(c => /^l\d$/.test(c))?.slice(1) ?? 0);
+      hits.sort((x, y) => level(x) - level(y));
+      gsap.from(hits, { opacity: 0, duration: 0.35, stagger: { amount: Math.min(1.2, hits.length * 0.05) }, delay: 0.5, ease: 'power1.out' });
+      gsap.from(svg.querySelectorAll('.m-you, .m-ping'), { opacity: 0, duration: 0.4, delay: 0.6 + Math.min(1.2, hits.length * 0.05) });
+    }).catch(() => { /* the map is optional */ });
+  };
+  mapbox.ontoggle = () => {
+    store.set(MAP_OPEN, mapbox.open ? '1' : '0');
+    if (mapbox.open && !drawn) draw(false);
+  };
+  if (mapbox.open) draw(true);
   if (!reduced) gsap.from('#result .chip', { y: 10, autoAlpha: 0, duration: 0.4, stagger: 0.04, ease: 'power2.out', delay: 0.45 });
   $('nextBtn').firstChild!.textContent = run.i + 1 >= run.prompts.length ? 'See your climb ' : 'Keep climbing ';
   $('nextBtn').focus({ preventScroll: true });
@@ -769,6 +793,23 @@ $('randomBtn').onclick = () => start('free', 'all', 'mixed');
 // Quick-fire questions in the BradyYourTutor style (the Campus quiz pack).
 $('campusBtn').onclick = () => start('free', 'campus');
 $('sprintBtn').onclick = () => start('sprint');
+// The map quiz: its own screen and code, loaded the first time it's opened.
+$('mapBtn').onclick = async () => {
+  sound.unlock();
+  document.body.classList.add('waiting');
+  try {
+    const [, mq, places] = await Promise.all([loadData(), import('./mapquiz/game.ts'), import('./data/places-all.ts')]);
+    stopDemo();
+    run.phase = 'idle';
+    scene.reset(0);
+    await mq.openMapQuiz({
+      countries: bankModule.data.countries, places: places.PLACES, matcher, sound, store,
+      show: () => show('mapq'), home: goHome,
+    });
+  } finally {
+    document.body.classList.remove('waiting');
+  }
+};
 $('form').onsubmit = e => { e.preventDefault(); submit($<HTMLInputElement>('answer').value); };
 $('answer').addEventListener('input', () => { sound.key(); if (run.pending) { run.pending = null; $('offers').replaceChildren(); } });
 $('passBtn').onclick = skip;

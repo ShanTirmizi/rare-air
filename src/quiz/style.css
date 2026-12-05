@@ -393,7 +393,10 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 .mapbox summary::-webkit-details-marker { display: none; }
 .mapbox summary::before { content: '+'; display: inline-block; width: 1.2em; font-weight: 800; }
 .mapbox[open] summary::before { content: '–'; }
-.map { display: block; width: 100%; height: auto; aspect-ratio: 960 / 468; max-height: 360px; margin-top: 12px; border-radius: 16px; background: var(--sea); }
+.map { display: block; width: 100%; height: auto; aspect-ratio: 960 / 468; max-height: 380px; margin-top: 12px; border-radius: 16px; background: var(--sea); }
+.map-key { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; font-weight: 650; color: var(--mute); }
+.map-key li { display: inline-flex; align-items: center; gap: 6px; }
+.map-key i { width: 10px; height: 10px; border-radius: 3px; background: var(--lc); }
 .m-sea { fill: var(--sea); }
 .m-land { fill: var(--land); stroke: var(--land-line); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
 .m-other { opacity: 0.55; }
@@ -471,10 +474,10 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
   .side { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) {
-  /* Today's climb across the top; the two other ways in share a row beneath it. */
+  /* Today's climb across the top; the climbs share a row beneath it, then the map quiz. */
   .today { justify-items: stretch; }
   .today-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .today-buttons #dailyBtn { grid-column: 1 / -1; }
+  .today-buttons #dailyBtn, .today-buttons #mapBtn { grid-column: 1 / -1; }
   .today-buttons .go.alt { padding: 15px 12px; font-size: 16px; }
   .bar { padding: 12px 14px; }
   .back { display: none; }

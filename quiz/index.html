@@ -69,6 +69,7 @@
                 <button class="go" id="dailyBtn"><span id="dailyLabel">Start today's climb</span></button>
                 <button class="go alt" id="randomBtn">Random climb</button>
                 <button class="go alt" id="campusBtn" title="Quick-fire questions in the BradyYourTutor style">Campus quiz</button>
+                <button class="go alt" id="mapBtn" title="Find countries, capitals and lines on a map">Map quiz</button>
               </div>
               <p class="today-meta" id="dailyMeta"></p>
             </div>
@@ -148,6 +149,11 @@
           <div class="stamp" id="stamp"><span class="stamp-name" id="stampName"></span><span class="stamp-pts" id="stampPts"></span></div>
           <p class="verdict" id="verdict"></p>
           <p class="aside" id="aside"></p>
+          <details class="mapbox" id="mapbox" open>
+            <summary><span id="fitCount"></span></summary>
+            <svg id="map" class="map" aria-label="Map of every answer that fits"></svg>
+            <ul class="map-key" id="mapKey" aria-hidden="true"></ul>
+          </details>
           <div class="others">
             <div class="col">
               <h3>Most people said</h3>
@@ -158,10 +164,6 @@
               <ul class="chips" id="rarest"></ul>
             </div>
           </div>
-          <details class="mapbox" id="mapbox">
-            <summary><span id="fitCount"></span> · see them on the map</summary>
-            <svg id="map" class="map" aria-label="Map of every answer that fits"></svg>
-          </details>
           <button class="go small" id="nextBtn">Keep climbing <kbd>Enter</kbd></button>
         </div>
       </section>
@@ -181,6 +183,87 @@
         </div>
         <p class="share-msg" id="shareMsg" aria-live="polite"></p>
         <p class="next-climb" id="nextClimb"></p>
+      </section>
+
+      <!-- Map quiz: built by src/quiz/mapquiz/game.ts -->
+      <section id="mapq" class="screen" hidden>
+        <div class="mq-setup" id="mqSetup">
+          <div class="mq-setup-copy">
+            <h2 class="mq-title">Map quiz</h2>
+            <p class="mq-lede">Ten questions answered on the map: countries, capitals, mountains and the lines that circle the globe. Choose how much the map gives away, and how hard the questions are.</p>
+            <div class="mq-field">
+              <h3>The map</h3>
+              <div class="seg" id="mqBoardSeg" role="radiogroup" aria-label="How much the map shows"></div>
+              <p class="mq-hint" id="mqBoardHint"></p>
+            </div>
+            <div class="mq-field">
+              <h3>The questions</h3>
+              <div class="seg" id="mqLevelSeg" role="radiogroup" aria-label="Question difficulty"></div>
+            </div>
+            <div class="mq-field">
+              <h3>Where</h3>
+              <div class="seg wrap" id="mqRegionSeg" role="radiogroup" aria-label="Region"></div>
+            </div>
+            <button class="go" id="mqStartBtn">Start the map quiz</button>
+            <p class="mq-best" id="mqBest"></p>
+          </div>
+          <div class="mq-preview" id="mqPreview" aria-hidden="true"></div>
+        </div>
+
+        <div class="mq-play" id="mqPlay" hidden>
+          <div class="mq-top">
+            <button class="quiet" id="mqLeave">Leave</button>
+            <ol class="pips" id="mqPips" aria-label="Progress"></ol>
+            <div class="mq-score" aria-live="polite"><span id="mqScore">0</span><small>points</small></div>
+          </div>
+          <div class="mq-grid">
+            <div class="mq-ask">
+              <p class="ask-meta"><span id="mqMeta"></span><span class="mq-kicker" id="mqKicker"></span></p>
+              <h2 class="mq-text" id="mqText"></h2>
+              <p class="mq-sub" id="mqSub"></p>
+              <form id="mqForm" class="entry mq-entry" autocomplete="off" hidden>
+                <input id="mqInput" type="text" enterkeyhint="go" spellcheck="false" autocapitalize="words" autocomplete="off" aria-label="Your answer" />
+                <button class="enter" type="submit" aria-label="Submit answer">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6" /></svg>
+                </button>
+              </form>
+              <p class="say" id="mqSay" aria-live="polite"></p>
+              <div class="offers" id="mqOffers"></div>
+              <div class="mq-act" id="mqAct">
+                <p class="mq-tip" id="mqTip"></p>
+                <div class="mq-act-row">
+                  <button class="go small" id="mqLock" disabled>Lock it in <kbd>Enter</kbd></button>
+                  <button class="quiet" id="mqSkip">Skip <kbd>Esc</kbd></button>
+                </div>
+              </div>
+              <div class="mq-result" id="mqResult" hidden>
+                <p class="mq-verdict"><b id="mqVerdict"></b><span id="mqPts"></span></p>
+                <p class="mq-detail" id="mqDetail"></p>
+                <p class="mq-note" id="mqNote"></p>
+                <button class="go small" id="mqNextBtn">Next question <kbd>Enter</kbd></button>
+              </div>
+            </div>
+            <div class="mq-stage" id="mqStage">
+              <div class="mq-zoom">
+                <button class="tool" id="mqZoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+                <button class="tool" id="mqZoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button>
+                <button class="tool" id="mqZoomReset" aria-label="Show the whole map" title="Whole map (0)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mq-done" id="mqDone" hidden>
+          <p class="done-kicker" id="mqDoneKicker"></p>
+          <h2 class="done-alt"><span id="mqDoneScore">0</span><small>of 1,000</small></h2>
+          <p class="done-line" id="mqDoneLine"></p>
+          <ol class="mq-list" id="mqList"></ol>
+          <div class="done-actions">
+            <button class="go small" id="mqAgain">Play again</button>
+            <button class="quiet" id="mqChange">Change the map or level</button>
+            <button class="quiet" id="mqHome">Home</button>
+          </div>
+        </div>
       </section>
     </main>
 
