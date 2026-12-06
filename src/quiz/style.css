@@ -192,14 +192,32 @@ html:not(.booted) .hero > *, html:not(.booted) .bar { opacity: 0; }
 .lede { max-width: 31em; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.55; color: var(--mute); margin-top: 26px; }
 .lede, .today-meta { text-shadow: 0 0 8px rgba(7, 12, 32, 0.7), 0 0 2px rgba(7, 12, 32, 0.6); }
 [data-theme='light'] .lede, [data-theme='light'] .today-meta { color: color-mix(in srgb, var(--ink) 92%, transparent); text-shadow: 0 0 6px rgba(255, 255, 255, 0.55), 0 0 1px rgba(255, 255, 255, 0.6); }
-.today { margin-top: 32px; display: grid; gap: 16px; justify-items: start; }
-.today-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-.go.alt {
-  background: var(--glass); color: var(--ink); border: 1px solid var(--line-strong);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: none;
+.today { margin-top: 34px; display: grid; gap: 24px; justify-items: start; container: today / inline-size; }
+.today-main { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+/* The other games share one glass strip, quieter than today's climb. */
+.modes {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 700px);
+  border-radius: 20px; border: 1px solid var(--line); overflow: hidden;
+  background: var(--glass-strong); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--shadow);
 }
-.go.alt:hover { border-color: var(--accent); box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 22%, transparent); }
-.today-meta { color: var(--mute); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.mode {
+  display: flex; align-items: center; gap: 12px; padding: 15px 18px; border: 0; background: none;
+  color: var(--ink); text-align: left; transition: background 0.2s;
+}
+.mode + .mode { border-left: 1px solid var(--line); }
+.mode:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.mode:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 16px; }
+.mode svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mode svg .dot { fill: var(--accent); stroke: none; }
+.mode:hover svg { transform: translateY(-2px) rotate(-4deg); }
+.mode b { display: block; font-size: 15.5px; font-weight: 800; font-stretch: 110%; letter-spacing: -0.01em; }
+.mode small { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.3; color: var(--mute); }
+/* Too narrow for a row each: the icon sits above the name. */
+@container today (min-width: 420px) and (max-width: 640px) {
+  .mode { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; }
+}
+.today-meta { color: var(--mute); font-size: 15px; font-weight: 550; line-height: 1.4; max-width: 20em; font-variant-numeric: tabular-nums; }
 body.waiting .go { cursor: progress; opacity: 0.85; }
 
 /* The demo card plays a prompt on its own. */
@@ -474,11 +492,13 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
   .side { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) {
-  /* Today's climb across the top; the climbs share a row beneath it, then the map quiz. */
-  .today { justify-items: stretch; }
-  .today-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .today-buttons #dailyBtn, .today-buttons #mapBtn { grid-column: 1 / -1; }
-  .today-buttons .go.alt { padding: 15px 12px; font-size: 16px; }
+  /* Today's climb across the top, the other games listed beneath it. */
+  .today { justify-items: stretch; gap: 18px; }
+  .today-main { display: grid; gap: 10px; }
+  .today-meta { max-width: none; text-align: center; font-size: 14px; text-wrap: balance; }
+  .modes { grid-template-columns: 1fr; width: 100%; }
+  .mode { padding: 13px 16px; }
+  .mode + .mode { border-left: 0; border-top: 1px solid var(--line); }
   .bar { padding: 12px 14px; }
   .back { display: none; }
   main { padding: 74px 18px 48px; }
