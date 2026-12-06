@@ -9,6 +9,7 @@
  */
 
 import type * as plays from "../plays.js";
+import type * as roll from "../roll.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +19,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   plays: typeof plays;
+  roll: typeof roll;
 }>;
 
 /**

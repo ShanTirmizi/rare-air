@@ -20,8 +20,27 @@
 
       <div id="caption" class="caption" aria-live="polite"></div>
 
+      <div id="ticker" class="ticker" aria-live="polite"></div>
+      <div id="replayBadge" class="replay-badge" hidden>● Replay</div>
+      <div id="xrayKey" class="xray-key" hidden>
+        <span><i class="k-hull"></i>Rubber band: the only part that touches the hill</span>
+        <span><i class="k-trap"></i>Flat edges it can park on at this slope</span>
+        <span><i class="k-com"></i>Centre of mass</span>
+      </div>
+
       <aside id="panel" class="panel">
-        <section>
+        <nav class="games seg" id="games">
+          <button data-game="free">Free roll</button>
+          <button data-game="daily">Daily</button>
+          <button data-game="cup">World Cup</button>
+          <button data-game="ko">Knockout</button>
+        </nav>
+
+        <section data-only="daily" id="dailyBox"></section>
+        <section data-only="cup" id="cupBox"></section>
+        <section data-only="ko" id="koBox"></section>
+
+        <section data-only="free ko" id="lineupBox">
           <h2>Line-up <span id="count" class="muted"></span></h2>
           <div id="chips" class="chips"></div>
           <div class="search">
@@ -38,7 +57,7 @@
           </div>
         </section>
 
-        <section>
+        <section data-only="free ko">
           <h2>Hill</h2>
           <label class="row">Slope <output id="slopeOut"></output>
             <input id="slope" type="range" min="4" max="35" step="0.5" />
@@ -50,9 +69,13 @@
               <option value="80">80 m</option>
             </select>
           </label>
+          <label class="row" data-only="free">Course
+            <select id="course"></select>
+          </label>
+          <p class="hint" id="courseHint" data-only="free"></p>
         </section>
 
-        <section>
+        <section data-only="free">
           <h2>Start</h2>
           <div class="seg" id="startSeg">
             <button data-start="north">North up</button>
@@ -64,13 +87,25 @@
           </label>
         </section>
 
-        <section>
+        <section data-only="free ko">
           <h2>Physics</h2>
           <div class="seg" id="modeSeg">
             <button data-mode="upright">Stays upright</button>
             <button data-mode="free">Free 3D</button>
           </div>
           <p class="hint" id="modeHint"></p>
+          <div data-only="free">
+            <div class="seg" id="arenaSeg">
+              <button data-arena="lanes">Own lanes</button>
+              <button data-arena="shared">Bumper lane</button>
+            </div>
+            <p class="hint" id="arenaHint"></p>
+            <div class="seg" id="sizeSeg">
+              <button data-size="same">Same size</button>
+              <button data-size="real">Real size</button>
+            </div>
+            <p class="hint" id="sizeHint"></p>
+          </div>
           <details>
             <summary>Material</summary>
             <label class="row">Thickness <output id="thickOut"></output>
@@ -85,7 +120,7 @@
           </details>
         </section>
 
-        <div class="go">
+        <div class="go" data-only="free">
           <button id="roll" class="primary">Roll!</button>
           <button id="reset" class="ghost">Reset</button>
         </div>
@@ -93,7 +128,8 @@
       </aside>
 
       <section id="board" class="board">
-        <h2>Standings</h2>
+        <h2>Standings <span id="tips" class="tips"></span></h2>
+        <p id="pickHint" class="pick-hint" hidden>Tap a country to back it to win</p>
         <ol id="rows"></ol>
       </section>
 
@@ -112,8 +148,20 @@
           <button data-cam="orbit">Free cam</button>
         </div>
         <button id="labelsBtn" class="ghost small">Names</button>
-        <button id="panelBtn" class="ghost small mobile-only">Settings</button>
+        <button id="xrayBtn" class="ghost small" title="Show why each shape rolls or sticks">X-ray</button>
+        <button id="replayBtn" class="ghost small" hidden>Replay finish</button>
+        <button id="sfxBtn" class="ghost small" title="Sound effects">🔊</button>
+        <button id="voiceBtn" class="ghost small" title="Commentator's voice">🎙️</button>
+        <button id="panelBtn" class="ghost small mobile-only">Games &amp; settings</button>
       </footer>
+
+      <dialog id="cupDialog" class="rank cup">
+        <div class="rank-head">
+          <h2 id="cupTitle">World Cup</h2>
+          <button id="closeCup" class="icon" aria-label="Close">✕</button>
+        </div>
+        <div class="bracket" id="bracket"></div>
+      </dialog>
 
       <dialog id="rankDialog" class="rank">
         <div class="rank-head">

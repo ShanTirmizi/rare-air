@@ -3,15 +3,22 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import type { Race, Runner } from '../physics/race.ts';
 import type { CountryShape } from '../physics/types.ts';
+import { restRanges, type Pt } from '../physics/geometry.ts';
 import { flagTexture } from './flags.ts';
 
-export type CameraMode = 'chase' | 'overview' | 'orbit';
+export type CameraMode = 'chase' | 'overview' | 'orbit' | 'finish';
 
 interface Piece {
   mesh: THREE.Mesh;
   label: CSS2DObject;
   tag: HTMLDivElement;
+  xray: THREE.Group;
+  /** Shared lane: slides off to the verge once the marshals take it. */
+  verge: number;
 }
+
+/** A pose from a recording, used for replays. */
+export interface Pose { p: [number, number, number]; q: [number, number, number, number] }
 
 const SIDE = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55 });
 
@@ -50,6 +57,53 @@ function countryGeometry(shape: CountryShape, thickness: number): THREE.ExtrudeG
   return geo;
 }
 
+const HULL_MAT = new THREE.LineBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.95, depthTest: false });
+const TRAP_MAT = new THREE.LineBasicMaterial({ color: 0xff4d3d, depthTest: false });
+const COM_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
+const COM_RING = new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false });
+
+/**
+ * The "why": the rubber band (convex hull) that actually touches the hill, the
+ * edges it can park on at this slope in red, and the centre of mass. Drawn on
+ * both faces, in the shape's own frame so it rolls with it.
+ */
+function xrayGroup(shape: CountryShape, thickness: number, slopeDeg: number): THREE.Group {
+  const g = new THREE.Group();
+  const hull: Pt[] = [];
+  for (let i = 0; i < shape.hull.length; i += 2) hull.push([shape.hull[i], shape.hull[i + 1]]);
+  const traps = new Set(restRanges(hull).filter(r => slopeDeg >= r.minDeg && slopeDeg <= r.maxDeg).map(r => r.edge));
+  for (const side of [-1, 1]) {
+    const z = side * (thickness / 2 + 0.004);
+    const loop = hull.map(([x, y]) => new THREE.Vector3(x, y, z));
+    const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(loop), HULL_MAT);
+    line.renderOrder = 5;
+    g.add(line);
+    for (const e of traps) {
+      const a = hull[e], b = hull[(e + 1) % hull.length];
+      // A fat red bar: a thin box along the edge, so it reads at any zoom.
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(len, 0.035, 0.01), new THREE.MeshBasicMaterial({ color: 0xff4d3d, depthTest: false }));
+      bar.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z);
+      bar.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      bar.renderOrder = 6;
+      g.add(bar);
+      const edge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a[0], a[1], z), new THREE.Vector3(b[0], b[1], z)]), TRAP_MAT);
+      edge.renderOrder = 6;
+      g.add(edge);
+    }
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(0.055, 20), COM_RING);
+    ring.position.z = z + side * 0.001;
+    if (side < 0) ring.rotation.y = Math.PI;
+    ring.renderOrder = 7;
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.035, 20), COM_MAT);
+    dot.position.z = z + side * 0.002;
+    if (side < 0) dot.rotation.y = Math.PI;
+    dot.renderOrder = 8;
+    g.add(ring, dot);
+  }
+  return g;
+}
+
 function textSprite(text: string, color = '#ffffff', size = 64): THREE.Sprite {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 128;
@@ -84,6 +138,13 @@ export class HillScene {
   cameraMode: CameraMode = 'chase';
   showLabels = true;
   highlight: Runner | null = null;
+  /** X-ray: hull, parking edges and centre of mass on every country. */
+  xray = false;
+  /** When set (replays), poses come from here instead of the physics. */
+  poseOf: ((r: Runner) => Pose | null) | null = null;
+  /** Finish-cam target across the lanes (replays focus on the runners that matter). */
+  finishFocus: number | null = null;
+  private gridBack: number | null = null;
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -132,32 +193,50 @@ export class HillScene {
   }
 
   private laneSpan(race: Race) {
-    const n = race.runners.length;
-    return { zMid: ((n - 1) * race.opts.laneSpacing) / 2, width: Math.max(4, n * race.opts.laneSpacing) };
+    return { zMid: (race.zMin + race.zMax) / 2, width: Math.max(4, race.zMax - race.zMin) };
   }
 
   private buildTrack(race: Race) {
     this.track.clear();
-    const { length, laneSpacing } = race.opts;
+    const { length } = race.opts;
     const { zMid, width } = this.laneSpan(race);
-    const W = width + 6, L0 = -12, L1 = length + 48;
+    const W = width + 6;
+    const course = race.course;
+    const inGap = (x: number) => course.gaps.some(([a, b]) => x > a - 0.05 && x < b + 0.05);
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(L1 - L0, W),
-      new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set((L0 + L1) / 2, 0, zMid);
-    ground.receiveShadow = true;
-    this.track.add(ground);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 });
+    const cliffMat = new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 });
+    const bumpMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, roughness: 0.8 });
+    const rampMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.6 });
+    for (const p of course.pieces) {
+      if (p.kind === 'slab') {
+        const x0 = Math.max(p.x0, -14), x1 = Math.min(p.x1, length + 48);
+        if (x1 <= x0) continue;
+        const box = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 3, W), [cliffMat, cliffMat, groundMat, cliffMat, cliffMat, cliffMat]);
+        box.position.set((x0 + x1) / 2, p.top - 1.5, zMid);
+        box.receiveShadow = true;
+        this.track.add(box);
+      } else {
+        const shape = new THREE.Shape(p.pts.map(([x, y]) => new THREE.Vector2(x, y)));
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false, curveSegments: 1 });
+        geo.translate(0, 0, zMid - W / 2);
+        geo.computeVertexNormals();
+        const isRamp = p.pts.length === 3;
+        const m = new THREE.Mesh(geo, isRamp ? rampMat : bumpMat);
+        m.castShadow = true;
+        m.receiveShadow = true;
+        this.track.add(m);
+      }
+    }
 
     const stripe = (x: number, w: number, color: number, opacity: number) => {
+      if (inGap(x)) return;
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(w, W),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }),
       );
       m.rotation.x = -Math.PI / 2;
-      m.position.set(x, 0.002, zMid);
+      m.position.set(x, course.groundAt(x) + 0.002, zMid);
       this.track.add(m);
     };
     for (let x = 0; x <= length + 40; x += 2) {
@@ -165,20 +244,29 @@ export class HillScene {
       stripe(x, major ? 0.08 : 0.035, 0xffffff, x > length ? 0.08 : major ? 0.55 : 0.22);
       if (major && x > 0 && x < length) {
         const t = textSprite(`${x} m`, '#cfd6e2', 52);
-        t.position.set(x, 0.05, zMid - width / 2 - 1.4);
+        t.position.set(x, course.groundAt(x) + 0.05, zMid - width / 2 - 1.4);
         t.material.rotation = 0;
         this.track.add(t);
       }
     }
-    // Lane dividers, faint.
-    for (let i = 0; i <= race.runners.length; i++) {
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(length, 0.02),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false }),
-      );
-      m.rotation.x = -Math.PI / 2;
-      m.position.set(length / 2, 0.002, (i - 0.5) * laneSpacing);
-      this.track.add(m);
+    // Lane dividers, faint (own lanes only).
+    if (race.opts.arena === 'lanes') {
+      const zs = race.runners.map(r => r.z);
+      for (let i = 0; i <= zs.length; i++) {
+        const z = i === 0 ? race.zMin : i === zs.length ? race.zMax : (zs[i - 1] + zs[i]) / 2;
+        for (const p of course.pieces) {
+          if (p.kind !== 'slab') continue;
+          const x0 = Math.max(0, p.x0), x1 = Math.min(length, p.x1);
+          if (x1 <= x0) continue;
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(x1 - x0, 0.02),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false }),
+          );
+          m.rotation.x = -Math.PI / 2;
+          m.position.set((x0 + x1) / 2, p.top + 0.002, z);
+          this.track.add(m);
+        }
+      }
     }
     // Finish line: a checkered band.
     const c = document.createElement('canvas');
@@ -194,11 +282,11 @@ export class HillScene {
     tex.repeat.set(1, W / 8);
     const finish = new THREE.Mesh(new THREE.PlaneGeometry(0.8, W), new THREE.MeshBasicMaterial({ map: tex }));
     finish.rotation.x = -Math.PI / 2;
-    finish.position.set(length, 0.003, zMid);
+    finish.position.set(length, course.groundAt(length) + 0.003, zMid);
     this.track.add(finish);
     const fl = textSprite('FINISH', '#ffd84a', 60);
     fl.scale.set(4, 2, 1);
-    fl.position.set(length, 1.6, zMid - width / 2 - 1.8);
+    fl.position.set(length, course.groundAt(length) + 1.6, zMid - width / 2 - 1.8);
     this.track.add(fl);
   }
 
@@ -210,6 +298,7 @@ export class HillScene {
     }
     this.pieces.clear();
     this.race = race;
+    this.gridBack = null;
     this.hill.rotation.z = (-race.opts.slopeDeg * Math.PI) / 180;
     this.buildTrack(race);
 
@@ -222,6 +311,10 @@ export class HillScene {
       const mesh = new THREE.Mesh(geo, [face, SIDE]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      mesh.scale.setScalar(r.scale);
+      const xray = xrayGroup(r.shape, race.opts.thickness, race.opts.slopeDeg);
+      xray.visible = this.xray;
+      mesh.add(xray);
       this.hill.add(mesh);
 
       const tag = document.createElement('div');
@@ -229,7 +322,7 @@ export class HillScene {
       tag.textContent = r.shape.name;
       const label = new CSS2DObject(tag);
       this.hill.add(label);
-      this.pieces.set(r, { mesh, label, tag });
+      this.pieces.set(r, { mesh, label, tag, xray, verge: 0 });
     }
     this.focus.set(0, 0, 0);
     this.sync(true);
@@ -240,20 +333,38 @@ export class HillScene {
     const race = this.race;
     if (!race) return;
     let lead = -Infinity;
+    const shared = race.opts.arena === 'shared';
     for (const [r, p] of this.pieces) {
-      const t = r.body.translation(), q = r.body.rotation();
-      p.mesh.position.set(t.x, t.y, t.z);
+      let t: { x: number; y: number; z: number }, q: { x: number; y: number; z: number; w: number };
+      const rec = this.poseOf?.(r);
+      if (rec) {
+        t = { x: rec.p[0], y: rec.p[1], z: rec.p[2] };
+        q = { x: rec.q[0], y: rec.q[1], z: rec.q[2], w: rec.q[3] };
+      } else {
+        t = r.body.translation(); q = r.body.rotation();
+      }
+      // Marshals: in the shared lane a stuck country slides off to the verge.
+      const off = shared && !rec && (r.status === 'stopped' || r.status === 'toppled');
+      p.verge += ((off ? race.zMin - 0.6 - r.radius * 0.2 : 0) - p.verge) * (snap ? 1 : 0.06);
+      p.mesh.position.set(t.x, t.y, t.z + p.verge);
       p.mesh.quaternion.set(q.x, q.y, q.z, q.w);
-      const fell = t.y < -3;
+      const fell = t.y < -4 - (race.course.gaps.length ? 0 : 2);
       p.mesh.visible = !fell;
+      p.xray.visible = this.xray;
       p.label.visible = this.showLabels && !fell;
-      p.label.position.set(t.x, Math.max(t.y, 0) + 1.05, t.z);
+      p.label.position.set(t.x, Math.max(t.y, race.course.groundAt(t.x)) + 0.55 + r.radius * 0.6, t.z + p.verge);
       p.tag.dataset.status = r.status;
       p.tag.classList.toggle('hi', this.highlight === r);
-      if (!fell) lead = Math.max(lead, Math.min(t.x, race.opts.length + 6));
+      if (!fell && r.status !== 'fell') lead = Math.max(lead, Math.min(t.x, race.opts.length + 6));
     }
     if (!isFinite(lead)) lead = 0;
     this.updateCamera(lead, snap);
+  }
+
+  /** Tag text, e.g. a little marker for the player's pick. */
+  setTag(r: Runner, html: string) {
+    const p = this.pieces.get(r);
+    if (p) p.tag.innerHTML = html;
   }
 
   private updateCamera(lead: number, snap: boolean) {
@@ -263,12 +374,27 @@ export class HillScene {
     // Aim in the hill's frame, but place the camera in the world frame so the
     // slope reads as a slope on screen.
     let fx: number, d: number;
-    if (this.cameraMode === 'overview') { fx = L * 0.42; d = Math.max(L * 1.05, width * 1.4); }
+    if (this.cameraMode === 'overview') {
+      // Take in the starting grid too (the shared lane starts behind the line).
+      this.gridBack ??= Math.min(0, ...race.runners.map(r => r.body.translation().x - r.radius));
+      const back = this.gridBack;
+      fx = back + (L - back) * 0.45; d = Math.max((L - back) * 1.05, width * 1.4);
+    }
     else { fx = lead + 1; d = Math.max(11, width * 1.05); }
     d *= Math.min(1.9, Math.max(1, 1.2 / this.camera.aspect)); // portrait screens need to stand further back
     this.hill.updateMatrixWorld();
-    const target = this.hill.localToWorld(new THREE.Vector3(fx, 0.3, zMid));
-    const pos = target.clone().add(new THREE.Vector3(-0.42 * d, 0.5 * d, 0.78 * d));
+    const gy = race.course.groundAt(L);
+    let target: THREE.Vector3, pos: THREE.Vector3;
+    if (this.cameraMode === 'finish') {
+      // Side-on at the line, low, like a photo-finish camera.
+      const fz = this.finishFocus ?? zMid;
+      const dd = Math.max(5, Math.min(width, 14) * 0.9) * Math.min(1.8, Math.max(1, 1.1 / this.camera.aspect));
+      target = this.hill.localToWorld(new THREE.Vector3(L, gy + 0.5, fz));
+      pos = this.hill.localToWorld(new THREE.Vector3(L + 0.4, gy + 1.1, fz + dd));
+    } else {
+      target = this.hill.localToWorld(new THREE.Vector3(fx, 0.3, zMid));
+      pos = target.clone().add(new THREE.Vector3(-0.42 * d, 0.5 * d, 0.78 * d));
+    }
     if (this.cameraMode !== 'orbit') {
       const k = snap ? 1 : 0.07;
       this.focus.lerp(target, k);

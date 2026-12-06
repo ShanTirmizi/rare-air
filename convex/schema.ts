@@ -19,4 +19,8 @@ export default defineSchema({
   daily: defineTable({ day: v.string(), player: v.string(), score: v.number() })
     .index('by_day', ['day'])
     .index('by_day_player', ['day', 'player']),
+  /** Roll Call daily: who each player backed to win today's roll (first pick only). */
+  rollPicks: defineTable({ day: v.string(), player: v.string(), pick: v.string(), right: v.optional(v.boolean()) })
+    .index('by_day', ['day'])
+    .index('by_day_player', ['day', 'player']),
 });

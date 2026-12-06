@@ -1,16 +1,44 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
-import { Race, DEFAULTS, type Mode, type Runner } from '../physics/race.ts';
+import { Race, DEFAULTS, REAL_MIN, REAL_MAX, type Mode, type Arena, type Runner } from '../physics/race.ts';
+import { COURSES, type CourseId } from '../physics/course.ts';
 import type { CountryShape, RankingFile } from '../physics/types.ts';
-import { HillScene, type CameraMode } from './scene.ts';
+import { HillScene, type CameraMode, type Pose } from './scene.ts';
 import { flagUrl } from './flags.ts';
+import { Commentator, spoken, ordinal, type Line } from './commentary.ts';
+import { RollSound } from './sound.ts';
+import { rollLive, type PickStats } from './live.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 const PRESETS: Record<string, string[]> = {
   giants: ['ru', 'ca', 'cn', 'us', 'br', 'au', 'in', 'ar', 'kz', 'dz'],
   g20: ['ar', 'au', 'br', 'ca', 'cn', 'fr', 'de', 'in', 'id', 'it', 'jp', 'kr', 'mx', 'ru', 'sa', 'za', 'tr', 'gb', 'us'],
 };
+const FOOTBALL = ['br', 'ar', 'fr', 'gb', 'es', 'de', 'pt', 'nl', 'it', 'be', 'hr', 'uy', 'mx', 'us', 'jp', 'ma'];
+/** Odd specks and uninhabited territories: fine in free roll, not as daily or cup picks. */
+const OBSCURE = new Set(['tf', 'hm', 'gs', 'io', 'nf', 'sh', 'pm', 'mp', 'gu', 'vi', 'vg', 'ky', 'tc', 'ai', 'bm', 'aw', 'cw', 'fo', 'fk', 'je', 'gg', 'im', 'ax', 'mo', 'hk', 'nu', 'pf', 'nc', 'eh', 'ps', 'xk']);
+
+type Game = 'free' | 'daily' | 'cup' | 'ko';
+
+/** Everything one race needs. */
+interface Setup {
+  lineup: string[];
+  slopeDeg: number;
+  length: number;
+  course: CourseId;
+  courseSeed: number;
+  arena: Arena;
+  realSize: boolean;
+  mode: Mode;
+  push: number;
+  thickness: number;
+  friction: number;
+  restitution: number;
+  angles: number[];
+  grid?: number[];
+}
 
 interface Settings {
   lineup: string[];
@@ -23,6 +51,9 @@ interface Settings {
   thickness: number;
   friction: number;
   restitution: number;
+  course: CourseId;
+  arena: Arena;
+  realSize: boolean;
 }
 
 const state: Settings = {
@@ -36,7 +67,11 @@ const state: Settings = {
   thickness: DEFAULTS.thickness,
   friction: DEFAULTS.friction,
   restitution: DEFAULTS.restitution,
+  course: 'plain',
+  arena: 'lanes',
+  realSize: false,
 };
+let game: Game = 'free';
 
 // Shareable: the settings live in the URL hash.
 function readHash() {
@@ -51,9 +86,19 @@ function readHash() {
   num('b', v => (state.restitution = v));
   num('r', v => { state.start = 'random'; state.seed = v; });
   if (p.get('m') === 'free') state.mode = 'free';
+  const k = p.get('k');
+  if (k && COURSES.some(c => c.id === k)) state.course = k as CourseId;
+  if (p.get('a') === '1') state.arena = 'shared';
+  if (p.get('z') === '1') state.realSize = true;
+  const g = p.get('g');
+  if (g === 'daily' || g === 'cup' || g === 'ko') game = g;
 }
 function writeHash() {
   const p = new URLSearchParams();
+  if (game !== 'free') {
+    p.set('g', game);
+    if (game === 'daily') { history.replaceState(null, '', '#' + p.toString()); return; }
+  }
   p.set('c', state.lineup.join(','));
   p.set('s', String(state.slopeDeg));
   if (state.length !== 40) p.set('l', String(state.length));
@@ -63,6 +108,9 @@ function writeHash() {
   if (state.thickness !== DEFAULTS.thickness) p.set('t', String(state.thickness));
   if (state.friction !== DEFAULTS.friction) p.set('f', String(state.friction));
   if (state.restitution !== DEFAULTS.restitution) p.set('b', String(state.restitution));
+  if (state.course !== 'plain') p.set('k', state.course);
+  if (state.arena === 'shared') p.set('a', '1');
+  if (state.realSize) p.set('z', '1');
   history.replaceState(null, '', '#' + p.toString());
 }
 
@@ -74,6 +122,69 @@ function mulberry32(a: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+function hashSeed(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function shuffle<T>(a: T[], rng: () => number): T[] {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  return b;
+}
+function flagEmoji(id: string): string {
+  return id.toUpperCase().replace(/./g, c => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65));
+}
+const flagImg = (id: string) => { const u = flagUrl(id); return u ? `<img src="${u}" alt="">` : '<i></i>'; };
+
+/** Local calendar date, YYYY-MM-DD (same as Rare Air's daily). */
+function today(now = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+function rollNumber(date: string): number {
+  const [y, m, d] = date.split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 6)) / 86400000) + 1;
+}
+
+const store = {
+  get<T>(k: string, f: T): T { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : f; } catch { return f; } },
+  set(k: string, v: unknown) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } },
+};
+
+/** Replays: every runner's pose, 60 times a simulated second. */
+class Recorder {
+  times: number[] = [];
+  frames: Float32Array[] = [];
+  reset() { this.times = []; this.frames = []; }
+  record(race: Race) {
+    const f = new Float32Array(race.runners.length * 7);
+    race.runners.forEach((r, i) => {
+      const t = r.body.translation(), q = r.body.rotation();
+      f.set([t.x, t.y, t.z, q.x, q.y, q.z, q.w], i * 7);
+    });
+    this.times.push(race.time);
+    this.frames.push(f);
+  }
+  pose(i: number, t: number): Pose | null {
+    const T = this.times;
+    if (!T.length) return null;
+    let lo = 0, hi = T.length - 1;
+    if (t <= T[0]) hi = 0;
+    else if (t >= T[hi]) lo = hi;
+    else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+    const a = this.frames[lo], b = this.frames[hi];
+    const k = hi === lo ? 0 : (t - T[lo]) / (T[hi] - T[lo]);
+    const o = i * 7;
+    const lerp = (j: number) => a[o + j] + (b[o + j] - a[o + j]) * k;
+    // nlerp the quaternion, taking the short way round.
+    const dot = a[o + 3] * b[o + 3] + a[o + 4] * b[o + 4] + a[o + 5] * b[o + 5] + a[o + 6] * b[o + 6];
+    const sgn = dot < 0 ? -1 : 1;
+    const q = [3, 4, 5, 6].map(j => a[o + j] + (sgn * b[o + j] - a[o + j]) * k);
+    const n = Math.hypot(...q) || 1;
+    return { p: [lerp(0), lerp(1), lerp(2)], q: [q[0] / n, q[1] / n, q[2] / n, q[3] / n] };
+  }
+}
 
 async function main() {
   const [shapes, rankings] = await Promise.all([
@@ -82,6 +193,8 @@ async function main() {
     RAPIER.init(),
   ]);
   const byId = new Map(shapes.map(s => [s.id, s]));
+  const nameOf = (id: string) => spoken(byId.get(id)!);
+  const Name = (id: string) => { const n = nameOf(id); return n.charAt(0).toUpperCase() + n.slice(1); };
   if (rankings) {
     PRESETS.best = rankings.rows.slice(0, 10).map(r => r.id);
     PRESETS.worst = rankings.rows.slice(-10).map(r => r.id);
@@ -90,41 +203,107 @@ async function main() {
     PRESETS.best = byRoll.slice(0, 10).map(s => s.id);
     PRESETS.worst = byRoll.slice(-10).map(s => s.id);
   }
+  const POOL = shapes.filter(s => !OBSCURE.has(s.id) && s.areaKm2 >= 20000).map(s => s.id);
 
   readHash();
   state.lineup = state.lineup.filter(id => byId.has(id));
 
   const scene = new HillScene($('stage'));
+  const sound = new RollSound();
+  const rec = new Recorder();
   let race: Race | null = null;
+  let setup: Setup | null = null;
   let running = false;
+  let countdown = 0;
   let speed = 1;
   let acc = 0;
-  let announced = false;
+  let stepsSinceRec = 0;
+  let ended = false;
+  /** Who the player backed for this race (a country id), and whether they still can. */
+  let pick: string | null = null;
+  let pickable = true;
+  let onEnd: ((race: Race) => void) | null = null;
+  let replay: { t: number; to: number; rate: number; cam: CameraMode } | null = null;
+
+  // ---------- commentary ----------
+  const ticker = $('ticker');
+  const commentator = new Commentator((line: Line) => {
+    const el = document.createElement('div');
+    el.className = `line ${line.tone}`;
+    el.innerHTML = `<span class="mic">🎙️</span>${esc(line.text)}`;
+    ticker.prepend(el);
+    while (ticker.children.length > 2) ticker.lastElementChild!.remove();
+    requestAnimationFrame(() => el.classList.add('in'));
+    if (line.tone === 'roast' && Math.random() < 0.4) sound.trombone();
+    if (line.tone === 'pick' && /stopped|gone|mugged|look at the shape/.test(line.text)) sound.trombone();
+    sound.speak(line.text);
+    const words = line.text.split(/\s+/).length;
+    return sound.voice ? 0.4 + words * 0.31 : Math.max(2, words * 0.17);
+  });
+  const clearTicker = () => { ticker.innerHTML = ''; sound.hush(); };
 
   // ---------- race lifecycle ----------
-  function build() {
-    race?.free();
-    const lineup = state.lineup.map(id => byId.get(id)!);
+  function setupFromState(): Setup {
+    const lineup = state.lineup;
     const rng = mulberry32(state.seed);
     const angles = lineup.map(() => (state.start === 'random' ? rng() * Math.PI * 2 : 0));
-    race = new Race(RAPIER, lineup, {
-      slopeDeg: state.slopeDeg,
-      length: state.length,
-      thickness: state.thickness,
-      friction: state.friction,
-      restitution: state.restitution,
-      mode: state.mode,
-      push: state.push,
-      maxTime: 60,
-    }, angles);
+    const grid = shuffle(lineup.map((_, i) => i), mulberry32(state.seed * 31 + 7));
+    return {
+      lineup, slopeDeg: state.slopeDeg, length: state.length, course: state.course, courseSeed: state.seed,
+      arena: state.arena, realSize: state.realSize, mode: state.mode, push: state.push,
+      thickness: state.thickness, friction: state.friction, restitution: state.restitution, angles, grid,
+    };
+  }
+
+  function makeRace(s: Setup, headless = false): Race {
+    return new Race(RAPIER, s.lineup.map(id => byId.get(id)!), {
+      slopeDeg: s.slopeDeg, length: s.length, thickness: s.thickness, friction: s.friction,
+      restitution: s.restitution, mode: s.mode, push: s.push, maxTime: 60,
+      course: s.course, courseSeed: s.courseSeed, arena: s.arena, realSize: s.realSize,
+      freezeFinished: headless,
+    }, s.angles, s.grid);
+  }
+
+  /** Run a race with no drawing, for checks and simulated matches. */
+  function runHeadless(s: Setup): Runner[] {
+    const r = makeRace(s, true);
+    while (!r.done) { r.step(); r.events.length = 0; }
+    const st = r.standings();
+    r.free();
+    return st;
+  }
+
+  function load(s: Setup, opts: { pickable?: boolean; pick?: string | null; onEnd?: (race: Race) => void } = {}) {
+    race?.free();
+    endReplay();
+    setup = s;
+    race = makeRace(s);
     scene.setRace(race);
     running = false;
+    countdown = 0;
     acc = 0;
-    announced = false;
+    stepsSinceRec = 0;
+    ended = false;
+    rec.reset();
+    pick = opts.pick ?? null;
+    pickable = opts.pickable ?? true;
+    onEnd = opts.onEnd ?? null;
     setCaption('');
+    clearTicker();
+    $('replayBtn').hidden = true;
+    commentator.begin(race, null);
+    paintPicks();
     renderBoard(true);
     updatePlay();
-    writeHash();
+    if (game === 'free') writeHash();
+    const clamped = race.runners.filter(r => r.scale <= REAL_MIN + 1e-6 || r.scale >= REAL_MAX - 1e-6);
+    $('sizeHint').textContent = state.realSize
+      ? `Sized by real area against the others${clamped.length ? `. ${clamped.map(r => r.shape.name).join(', ')} ${clamped.length > 1 ? 'are' : 'is'} drawn ${clamped[0].scale <= REAL_MIN + 1e-6 ? 'bigger' : 'smaller'} than true scale so it fits` : ''}.`
+      : 'Every country is the same area: only the outline counts.';
+  }
+
+  function build() {
+    load(setupFromState(), { pickable: true });
   }
 
   function setCaption(html: string) {
@@ -134,22 +313,44 @@ async function main() {
   }
 
   function announce() {
-    if (!race || announced) return;
-    announced = true;
+    if (!race) return;
     const s = race.standings();
     const fin = s.filter(r => r.status === 'finished');
     const n = race.runners.length;
     if (n === 0) return;
     if (fin.length === 0) {
       const best = s[0];
-      setCaption(`<b>Nobody</b> made it down<small>${best.shape.name} got furthest: ${best.distance.toFixed(1)} m</small>`);
+      setCaption(`<b>Nobody</b> made it down<small>${esc(best.shape.name)} got furthest: ${best.distance.toFixed(1)} m</small>`);
     } else if (fin.length === 1 && n > 1) {
-      setCaption(`<b>Only ${fin[0].shape.name}</b> made it<small>${fin[0].finishTime!.toFixed(2)} s</small>`);
+      setCaption(`<b>Only ${esc(fin[0].shape.name)}</b> made it<small>${fin[0].finishTime!.toFixed(2)} s</small>`);
     } else if (fin.length === n && n > 1) {
-      setCaption(`<b>${fin[0].shape.name}</b> wins<small>Everyone made it down</small>`);
+      setCaption(`<b>${esc(fin[0].shape.name)}</b> wins<small>Everyone made it down</small>`);
     } else {
-      setCaption(`<b>${fin[0].shape.name}</b> wins<small>${fin.length} of ${n} made it down</small>`);
+      setCaption(`<b>${esc(fin[0].shape.name)}</b> wins<small>${fin.length} of ${n} made it down</small>`);
     }
+  }
+
+  // ---------- picks ----------
+  const tips = store.get('roll:tips', { n: 0, right: 0 });
+  function paintTips() {
+    $('tips').textContent = tips.n ? `· picks ${tips.right}/${tips.n} right` : '';
+  }
+  function paintPicks() {
+    if (!race) return;
+    for (const r of race.runners) scene.setTag(r, r.shape.id === pick ? `★ ${esc(r.shape.name)}` : esc(r.shape.name));
+    const canPick = pickable && race.time === 0 && !running && countdown === 0;
+    $('pickHint').hidden = !canPick || !!pick;
+    $('board').classList.toggle('picking', canPick);
+    paintTips();
+  }
+  function scorePick(race: Race) {
+    if (!pick) return;
+    const st = race.standings();
+    const won = st[0].shape.id === pick;
+    tips.n++;
+    if (won) tips.right++;
+    store.set('roll:tips', tips);
+    paintTips();
   }
 
   // ---------- standings ----------
@@ -164,37 +365,117 @@ async function main() {
       const li = document.createElement('li');
       li.dataset.status = r.status;
       if (scene.highlight === r) li.classList.add('hi');
+      if (r.shape.id === pick) li.classList.add('picked');
       const metric =
         r.status === 'finished' ? `${r.finishTime!.toFixed(2)} s`
         : `${Math.max(0, r.distance).toFixed(1)} m`;
       const note =
-        r.status === 'stopped' ? 'stuck' : r.status === 'toppled' ? 'fell over'
+        r.status === 'stopped' ? (race!.opts.arena === 'shared' ? 'towed' : 'stuck') : r.status === 'toppled' ? 'fell over'
+        : r.status === 'fell' ? 'in the gap'
         : r.status === 'rolling' && race!.time > 0 ? `${r.speed.toFixed(1)} m/s` : '';
-      const url = flagUrl(r.shape.id);
-      li.innerHTML = `<span class="pos">${i + 1}</span>${url ? `<img src="${url}" alt="">` : '<i></i>'}<span class="nm">${r.shape.name}</span><span class="metric">${metric}<em>${note}</em></span>`;
-      li.onclick = () => { scene.highlight = scene.highlight === r ? null : r; renderBoard(true); };
+      li.innerHTML = `<span class="pos">${i + 1}</span>${flagImg(r.shape.id)}<span class="nm">${r.shape.id === pick ? '★ ' : ''}${esc(r.shape.name)}</span><span class="metric">${metric}<em>${note}</em></span>`;
+      li.onclick = () => {
+        const canPick = pickable && race!.time === 0 && !running && countdown === 0;
+        if (canPick) {
+          sound.unlock();
+          pick = pick === r.shape.id ? null : r.shape.id;
+          paintPicks();
+          onPickChange?.();
+        } else {
+          scene.highlight = scene.highlight === r ? null : r;
+        }
+        renderBoard(true);
+      };
       rowsEl.appendChild(li);
     });
-    $('clock').textContent = `${race.time.toFixed(2)} s`;
+    $('clock').textContent = `${(replay ? replay.t : race.time).toFixed(2)} s`;
+  }
+  let onPickChange: (() => void) | null = null;
+
+  // ---------- replay ----------
+  function startReplay() {
+    if (!race || !rec.times.length) return;
+    const st = race.standings();
+    const fin = st.filter(r => r.status === 'finished');
+    const t1 = fin.length ? fin[0].finishTime! : race.time;
+    const focus = fin.length >= 2 && fin[1].finishTime! - fin[0].finishTime! < 0.6 ? [fin[0], fin[1]] : [st[0]];
+    scene.finishFocus = focus.reduce((s, r) => s + r.z, 0) / focus.length;
+    const prevCam = scene.cameraMode;
+    replay = { t: Math.max(0, t1 - 1.6), to: Math.min(race.time, t1 + 1.0), rate: 0.3, cam: prevCam };
+    scene.setCameraMode(fin.length ? 'finish' : 'chase');
+    const idx = new Map(race.runners.map((r, i) => [r, i]));
+    scene.poseOf = r => rec.pose(idx.get(r)!, replay!.t);
+    $('replayBadge').hidden = false;
+    setCaption('');
+  }
+  function endReplay() {
+    if (!replay) return;
+    scene.setCameraMode(replay.cam);
+    paintCam();
+    replay = null;
+    scene.poseOf = null;
+    scene.finishFocus = null;
+    $('replayBadge').hidden = true;
   }
 
   // ---------- loop ----------
   let last = performance.now();
-  function frame(now: number) {
-    const dt = Math.min(0.25, (now - last) / 1000);
-    last = now;
-    if (running && race && !race.done) {
+  function frame(nowMs: number) {
+    const dt = Math.min(0.25, (nowMs - last) / 1000);
+    last = nowMs;
+    const now = nowMs / 1000;
+    if (countdown > 0) {
+      const before = Math.ceil(countdown / 0.5);
+      countdown -= dt;
+      const after = Math.ceil(countdown / 0.5);
+      if (countdown <= 0) {
+        countdown = 0;
+        running = true;
+        sound.beep(true);
+        setCaption('<b>ROLL!</b>');
+        setTimeout(() => { if (running && race && race.time < 2) setCaption(''); }, 700);
+        commentator.start(now);
+        updatePlay();
+      } else if (after !== before) {
+        sound.beep();
+        setCaption(`<b>${after}</b>`);
+      }
+    }
+    if (replay) {
+      replay.t += dt * replay.rate;
+      if (replay.t >= replay.to) endReplay();
+    } else if (running && race && !race.done) {
       acc += dt * speed;
       let n = 0;
-      while (acc >= race.opts.dt && n < 2000) { race.step(); acc -= race.opts.dt; n++; }
+      while (acc >= race.opts.dt && n < 2000) {
+        race.step();
+        acc -= race.opts.dt;
+        n++;
+        if (++stepsSinceRec >= 8) { stepsSinceRec = 0; rec.record(race); }
+      }
+      const events = race.drain();
+      for (const e of events) {
+        if (e.kind === 'hit') {
+          if (e.other && e.strength > 1) sound.crash(e.strength);
+          else if (speed <= 1) sound.clack(e.strength, e.runner.scale);
+        } else if (e.kind === 'fall') sound.whistle();
+        else if (e.kind === 'finish' && e.place === 1) sound.cheer(true);
+      }
+      commentator.update(events, now);
     }
-    if (running && race?.done) {
-      // Keep the physics going a little so finishers roll on past the line.
+    if (running && race?.done && !ended) {
+      ended = true;
       running = false;
+      rec.record(race);
       updatePlay();
       renderBoard(true);
       announce();
+      commentator.end(now);
+      scorePick(race);
+      $('replayBtn').hidden = !race.runners.some(r => r.status === 'finished');
+      onEnd?.(race);
     }
+    commentator.flush(now);
     scene.sync();
     renderBoard();
     scene.render();
@@ -207,17 +488,47 @@ async function main() {
     b.textContent = running ? '❚❚' : '▶';
     b.setAttribute('aria-label', running ? 'Pause' : 'Play');
     $('roll').textContent = race && race.time > 0 ? (race.done ? 'Roll again' : running ? 'Rolling…' : 'Keep rolling') : 'Roll!';
+    paintPicks();
+    gameRefresh?.();
   }
 
+  /** Start (with a countdown), or carry on after a pause. */
   function go() {
-    if (!race || state.lineup.length === 0) return;
-    if (race.done) build();
+    if (!race || race.runners.length === 0) return;
+    sound.unlock();
+    endReplay();
+    if (race.done) {
+      if (game === 'free') build();
+      else return;
+    }
+    if (race.time === 0 && countdown === 0 && !running) {
+      if (game === 'daily' && !pick) { flashPickHint(); return; }
+      commentator.begin(race, race.runners.find(r => r.shape.id === pick) ?? null);
+      pickable = false;
+      countdown = 1.5;
+      sound.beep();
+      setCaption('<b>3</b>');
+      onGo?.();
+      paintPicks();
+      return;
+    }
     running = true;
     setCaption('');
     updatePlay();
   }
+  let onGo: (() => void) | null = null;
+  let gameRefresh: (() => void) | null = null;
 
-  // ---------- controls ----------
+  function flashPickHint() {
+    const h = $('pickHint');
+    h.hidden = false;
+    h.classList.remove('flash');
+    void h.offsetWidth;
+    h.classList.add('flash');
+    $('panel').classList.remove('open');
+  }
+
+  // ---------- free-roll controls ----------
   const chips = $('chips');
   function renderChips() {
     chips.innerHTML = '';
@@ -226,9 +537,8 @@ async function main() {
       const b = document.createElement('button');
       b.className = 'chip';
       b.title = `Remove ${s.name}`;
-      const url = flagUrl(id);
-      b.innerHTML = `${url ? `<img src="${url}" alt="">` : ''}${s.name}<span aria-hidden="true">×</span>`;
-      b.onclick = () => { state.lineup = state.lineup.filter(x => x !== id); renderChips(); build(); };
+      b.innerHTML = `${flagImg(id)}${esc(s.name)}<span aria-hidden="true">×</span>`;
+      b.onclick = () => { state.lineup = state.lineup.filter(x => x !== id); renderChips(); rebuildForGame(); };
       chips.appendChild(b);
     }
     $('count').textContent = `${state.lineup.length}`;
@@ -243,8 +553,7 @@ async function main() {
     results.innerHTML = '';
     for (const s of hits) {
       const li = document.createElement('li');
-      const url = flagUrl(s.id);
-      li.innerHTML = `${url ? `<img src="${url}" alt="">` : ''}${s.name}`;
+      li.innerHTML = `${flagImg(s.id)}${esc(s.name)}`;
       li.onmousedown = e => { e.preventDefault(); add(s.id); };
       results.appendChild(li);
     }
@@ -256,7 +565,7 @@ async function main() {
     search.value = '';
     results.hidden = true;
     renderChips();
-    build();
+    rebuildForGame();
   }
   search.oninput = renderResults;
   search.onblur = () => setTimeout(() => (results.hidden = true), 100);
@@ -273,7 +582,7 @@ async function main() {
         state.lineup = Array.from({ length: 8 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
       } else state.lineup = PRESETS[p];
       renderChips();
-      build();
+      rebuildForGame();
     };
   });
 
@@ -283,7 +592,7 @@ async function main() {
     input.value = String(state[key]);
     out.textContent = fmt(state[key] as number);
     input.oninput = () => { out.textContent = fmt(+input.value); };
-    input.onchange = () => { (state as unknown as Record<string, number>)[key] = +input.value; build(); };
+    input.onchange = () => { (state as unknown as Record<string, number>)[key] = +input.value; rebuildForGame(); };
   };
   slider('slope', 'slopeDeg', v => `${v}°`);
   slider('push', 'push', v => (v ? `${v.toFixed(1)} m/s` : 'none'));
@@ -292,41 +601,62 @@ async function main() {
   slider('bounce', 'restitution', v => v.toFixed(2));
   const len = $<HTMLSelectElement>('length');
   len.value = String(state.length);
-  len.onchange = () => { state.length = +len.value; build(); };
+  len.onchange = () => { state.length = +len.value; rebuildForGame(); };
+  const courseSel = $<HTMLSelectElement>('course');
+  courseSel.innerHTML = COURSES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  courseSel.value = state.course;
+  const courseHint = () => { $('courseHint').textContent = COURSES.find(c => c.id === state.course)!.blurb; };
+  courseHint();
+  courseSel.onchange = () => { state.course = courseSel.value as CourseId; courseHint(); build(); };
 
   const seg = (id: string, attr: string, get: () => string, set: (v: string) => void) => {
     const root = $(id);
     const paint = () => root.querySelectorAll<HTMLButtonElement>('button').forEach(b => b.classList.toggle('on', b.dataset[attr] === get()));
     root.querySelectorAll<HTMLButtonElement>('button').forEach(b => { b.onclick = () => { set(b.dataset[attr]!); paint(); }; });
     paint();
+    return paint;
   };
-  const modeHint = () => {
+  const hints = () => {
     $('modeHint').textContent = state.mode === 'upright'
       ? 'Each country can only roll in its own plane: pure rollability.'
       : 'Real 3D: a slow country can wobble and fall flat on its face.';
+    $('arenaHint').textContent = state.arena === 'lanes'
+      ? 'Everyone gets a lane. No contact.'
+      : 'One lane, single file, random grid order. They smash into each other, and marshals tow away anyone stuck.';
     $('reroll').hidden = state.start !== 'random';
   };
-  seg('startSeg', 'start', () => state.start, v => { state.start = v as Settings['start']; modeHint(); build(); });
-  seg('modeSeg', 'mode', () => state.mode, v => { state.mode = v as Mode; modeHint(); build(); });
+  seg('startSeg', 'start', () => state.start, v => { state.start = v as Settings['start']; hints(); build(); });
+  seg('modeSeg', 'mode', () => state.mode, v => { state.mode = v as Mode; hints(); rebuildForGame(); });
+  seg('arenaSeg', 'arena', () => state.arena, v => { state.arena = v as Arena; hints(); build(); });
+  seg('sizeSeg', 'size', () => (state.realSize ? 'real' : 'same'), v => { state.realSize = v === 'real'; build(); });
   seg('speedSeg', 'speed', () => String(speed), v => { speed = +v; });
-  seg('camSeg', 'cam', () => scene.cameraMode, v => scene.setCameraMode(v as CameraMode));
-  modeHint();
+  const paintCam = seg('camSeg', 'cam', () => scene.cameraMode, v => { endReplay(); scene.setCameraMode(v as CameraMode); });
+  hints();
   $('reroll').onclick = () => { state.seed = Math.floor(Math.random() * 1e6); build(); };
 
   $('roll').onclick = go;
   $('reset').onclick = build;
   $('play').onclick = () => {
+    sound.unlock();
     if (running) { running = false; updatePlay(); } else go();
   };
-  const labelsBtn = $('labelsBtn');
-  const paintLabels = () => labelsBtn.classList.toggle('on', scene.showLabels);
-  labelsBtn.onclick = () => { scene.showLabels = !scene.showLabels; paintLabels(); };
-  paintLabels();
+  const toggle = (id: string, get: () => boolean, set: (v: boolean) => void) => {
+    const b = $(id);
+    const paint = () => b.classList.toggle('on', get());
+    b.onclick = () => { set(!get()); paint(); };
+    paint();
+  };
+  toggle('labelsBtn', () => scene.showLabels, v => (scene.showLabels = v));
+  toggle('xrayBtn', () => scene.xray, v => { scene.xray = v; $('xrayKey').hidden = !v; });
+  toggle('sfxBtn', () => sound.sfx, v => { sound.sfx = v; sound.save(); sound.unlock(); });
+  toggle('voiceBtn', () => sound.voice, v => { sound.voice = v; sound.save(); if (!v) sound.hush(); });
+  $('replayBtn').onclick = () => (replay ? endReplay() : startReplay());
   $('panelBtn').onclick = () => $('panel').classList.toggle('open');
   window.addEventListener('keydown', e => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
-    if (e.key === 'r') build();
+    if (e.key === 'r' && game === 'free') build();
+    if (e.key === 'x') $('xrayBtn').click();
   });
 
   // ---------- rankings ----------
@@ -346,22 +676,448 @@ async function main() {
     for (const r of rows) {
       if (q && !r.name.toLowerCase().includes(q)) continue;
       const tr = document.createElement('tr');
-      const url = flagUrl(r.id);
       const inLineup = state.lineup.includes(r.id);
-      tr.innerHTML = `<td>${r.rank}</td><td class="c">${url ? `<img src="${url}" alt="">` : ''}${r.name}</td>` +
+      tr.innerHTML = `<td>${r.rank}</td><td class="c">${flagImg(r.id)}${esc(r.name)}</td>` +
         `<td>${isFinite(r.score) ? r.score.toFixed(1) : '–'}</td>` +
         `<td>${isFinite(r.finishRate) ? Math.round(r.finishRate * 100) + '%' : '–'}</td>` +
         `<td>${r.mustRollDeg.toFixed(1)}°</td>`;
       tr.title = inLineup ? 'In the line-up' : 'Click to add to the line-up';
       if (inLineup) tr.classList.add('in');
-      tr.onclick = () => { if (!state.lineup.includes(r.id)) { add(r.id); renderRankings(); } };
+      tr.onclick = () => { if (!state.lineup.includes(r.id) && (game === 'free' || game === 'ko')) { add(r.id); renderRankings(); } };
       tbody.appendChild(tr);
     }
   }
   $('method').innerHTML = methodHtml(rankings);
 
+  // =====================================================================
+  // Games
+  // =====================================================================
+
+  function switchGame(g: Game) {
+    game = g;
+    document.querySelectorAll<HTMLElement>('[data-only]').forEach(el => {
+      el.hidden = !el.dataset.only!.split(' ').includes(g);
+    });
+    document.querySelectorAll<HTMLButtonElement>('#games button').forEach(b => b.classList.toggle('on', b.dataset.game === g));
+    onPickChange = null;
+    onGo = null;
+    gameRefresh = null;
+    $('panel').scrollTop = 0;
+    writeHash();
+    if (g === 'free') build();
+    else if (g === 'daily') enterDaily();
+    else if (g === 'cup') enterCup();
+    else enterKo();
+  }
+  /** After a free-roll control changes: rebuild what this game is showing. */
+  function rebuildForGame() {
+    if (game === 'free') build();
+    else if (game === 'ko' && !ko) enterKo();
+  }
+  document.querySelectorAll<HTMLButtonElement>('#games button').forEach(b => {
+    b.onclick = () => { if (b.dataset.game !== game) switchGame(b.dataset.game as Game); };
+  });
+
+  // ---------------------------------------------------------------- daily
+  interface DailyRecord { pick: string; winner: string; place: number; sent?: boolean }
+  const COURSE_CYCLE: CourseId[] = ['plain', 'bumps', 'hump', 'cobbles', 'stairs', 'jump', 'gauntlet'];
+
+  function dailySetup(date: string): { setup: Setup; standings: string[] } {
+    const cacheKey = `roll:dailySetup:v1:${date}`;
+    const cached = store.get<{ setup: Setup; standings: string[] } | null>(cacheKey, null);
+    if (cached) return cached;
+    let chosen: { setup: Setup; standings: string[] } | null = null;
+    for (let attempt = 0; attempt < 8 && !chosen; attempt++) {
+      const rng = mulberry32(hashSeed(`roll-call/daily/${date}/${attempt}`));
+      const lineup = shuffle(POOL, rng).slice(0, 8);
+      const course = COURSE_CYCLE[(rollNumber(date) - 1 + attempt) % COURSE_CYCLE.length];
+      const s: Setup = {
+        lineup, slopeDeg: 20 + Math.round(rng() * 20) / 2, length: 40, course, courseSeed: Math.floor(rng() * 1e6),
+        arena: 'lanes', realSize: false, mode: 'upright', push: 0,
+        thickness: DEFAULTS.thickness, friction: DEFAULTS.friction, restitution: DEFAULTS.restitution,
+        angles: lineup.map(() => rng() * Math.PI * 2),
+      };
+      const st = runHeadless(s);
+      const fin = st.filter(r => r.status === 'finished').length;
+      // A good daily: a real winner, and a few who don't make it.
+      if ((fin >= 2 && fin <= 6) || attempt === 7) chosen = { setup: s, standings: st.map(r => r.shape.id) };
+    }
+    store.set(cacheKey, chosen);
+    return chosen!;
+  }
+
+  function enterDaily() {
+    const date = today();
+    const num = rollNumber(date);
+    const box = $('dailyBox');
+    box.innerHTML = `<p class="loading">Setting up today's hill…</p>`;
+    // Let the panel paint before the (short) check runs.
+    setTimeout(() => {
+      if (game !== 'daily') return;
+      const { setup: s, standings } = dailySetup(date);
+      const winner = standings[0];
+      const key = `roll:daily:${date}`;
+      let record = store.get<DailyRecord | null>(key, null);
+      let stats: PickStats | null = null;
+      const course = COURSES.find(c => c.id === s.course)!;
+
+      const paint = () => {
+        const played = !!record;
+        const done = !!race?.done && race.time > 0;
+        const showResult = played && (done || record!.sent);
+        let html = `<h2>Roll Call #${num}</h2>
+          <div class="daily-card">
+            <div class="dc-row"><b>${course.name}</b><span>${s.slopeDeg}° · ${s.length} m · random tilts</span></div>
+            <p class="hint">${course.blurb}</p>
+            <div class="mini-flags">${s.lineup.map(id => `<span title="${esc(byId.get(id)!.name)}">${flagImg(id)}</span>`).join('')}</div>
+          </div>`;
+        if (!played) {
+          html += pick
+            ? `<p class="step">You're backing <b>${esc(Name(pick))}</b>. One pick a day, no take-backs.</p>`
+            : `<p class="step"><b>1.</b> Tap a country in the standings to back it to win.<br><b>2.</b> Roll. Everyone gets the same hill today.</p>`;
+          html += `<button id="dailyGo" class="primary" ${pick ? '' : 'disabled'}>${pick ? `Roll with ${esc(Name(pick))}` : 'Pick a country first'}</button>`;
+        } else if (!showResult) {
+          html += `<p class="step">You backed <b>${esc(Name(record!.pick))}</b>. Roll to see how it does.</p>`;
+          html += `<button id="dailyGo" class="primary">${race && race.time > 0 && !race.done ? 'Rolling…' : 'Roll!'}</button>`;
+        } else {
+          const right = record!.pick === winner;
+          html += `<div class="verdict ${right ? 'good' : 'bad'}">${right
+            ? `<b>You called it.</b> ${esc(Name(winner))} won.`
+            : `<b>${esc(Name(winner))}</b> won. You backed ${esc(nameOf(record!.pick))}, who came ${ordinal(record!.place)}.`}</div>`;
+          if (stats && stats.total > 0) {
+            const top = Object.entries(stats.picks).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            html += `<div class="stats"><p><b>${stats.total}</b> ${stats.total === 1 ? 'player has' : 'players have'} rolled today. <b>${Math.round((stats.right / stats.total) * 100)}%</b> called it.</p>
+              <ul>${top.map(([id, n]) => `<li>${flagImg(id)}${esc(byId.get(id)?.name ?? id)}<span>${Math.round((n / stats!.total) * 100)}%</span></li>`).join('')}</ul></div>`;
+          } else if (rollLive.enabled) html += `<p class="hint">Counting everyone's picks…</p>`;
+          html += `<div class="row2"><button id="dailyShare" class="primary">Share</button><button id="dailyAgain" class="ghost">Watch again</button></div>
+            <p class="hint">A new hill at midnight.</p>`;
+        }
+        box.innerHTML = html;
+        const goBtn = box.querySelector<HTMLButtonElement>('#dailyGo');
+        if (goBtn) goBtn.onclick = go;
+        const again = box.querySelector<HTMLButtonElement>('#dailyAgain');
+        if (again) again.onclick = () => { loadDaily(); go(); };
+        const share = box.querySelector<HTMLButtonElement>('#dailyShare');
+        if (share) share.onclick = () => {
+          const text = shareText();
+          if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ text }).catch(() => {});
+          else navigator.clipboard.writeText(text).then(() => { share.textContent = 'Copied!'; setTimeout(() => (share.textContent = 'Share'), 1500); });
+        };
+      };
+
+      const shareText = () => {
+        const right = record!.pick === winner;
+        const podium = standings.slice(0, 3).map((id, i) => ['🥇', '🥈', '🥉'][i] + flagEmoji(id)).join(' ');
+        return `Roll Call #${num} 🏔️\nBacked ${flagEmoji(record!.pick)} ${Name(record!.pick)}: ${right ? '✅ called it' : `❌ came ${ordinal(record!.place)}`}\n${podium}\n${location.origin}/roll/#g=daily`;
+      };
+
+      const fetchStats = async () => {
+        stats = await rollLive.stats(date);
+        if (game === 'daily') paint();
+      };
+
+      const loadDaily = () => {
+        load(s, {
+          pickable: !record,
+          pick: record?.pick ?? null,
+          onEnd: () => {
+            if (record && !record.sent) {
+              record.sent = true;
+              store.set(key, record);
+            }
+            paint();
+            void fetchStats();
+          },
+        });
+      };
+
+      onPickChange = paint;
+      gameRefresh = () => { if (game === 'daily') paint(); };
+      onGo = () => {
+        if (record || !pick) return;
+        record = { pick, winner, place: standings.indexOf(pick) + 1 };
+        store.set(key, record);
+        rollLive.send(date, pick, pick === winner);
+      };
+      loadDaily();
+      paint();
+      if (record?.sent) void fetchStats();
+    }, 30);
+  }
+
+  // ---------------------------------------------------------------- World Cup
+  interface Cup { teams: string[]; rounds: string[][]; backed: string | null; done: boolean }
+  const ROUND_NAMES = ['Round of 16', 'Quarter-finals', 'Semi-finals', 'Final'];
+  const ROUND_COURSES: CourseId[] = ['plain', 'bumps', 'hump', 'gauntlet'];
+  let cup: Cup | null = store.get<Cup | null>('roll:cup', null);
+  const saveCup = () => store.set('roll:cup', cup);
+
+  /** Teams in round k (0 = R16). */
+  const roundTeams = (c: Cup, k: number) => (k === 0 ? c.teams : c.rounds[k - 1]);
+  /** The next match to play, or null when the cup is over. */
+  function nextMatch(c: Cup): { round: number; index: number; a: string; b: string } | null {
+    for (let k = 0; k < 4; k++) {
+      const teams = roundTeams(c, k);
+      if (!teams || teams.length < 2 ** (4 - k)) return null;
+      const played = c.rounds[k]?.length ?? 0;
+      if (played < teams.length / 2) return { round: k, index: played, a: teams[played * 2], b: teams[played * 2 + 1] };
+    }
+    return null;
+  }
+  function matchSetup(round: number, a: string, b: string): Setup {
+    const rng = mulberry32(Math.floor(Math.random() * 1e9));
+    return {
+      lineup: [a, b], slopeDeg: 25, length: 40, course: ROUND_COURSES[round], courseSeed: Math.floor(rng() * 1e6),
+      arena: 'lanes', realSize: false, mode: 'upright', push: 0,
+      thickness: DEFAULTS.thickness, friction: DEFAULTS.friction, restitution: DEFAULTS.restitution,
+      angles: [rng() * Math.PI * 2, rng() * Math.PI * 2],
+    };
+  }
+  function recordWinner(c: Cup, round: number, id: string) {
+    (c.rounds[round] ??= []).push(id);
+    if (round === 3) c.done = true;
+    saveCup();
+  }
+
+  function newCup(kind: 'football' | 'biggest' | 'random' | 'lineup') {
+    let teams: string[];
+    if (kind === 'football') teams = FOOTBALL;
+    else if (kind === 'biggest') teams = [...shapes].filter(s => !OBSCURE.has(s.id)).sort((a, b) => b.areaKm2 - a.areaKm2).slice(0, 16).map(s => s.id);
+    else if (kind === 'lineup') {
+      teams = state.lineup.slice(0, 16);
+      const rest = shuffle(POOL.filter(id => !teams.includes(id)), Math.random);
+      while (teams.length < 16) teams.push(rest.pop()!);
+    } else teams = shuffle(POOL, Math.random).slice(0, 16);
+    cup = { teams: shuffle(teams, Math.random), rounds: [], backed: null, done: false };
+    saveCup();
+    enterCup();
+  }
+
+  function enterCup() {
+    const box = $('cupBox');
+    if (!cup) {
+      box.innerHTML = `<h2>World Cup</h2>
+        <p class="step">Sixteen countries, head-to-head races, random tilts so anything can happen. Back a champion and see if you're right.</p>
+        <p class="hint">Rounds get harder: plain hill, speed bumps, the hump, then the gauntlet for the final.</p>
+        <div class="choices">
+          <button data-cup="football" class="primary">Football nations</button>
+          <button data-cup="biggest" class="ghost">16 biggest countries</button>
+          <button data-cup="random" class="ghost">16 at random</button>
+          <button data-cup="lineup" class="ghost">From my free-roll line-up</button>
+        </div>`;
+      box.querySelectorAll<HTMLButtonElement>('[data-cup]').forEach(b => (b.onclick = () => newCup(b.dataset.cup as 'football')));
+      load({ ...matchSetup(0, FOOTBALL[0], FOOTBALL[1]), lineup: [] }, { pickable: false });
+      return;
+    }
+    const c = cup;
+    const m = nextMatch(c);
+    const paint = () => {
+      const m = nextMatch(c);
+      const playingNow = race && race.time > 0 && !race.done;
+      let html = `<h2>World Cup</h2>`;
+      if (!c.backed && !c.rounds.length) {
+        html += `<p class="step">Back a champion before kick-off (optional):</p>
+          <div class="team-grid">${c.teams.map(id => `<button class="team" data-back="${id}">${flagImg(id)}${esc(byId.get(id)!.name)}</button>`).join('')}</div>`;
+      } else if (c.backed) {
+        const alive = !c.done ? isAlive(c, c.backed) : c.rounds[3]?.[0] === c.backed;
+        html += `<p class="backed ${alive ? '' : 'out'}">Your champion: ${flagImg(c.backed)} <b>${esc(byId.get(c.backed)!.name)}</b> ${alive ? (c.done ? '🏆' : '· still in') : '· knocked out'}</p>`;
+      }
+      if (c.done) {
+        const champ = c.rounds[3][0];
+        html += `<div class="verdict good"><b>${esc(Name(champ))}</b> are champions of the hill! ${c.backed ? (c.backed === champ ? 'You called it.' : 'Not who you backed.') : ''}</div>`;
+      } else if (m) {
+        html += `<div class="match"><span class="rd">${ROUND_NAMES[m.round]} · match ${m.index + 1} of ${roundTeams(c, m.round).length / 2} · ${COURSES.find(x => x.id === ROUND_COURSES[m.round])!.name}</span>
+          <div class="vs">${flagImg(m.a)}<b>${esc(byId.get(m.a)!.name)}</b><i>v</i><b>${esc(byId.get(m.b)!.name)}</b>${flagImg(m.b)}</div></div>`;
+      }
+      html += `<div class="row2">`;
+      if (!c.done && race?.done && race.time > 0) html += `<button id="cupNext" class="primary">Next match →</button>`;
+      else if (!c.done) html += `<button id="cupPlay" class="primary" ${playingNow ? 'disabled' : ''}>${playingNow ? 'Rolling…' : 'Kick off'}</button>`;
+      html += `<button id="cupBracket" class="ghost">Bracket</button></div>`;
+      if (!c.done) html += `<button id="cupSim" class="link">Simulate the rest of the cup →</button>`;
+      html += `<button id="cupNew" class="link danger">${c.done ? 'New World Cup' : 'Abandon and start a new cup'}</button>`;
+      box.innerHTML = html;
+      box.querySelectorAll<HTMLButtonElement>('[data-back]').forEach(b => (b.onclick = () => { c.backed = b.dataset.back!; saveCup(); paint(); }));
+      box.querySelector<HTMLButtonElement>('#cupPlay')?.addEventListener('click', go);
+      box.querySelector<HTMLButtonElement>('#cupNext')?.addEventListener('click', () => loadMatch());
+      box.querySelector<HTMLButtonElement>('#cupBracket')!.onclick = () => openBracket();
+      box.querySelector<HTMLButtonElement>('#cupSim')?.addEventListener('click', () => simRest());
+      box.querySelector<HTMLButtonElement>('#cupNew')!.onclick = () => { cup = null; saveCup(); enterCup(); };
+    };
+    const loadMatch = () => {
+      const m = nextMatch(c);
+      if (!m) { paint(); return; }
+      load(matchSetup(m.round, m.a, m.b), {
+        pickable: true,
+        onEnd: r => {
+          const st = r.standings();
+          const w = st[0].shape.id, l = st[1].shape.id;
+          recordWinner(c, m.round, w);
+          const now = performance.now() / 1000;
+          if (m.round === 3) {
+            setCaption(`<b>${esc(byId.get(w)!.name)}</b> win the World Cup!<small>${c.backed ? (c.backed === w ? 'You called it 🏆' : `You backed ${esc(byId.get(c.backed)!.name)}`) : ''}</small>`);
+            sound.cheer(true);
+            commentator.extra(`${Name(w)} are champions of the world! Or of one hill, anyway.`, 'hype', now);
+          } else {
+            setCaption(`<b>${esc(byId.get(w)!.name)}</b> go through<small>${esc(byId.get(l)!.name)} go home</small>`);
+            commentator.extra(commentator.knockoutLine(st[1]), 'roast', now, 9);
+          }
+          if (c.backed === l) commentator.extra(`And that's your champion pick gone. ${Name(l)} is out. Unlucky. Well, not unlucky. Bad.`, 'pick', now, 13);
+          paint();
+        },
+      });
+      paint();
+    };
+    const isAlive = (c: Cup, id: string) => {
+      let k = 0;
+      while (c.rounds[k] && c.rounds[k].length === roundTeams(c, k).length / 2) k++;
+      // Still in = in the current round's teams and hasn't lost a match there.
+      const teams = roundTeams(c, k);
+      if (!teams.includes(id)) return false;
+      const i = teams.indexOf(id), match = i >> 1;
+      const res = c.rounds[k]?.[match];
+      return !res || res === id;
+    };
+    const simRest = () => {
+      const btn = $('cupSim');
+      btn.textContent = 'Simulating the cup…';
+      (btn as HTMLButtonElement).disabled = true;
+      setTimeout(simNow, 30);
+    };
+    const simNow = () => {
+      let m2: ReturnType<typeof nextMatch>;
+      while ((m2 = nextMatch(c))) {
+        const st = runHeadless(matchSetup(m2.round, m2.a, m2.b));
+        recordWinner(c, m2.round, st[0].shape.id);
+      }
+      const champ = c.rounds[3][0];
+      setCaption(`<b>${esc(byId.get(champ)!.name)}</b> win the World Cup!<small>${c.backed ? (c.backed === champ ? 'You called it 🏆' : `You backed ${esc(byId.get(c.backed)!.name)}`) : 'Simulated'}</small>`);
+      sound.unlock();
+      sound.cheer(true);
+      paint();
+      openBracket();
+    };
+    onPickChange = null;
+    gameRefresh = () => { if (game === 'cup') paint(); };
+    if (m) loadMatch();
+    else {
+      load({ ...matchSetup(3, c.rounds[2][0], c.rounds[2][1]), lineup: [c.rounds[2][0], c.rounds[2][1]] }, { pickable: false });
+      paint();
+    }
+  }
+
+  function openBracket() {
+    const c = cup;
+    if (!c) return;
+    const d = $<HTMLDialogElement>('cupDialog');
+    $('cupTitle').textContent = c.done ? `${byId.get(c.rounds[3][0])!.name} win the World Cup` : 'World Cup';
+    let html = '';
+    for (let k = 0; k < 4; k++) {
+      const teams = roundTeams(c, k) ?? [];
+      const n = 2 ** (4 - k);
+      html += `<div class="col"><h3>${ROUND_NAMES[k]}</h3><div class="ms">`;
+      for (let i = 0; i < n / 2; i++) {
+        const a = teams[i * 2], b = teams[i * 2 + 1];
+        const w = c.rounds[k]?.[i];
+        const team = (id?: string) => id
+          ? `<div class="t ${w ? (w === id ? 'w' : 'l') : ''} ${c.backed === id ? 'backed' : ''}">${flagImg(id)}<span>${esc(byId.get(id)!.name)}</span></div>`
+          : `<div class="t tbd"><i></i><span>TBD</span></div>`;
+        html += `<div class="m">${team(a)}${team(b)}</div>`;
+      }
+      html += `</div></div>`;
+    }
+    const champ = c.rounds[3]?.[0];
+    html += `<div class="col champ"><h3>Champion</h3><div class="ms">${champ ? `<div class="trophy">🏆${flagImg(champ)}<b>${esc(byId.get(champ)!.name)}</b></div>` : '<div class="trophy tbd">🏆<span>?</span></div>'}</div></div>`;
+    $('bracket').innerHTML = html;
+    d.showModal();
+  }
+  $('closeCup').onclick = () => $<HTMLDialogElement>('cupDialog').close();
+  $<HTMLDialogElement>('cupDialog').onclick = e => { if (e.target === e.currentTarget) $<HTMLDialogElement>('cupDialog').close(); };
+
+  // ---------------------------------------------------------------- Knockout
+  interface Ko { alive: string[]; out: { id: string; round: number }[]; round: number; seed: number }
+  let ko: Ko | null = null;
+  const KO_COURSES: CourseId[] = ['plain', 'bumps', 'hump', 'cobbles', 'stairs', 'jump', 'gauntlet'];
+
+  function koSetup(k: Ko): Setup {
+    const rng = mulberry32(k.seed + k.round * 977);
+    const s = setupFromState();
+    return {
+      ...s, lineup: k.alive, course: KO_COURSES[(k.round - 1) % KO_COURSES.length], courseSeed: Math.floor(rng() * 1e6),
+      arena: 'lanes', realSize: false, angles: k.alive.map(() => rng() * Math.PI * 2), grid: undefined,
+    };
+  }
+
+  function enterKo() {
+    const box = $('koBox');
+    $('lineupBox').hidden = !!ko;
+    const paint = () => {
+      $('lineupBox').hidden = !!ko;
+      if (!ko) {
+        box.innerHTML = `<h2>Knockout</h2>
+          <p class="step">Every round, the ones who don't make it down are out: at least the last one, at most half the field. The course changes each round. Last country rolling wins.</p>
+          <button id="koStart" class="primary" ${state.lineup.length < 3 ? 'disabled' : ''}>Start with these ${state.lineup.length}</button>
+          ${state.lineup.length < 3 ? '<p class="hint">Needs at least 3 countries.</p>' : ''}`;
+        box.querySelector<HTMLButtonElement>('#koStart')!.onclick = () => {
+          ko = { alive: [...state.lineup], out: [], round: 1, seed: Math.floor(Math.random() * 1e9) };
+          loadRound();
+        };
+        return;
+      }
+      const k = ko;
+      const playingNow = race && race.time > 0 && !race.done;
+      const roundOver = race?.done && race.time > 0;
+      const champ = k.alive.length === 1 ? k.alive[0] : null;
+      let html = `<h2>Knockout · round ${k.round}</h2>`;
+      if (!champ) html += `<p class="step"><b>${COURSES.find(x => x.id === KO_COURSES[(k.round - 1) % KO_COURSES.length])!.name}</b> · ${k.alive.length} left</p>`;
+      html += `<div class="ko-list">${k.alive.map(id => `<span class="chip still">${flagImg(id)}${esc(byId.get(id)!.name)}</span>`).join('')}
+        ${[...k.out].reverse().map(o => `<span class="chip gone" title="Out in round ${o.round}">${flagImg(o.id)}${esc(byId.get(o.id)!.name)}<em>R${o.round}</em></span>`).join('')}</div>`;
+      if (champ) html += `<div class="verdict good"><b>${esc(Name(champ))}</b> is the last country rolling!</div><button id="koNew" class="primary">New knockout</button>`;
+      else if (roundOver) html += `<button id="koNext" class="primary">Next round →</button>`;
+      else html += `<button id="koGo" class="primary" ${playingNow ? 'disabled' : ''}>${playingNow ? 'Rolling…' : `Roll round ${k.round}`}</button>`;
+      if (!champ) html += `<button id="koQuit" class="link danger">Stop this knockout</button>`;
+      box.innerHTML = html;
+      box.querySelector<HTMLButtonElement>('#koGo')?.addEventListener('click', go);
+      box.querySelector<HTMLButtonElement>('#koNext')?.addEventListener('click', () => { k.round++; loadRound(); });
+      box.querySelector<HTMLButtonElement>('#koNew')?.addEventListener('click', () => { ko = null; enterKo(); });
+      box.querySelector<HTMLButtonElement>('#koQuit')?.addEventListener('click', () => { ko = null; enterKo(); });
+    };
+    const loadRound = () => {
+      const k = ko!;
+      load(koSetup(k), {
+        pickable: true,
+        onEnd: r => {
+          const st = r.standings();
+          const fin = st.filter(x => x.status === 'finished');
+          let outCount: number;
+          if (fin.length === 0) outCount = Math.max(1, Math.floor(st.length / 2));
+          else outCount = Math.max(1, Math.min(st.length - fin.length, Math.ceil(st.length / 2)));
+          outCount = Math.min(outCount, st.length - 1);
+          const gone = st.slice(st.length - outCount);
+          for (const g of gone) k.out.push({ id: g.shape.id, round: k.round });
+          k.alive = k.alive.filter(id => !gone.some(g => g.shape.id === id));
+          const now = performance.now() / 1000;
+          if (gone.length === 1) commentator.extra(commentator.knockoutLine(gone[0]), 'roast', now, 9);
+          else commentator.extra(`Out this round: ${gone.map(g => spoken(g.shape)).join(', ')}. Pack your bags, all of you.`, 'roast', now, 9);
+          if (k.alive.length === 1) {
+            setCaption(`<b>${esc(byId.get(k.alive[0])!.name)}</b> is the last country rolling<small>${k.round} rounds</small>`);
+            sound.cheer(true);
+            commentator.extra(`${Name(k.alive[0])} wins the knockout! Survived ${k.round} rounds of this nonsense.`, 'hype', now, 12);
+          } else {
+            setCaption(`<b>${gone.length} out</b><small>${k.alive.length} still rolling</small>`);
+          }
+          paint();
+        },
+      });
+      paint();
+    };
+    onPickChange = null;
+    gameRefresh = () => { if (game === 'ko') paint(); };
+    if (ko) loadRound();
+    else { build(); paint(); }
+  }
+
   renderChips();
-  build();
+  switchGame(game);
 }
 
 function methodHtml(rk: RankingFile | null): string {
@@ -369,14 +1125,16 @@ function methodHtml(rk: RankingFile | null): string {
   <h3>How the hill works</h3>
   <p>Each country is its main landmass, drawn with an equal-area projection centred on that country, so
   the shape is true to life (no Mercator-sized Greenland). Every country is scaled to the same area,
-  1 m², and cut from the same 12 cm slab, so they all weigh the same. Only the outline differs.</p>
+  1 m², and cut from the same 12 cm slab, so they all weigh the same. Only the outline differs.
+  (Real-size mode is the exception: there each country keeps its true size relative to the others.)</p>
   <p>The physics is <a href="https://rapier.rs" target="_blank" rel="noopener">Rapier</a>, a rigid-body engine,
   stepped 480 times a second. Mass, centre of mass and inertia are worked out exactly from the outline,
   bays, lakes and all.</p>
   <h3>What makes a shape roll</h3>
   <p>On a flat slope only the <b>convex hull</b> touches the ground: imagine a rubber band stretched
   round the country. Bays and fjords never touch. So what matters is how round that band is, and
-  whether the weight sits in its middle.</p>
+  whether the weight sits in its middle. Turn on <b>X-ray</b> to see the band, the flat edges a country
+  can park on, and its centre of mass.</p>
   <p>Every time a corner of the hull hits the ground the shape loses energy, like the spokes of a
   <i>rimless wheel</i>. Sharp corners lose a lot, gentle ones a little. A long flat edge is a trap:
   the shape can sit on it without moving. The <b>must-roll slope</b> is the steepest slope that still
