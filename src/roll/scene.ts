@@ -239,8 +239,10 @@ export class HillScene {
       m.position.set(x, course.groundAt(x) + 0.002, zMid);
       this.track.add(m);
     };
-    for (let x = 0; x <= length + 40; x += 2) {
-      const major = x % 10 === 0;
+    // Long hills get sparser stripes and labels so they don't turn into a barcode.
+    const long = length > 150, minor = long ? 10 : 2, every = long ? 50 : 10;
+    for (let x = 0; x <= length + 40; x += minor) {
+      const major = x % every === 0;
       stripe(x, major ? 0.08 : 0.035, 0xffffff, x > length ? 0.08 : major ? 0.55 : 0.22);
       if (major && x > 0 && x < length) {
         const t = textSprite(`${x} m`, '#cfd6e2', 52);
@@ -332,7 +334,7 @@ export class HillScene {
   sync(snap = false) {
     const race = this.race;
     if (!race) return;
-    let lead = -Infinity;
+    let lead = -Infinity, lift = 0;
     const shared = race.opts.arena === 'shared';
     for (const [r, p] of this.pieces) {
       let t: { x: number; y: number; z: number }, q: { x: number; y: number; z: number; w: number };
@@ -355,10 +357,13 @@ export class HillScene {
       p.label.position.set(t.x, Math.max(t.y, race.course.groundAt(t.x)) + 0.55 + r.radius * 0.6, t.z + p.verge);
       p.tag.dataset.status = r.status;
       p.tag.classList.toggle('hi', this.highlight === r);
-      if (!fell && r.status !== 'fell') lead = Math.max(lead, Math.min(t.x, race.opts.length + 6));
+      if (!fell && r.status !== 'fell' && t.x > lead) {
+        lead = Math.min(t.x, race.opts.length + 6);
+        lift = Math.min(8, Math.max(0, t.y - race.course.groundAt(t.x) - r.radius));
+      }
     }
     if (!isFinite(lead)) lead = 0;
-    this.updateCamera(lead, snap);
+    this.updateCamera(lead, snap, lift);
   }
 
   /** Tag text, e.g. a little marker for the player's pick. */
@@ -367,7 +372,7 @@ export class HillScene {
     if (p) p.tag.innerHTML = html;
   }
 
-  private updateCamera(lead: number, snap: boolean) {
+  private updateCamera(lead: number, snap: boolean, lift = 0) {
     const race = this.race!;
     const { zMid, width } = this.laneSpan(race);
     const L = race.opts.length;
@@ -392,17 +397,29 @@ export class HillScene {
       target = this.hill.localToWorld(new THREE.Vector3(L, gy + 0.5, fz));
       pos = this.hill.localToWorld(new THREE.Vector3(L + 0.4, gy + 1.1, fz + dd));
     } else {
-      target = this.hill.localToWorld(new THREE.Vector3(fx, 0.3, zMid));
+      // Follow the leader up when a fast hill launches it into the air.
+      const up = this.cameraMode === 'chase' ? lift * 0.7 : 0;
+      target = this.hill.localToWorld(new THREE.Vector3(fx, race.course.groundAt(fx) + 0.3 + up, zMid));
       pos = target.clone().add(new THREE.Vector3(-0.42 * d, 0.5 * d, 0.78 * d));
     }
     if (this.cameraMode !== 'orbit') {
-      const k = snap ? 1 : 0.07;
+      // Ease in, but catch up quicker when the action runs away (long, steep hills hit 30 m/s).
+      const gap = this.focus.distanceTo(target);
+      const k = snap ? 1 : Math.min(0.5, 0.07 * Math.max(1, gap / 2.5));
       this.focus.lerp(target, k);
       this.camPos.lerp(pos, k);
       this.camera.position.copy(this.camPos);
       this.camera.lookAt(this.focus);
       this.controls.target.copy(this.focus);
     }
+    // Long hills: push the fog and far plane back so the far end of the
+    // course doesn't vanish when the camera stands well back.
+    const dist = this.camera.position.distanceTo(this.controls.target);
+    const fog = this.scene.fog as THREE.Fog;
+    fog.near = Math.max(40, dist * 0.7);
+    fog.far = Math.max(110, dist * 2.2);
+    const far = Math.max(400, dist * 3);
+    if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
     // Keep the shadow box on the action.
     const lf = this.hill.localToWorld(new THREE.Vector3(this.cameraMode === 'overview' ? lead : fx, 0, zMid));
     this.sun.target.position.copy(lf);

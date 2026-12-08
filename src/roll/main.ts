@@ -258,7 +258,7 @@ async function main() {
   function makeRace(s: Setup, headless = false): Race {
     return new Race(RAPIER, s.lineup.map(id => byId.get(id)!), {
       slopeDeg: s.slopeDeg, length: s.length, thickness: s.thickness, friction: s.friction,
-      restitution: s.restitution, mode: s.mode, push: s.push, maxTime: 60,
+      restitution: s.restitution, mode: s.mode, push: s.push, maxTime: Math.max(60, s.length * 0.4),
       course: s.course, courseSeed: s.courseSeed, arena: s.arena, realSize: s.realSize,
       freezeFinished: headless,
     }, s.angles, s.grid);
