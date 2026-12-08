@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import type { Race, Runner } from '../physics/race.ts';
 import type { CountryShape } from '../physics/types.ts';
@@ -208,6 +209,8 @@ export class HillScene {
     const cliffMat = new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 });
     const bumpMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, roughness: 0.8 });
     const rampMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.6 });
+    // Bumps and ramps merge into one mesh per material: a 1000 m washboard is ~1700 pieces.
+    const bumpGeos: THREE.BufferGeometry[] = [], rampGeos: THREE.BufferGeometry[] = [];
     for (const p of course.pieces) {
       if (p.kind === 'slab') {
         const x0 = Math.max(p.x0, -14), x1 = Math.min(p.x1, length + 48);
@@ -221,12 +224,15 @@ export class HillScene {
         const geo = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false, curveSegments: 1 });
         geo.translate(0, 0, zMid - W / 2);
         geo.computeVertexNormals();
-        const isRamp = p.pts.length === 3;
-        const m = new THREE.Mesh(geo, isRamp ? rampMat : bumpMat);
-        m.castShadow = true;
-        m.receiveShadow = true;
-        this.track.add(m);
+        (p.pts.length === 3 ? rampGeos : bumpGeos).push(geo);
       }
+    }
+    for (const [geos, mat] of [[bumpGeos, bumpMat], [rampGeos, rampMat]] as const) {
+      if (!geos.length) continue;
+      const m = new THREE.Mesh(mergeGeometries(geos), mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      this.track.add(m);
     }
 
     const stripe = (x: number, w: number, color: number, opacity: number) => {
@@ -236,17 +242,17 @@ export class HillScene {
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }),
       );
       m.rotation.x = -Math.PI / 2;
-      m.position.set(x, course.groundAt(x) + 0.002, zMid);
+      m.position.set(x, course.surfaceAt(x) + 0.002, zMid);
       this.track.add(m);
     };
     // Long hills get sparser stripes and labels so they don't turn into a barcode.
-    const long = length > 150, minor = long ? 10 : 2, every = long ? 50 : 10;
+    const long = length > 150, minor = long ? 10 : 2, every = length > 500 ? 100 : long ? 50 : 10;
     for (let x = 0; x <= length + 40; x += minor) {
       const major = x % every === 0;
       stripe(x, major ? 0.08 : 0.035, 0xffffff, x > length ? 0.08 : major ? 0.55 : 0.22);
       if (major && x > 0 && x < length) {
         const t = textSprite(`${x} m`, '#cfd6e2', 52);
-        t.position.set(x, course.groundAt(x) + 0.05, zMid - width / 2 - 1.4);
+        t.position.set(x, course.surfaceAt(x) + 0.05, zMid - width / 2 - 1.4);
         t.material.rotation = 0;
         this.track.add(t);
       }
@@ -284,11 +290,11 @@ export class HillScene {
     tex.repeat.set(1, W / 8);
     const finish = new THREE.Mesh(new THREE.PlaneGeometry(0.8, W), new THREE.MeshBasicMaterial({ map: tex }));
     finish.rotation.x = -Math.PI / 2;
-    finish.position.set(length, course.groundAt(length) + 0.003, zMid);
+    finish.position.set(length, course.surfaceAt(length) + 0.003, zMid);
     this.track.add(finish);
     const fl = textSprite('FINISH', '#ffd84a', 60);
     fl.scale.set(4, 2, 1);
-    fl.position.set(length, course.groundAt(length) + 1.6, zMid - width / 2 - 1.8);
+    fl.position.set(length, course.surfaceAt(length) + 1.6, zMid - width / 2 - 1.8);
     this.track.add(fl);
   }
 
@@ -354,12 +360,12 @@ export class HillScene {
       p.mesh.visible = !fell;
       p.xray.visible = this.xray;
       p.label.visible = this.showLabels && !fell;
-      p.label.position.set(t.x, Math.max(t.y, race.course.groundAt(t.x)) + 0.55 + r.radius * 0.6, t.z + p.verge);
+      p.label.position.set(t.x, Math.max(t.y, race.course.surfaceAt(t.x)) + 0.55 + r.radius * 0.6, t.z + p.verge);
       p.tag.dataset.status = r.status;
       p.tag.classList.toggle('hi', this.highlight === r);
       if (!fell && r.status !== 'fell' && t.x > lead) {
         lead = Math.min(t.x, race.opts.length + 6);
-        lift = Math.min(8, Math.max(0, t.y - race.course.groundAt(t.x) - r.radius));
+        lift = Math.min(8, Math.max(0, t.y - race.course.surfaceAt(t.x) - r.radius));
       }
     }
     if (!isFinite(lead)) lead = 0;
@@ -388,7 +394,7 @@ export class HillScene {
     else { fx = lead + 1; d = Math.max(11, width * 1.05); }
     d *= Math.min(1.9, Math.max(1, 1.2 / this.camera.aspect)); // portrait screens need to stand further back
     this.hill.updateMatrixWorld();
-    const gy = race.course.groundAt(L);
+    const gy = race.course.surfaceAt(L);
     let target: THREE.Vector3, pos: THREE.Vector3;
     if (this.cameraMode === 'finish') {
       // Side-on at the line, low, like a photo-finish camera.
@@ -399,7 +405,7 @@ export class HillScene {
     } else {
       // Follow the leader up when a fast hill launches it into the air.
       const up = this.cameraMode === 'chase' ? lift * 0.7 : 0;
-      target = this.hill.localToWorld(new THREE.Vector3(fx, race.course.groundAt(fx) + 0.3 + up, zMid));
+      target = this.hill.localToWorld(new THREE.Vector3(fx, race.course.surfaceAt(fx) + 0.3 + up, zMid));
       pos = target.clone().add(new THREE.Vector3(-0.42 * d, 0.5 * d, 0.78 * d));
     }
     if (this.cameraMode !== 'orbit') {

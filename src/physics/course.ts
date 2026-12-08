@@ -5,7 +5,9 @@
 // normal (the flat ground's top is y = 0), and every piece spans the full width
 // of the track. A piece is a 2D profile in x–y, extruded across the lanes.
 
-export type CourseId = 'plain' | 'bumps' | 'cobbles' | 'stairs' | 'jump' | 'hump' | 'gauntlet';
+export type CourseId =
+  | 'plain' | 'bumps' | 'cobbles' | 'stairs' | 'jump' | 'hump' | 'gauntlet'
+  | 'moguls' | 'rollers' | 'washboard' | 'cliff' | 'skijump' | 'potholes' | 'chaos';
 
 export const COURSES: { id: CourseId; name: string; blurb: string }[] = [
   { id: 'plain', name: 'Plain hill', blurb: 'Just the slope. Pure rollability.' },
@@ -15,6 +17,13 @@ export const COURSES: { id: CourseId; name: string; blurb: string }[] = [
   { id: 'jump', name: 'Ramp and gap', blurb: 'A kicker, then a hole. Too slow and you fall in.' },
   { id: 'hump', name: 'The hump', blurb: 'A big rise halfway. You need speed to get over.' },
   { id: 'gauntlet', name: 'Gauntlet', blurb: 'Bumps, stairs and the gap, all in one.' },
+  { id: 'moguls', name: 'Moguls', blurb: 'Lumps of every size, no pattern. Corners get bullied.' },
+  { id: 'rollers', name: 'Rollers', blurb: 'Long swells every 15 m. Up, over, repeat.' },
+  { id: 'washboard', name: 'Washboard', blurb: 'Tight ripples the whole way. Rattles the corners off.' },
+  { id: 'cliff', name: 'The cliff', blurb: 'A 2 m drop halfway down. Land it or lie there.' },
+  { id: 'skijump', name: 'Ski jump', blurb: 'A big launch ramp over a 5 m hole. Fly or fall.' },
+  { id: 'potholes', name: 'Potholes', blurb: 'Holes all the way down. Small countries fit in them.' },
+  { id: 'chaos', name: 'Chaos', blurb: 'A random mix of everything. New random tilts deals a new hill.' },
 ];
 
 /** A box spanning the track: x from x0 to x1, top at y. Ground and steps. */
@@ -26,8 +35,10 @@ export type Piece = SlabPiece | ProfilePiece;
 export interface Course {
   id: CourseId;
   pieces: Piece[];
-  /** Ground height under x, for placing labels and drawing. */
+  /** Ground height under x (−10 over a hole). */
   groundAt(x: number): number;
+  /** Ground height for cameras and labels: bridges holes with the height before them. */
+  surfaceAt(x: number): number;
   /** Is there a hole here? (x ranges with no ground.) */
   gaps: [number, number][];
 }
@@ -75,6 +86,10 @@ export function buildCourse(id: CourseId, length: number, seed = 1): Course {
   };
 
   const rng = mulberry32(seed * 7919 + 13);
+  // A hole from a to b in ground at height y (ground before a is the caller's job).
+  const hole = (a: number, b: number) => gaps.push([a, b]);
+  const wedge = (x0: number, x1: number, y: number, h: number) =>
+    pieces.push({ kind: 'profile', pts: [[x0, y], [x1, y], [x1, y + h]] });
   switch (id) {
     case 'plain':
       addGround(START, END, 0);
@@ -119,6 +134,80 @@ export function buildCourse(id: CourseId, length: number, seed = 1): Course {
       pieces.push({ kind: 'profile', pts: [[kick, base], [gap0, base], [gap0, base + 0.4]] });
       break;
     }
+    case 'moguls':
+      addGround(START, END, 0);
+      for (let x = 4; x < length - 2; x += 2.5 + rng() * 6) {
+        const w = 0.5 + rng() * 1.6;
+        pieces.push(bump(x, w, Math.min(w * 0.45, 0.12 + rng() * 0.5), 0, 12));
+      }
+      break;
+    case 'rollers':
+      addGround(START, END, 0);
+      for (let x = 8; x < length - 4; x += 15) pieces.push(bump(x, 3.2, 0.55, 0, 16));
+      break;
+    case 'washboard':
+      addGround(START, END, 0);
+      for (let x = 2; x < length - 0.5; x += 0.6) pieces.push(bump(x, 0.26, 0.045, 0, 4));
+      break;
+    case 'cliff': {
+      const c = Math.max(8, length * 0.5);
+      addGround(START, c, 0);
+      addGround(c, END, -2);
+      break;
+    }
+    case 'skijump': {
+      const kick = Math.max(8, length * 0.45), lip = kick + 5, land = lip + 5;
+      addGround(START, lip, 0);
+      wedge(kick, lip, 0, 0.9);
+      hole(lip, land);
+      addGround(land, END, -1.2);
+      break;
+    }
+    case 'potholes': {
+      let x0 = START;
+      for (let x = 6; x < length - 3; x += 7 + rng() * 12) {
+        const w = 0.7 + rng() * 1.1;
+        addGround(x0, x, 0);
+        hole(x, x + w);
+        x0 = x + w;
+      }
+      addGround(x0, END, 0);
+      break;
+    }
+    case 'chaos': {
+      // Segments of 15–30 m, each a random feature, on a ground that only ever steps down.
+      let x = 6, y = 0, x0 = START;
+      const flush = (to: number) => { addGround(x0, to, y); x0 = to; };
+      while (x < length - 10) {
+        const seg = Math.min(15 + rng() * 15, length - x);
+        const a = x + 3, b = x + seg - 3;
+        switch (Math.floor(rng() * 7)) {
+          case 0: for (let u = a; u < b; u += 3 + rng() * 2) pieces.push(bump(u, 0.4, 0.15, y)); break;
+          case 1: for (let u = a; u < b; u += 0.7 + rng() * 0.9) pieces.push(bump(u, 0.2 + rng() * 0.1, 0.05 + rng() * 0.06, y, 6)); break;
+          case 2: { // a couple of steps down
+            const n = 2 + Math.floor(rng() * 2), step = Math.min(3, (b - a) / n);
+            for (let i = 0; i < n; i++) { flush(a + i * step); y -= 0.3; }
+            break;
+          }
+          case 3: { // kicker and gap
+            const lip = a + 2.2, w = 1.6 + rng() * 1.2;
+            wedge(a, lip, y, 0.4);
+            flush(lip); hole(lip, lip + w); x0 = lip + w;
+            break;
+          }
+          case 4: pieces.push(bump((a + b) / 2, Math.min(4, (b - a) / 2), 0.6, y, 16)); break;
+          case 5: { // a pothole
+            const p = a + rng() * Math.max(0, b - a - 2), w = 0.8 + rng() * 0.8;
+            flush(p); hole(p, p + w); x0 = p + w;
+            break;
+          }
+          default: break; // a breather
+        }
+        x += seg;
+      }
+      flush(END);
+      break;
+    }
   }
 
   pieces.unshift(...ground);
@@ -126,5 +215,10 @@ export function buildCourse(id: CourseId, length: number, seed = 1): Course {
     for (const g of ground) if (x >= g.x0 && x < g.x1) return g.top;
     return -10;
   };
-  return { id, pieces, groundAt, gaps };
+  const surfaceAt = (x: number) => {
+    for (const [a, b] of gaps) if (x >= a && x < b) return groundAt(a - 0.01);
+    const y = groundAt(x);
+    return y > -5 ? y : groundAt(Math.max(START, Math.min(x, END - 0.01)));
+  };
+  return { id, pieces, groundAt, surfaceAt, gaps };
 }
