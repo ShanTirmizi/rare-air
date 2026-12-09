@@ -209,6 +209,7 @@ async function main() {
   state.lineup = state.lineup.filter(id => byId.has(id));
 
   const scene = new HillScene($('stage'));
+  if (import.meta.env.DEV) (window as any).__roll = { scene, get race() { return race; } };
   const sound = new RollSound();
   const rec = new Recorder();
   let race: Race | null = null;

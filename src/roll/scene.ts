@@ -146,6 +146,11 @@ export class HillScene {
   /** Finish-cam target across the lanes (replays focus on the runners that matter). */
   finishFocus: number | null = null;
   private gridBack: number | null = null;
+  /** Chase camera state: last target (for following at speed) and smoothed leader height. */
+  private lastTarget: THREE.Vector3 | null = null;
+  private lastLeader: Runner | null = null;
+  private lastCamAt = 0;
+  private liftS = 0;
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -307,6 +312,8 @@ export class HillScene {
     this.pieces.clear();
     this.race = race;
     this.gridBack = null;
+    this.lastTarget = null;
+    this.liftS = 0;
     this.hill.rotation.z = (-race.opts.slopeDeg * Math.PI) / 180;
     this.buildTrack(race);
 
@@ -340,7 +347,9 @@ export class HillScene {
   sync(snap = false) {
     const race = this.race;
     if (!race) return;
-    let lead = -Infinity, lift = 0;
+    // Chase the front of the race that's still racing; once the winner is home the
+    // rest may be hundreds of metres back. Fall back to anyone (finished, replays).
+    const best = { rolling: { x: -Infinity, lift: 0, r: null as Runner | null }, any: { x: -Infinity, lift: 0, r: null as Runner | null } };
     const shared = race.opts.arena === 'shared';
     for (const [r, p] of this.pieces) {
       let t: { x: number; y: number; z: number }, q: { x: number; y: number; z: number; w: number };
@@ -363,13 +372,16 @@ export class HillScene {
       p.label.position.set(t.x, Math.max(t.y, race.course.surfaceAt(t.x)) + 0.55 + r.radius * 0.6, t.z + p.verge);
       p.tag.dataset.status = r.status;
       p.tag.classList.toggle('hi', this.highlight === r);
-      if (!fell && r.status !== 'fell' && t.x > lead) {
-        lead = Math.min(t.x, race.opts.length + 6);
-        lift = Math.min(8, Math.max(0, t.y - race.course.surfaceAt(t.x) - r.radius));
+      if (!fell && r.status !== 'fell') {
+        const x = Math.min(t.x, race.opts.length + 6);
+        const lift = Math.min(80, Math.max(0, t.y - race.course.surfaceAt(t.x) - r.radius));
+        for (const b of r.status === 'rolling' && !rec ? [best.rolling, best.any] : [best.any]) {
+          if (x > b.x) { b.x = x; b.lift = lift; b.r = r; }
+        }
       }
     }
-    if (!isFinite(lead)) lead = 0;
-    this.updateCamera(lead, snap, lift);
+    const front = best.rolling.r ? best.rolling : best.any;
+    this.updateCamera(isFinite(front.x) ? front.x : 0, snap, front.lift, front.r);
   }
 
   /** Tag text, e.g. a little marker for the player's pick. */
@@ -378,10 +390,15 @@ export class HillScene {
     if (p) p.tag.innerHTML = html;
   }
 
-  private updateCamera(lead: number, snap: boolean, lift = 0) {
+  private updateCamera(lead: number, snap: boolean, lift = 0, leader: Runner | null = null) {
     const race = this.race!;
     const { zMid, width } = this.laneSpan(race);
     const L = race.opts.length;
+    // Smoothing is tuned per 60 Hz frame; scale it so slow or fast screens follow the same.
+    const now = performance.now();
+    const frames = Math.min(30, Math.max(0.25, (now - (this.lastCamAt || now - 16.7)) / 16.7));
+    this.lastCamAt = now;
+    const ease = (k: number) => 1 - Math.pow(1 - k, frames);
     // Aim in the hill's frame, but place the camera in the world frame so the
     // slope reads as a slope on screen.
     let fx: number, d: number;
@@ -391,7 +408,11 @@ export class HillScene {
       const back = this.gridBack;
       fx = back + (L - back) * 0.45; d = Math.max((L - back) * 1.05, width * 1.4);
     }
-    else { fx = lead + 1; d = Math.max(11, width * 1.05); }
+    else {
+      // Leaders on long, steep hills get launched tens of metres up: rise and pull back with them.
+      this.liftS = snap ? lift : this.liftS + (lift - this.liftS) * ease(lift > this.liftS ? 0.3 : 0.06);
+      fx = lead + 1; d = Math.max(11, width * 1.05) + (this.cameraMode === 'chase' ? this.liftS * 0.7 : 0);
+    }
     d *= Math.min(1.9, Math.max(1, 1.2 / this.camera.aspect)); // portrait screens need to stand further back
     this.hill.updateMatrixWorld();
     const gy = race.course.surfaceAt(L);
@@ -404,14 +425,22 @@ export class HillScene {
       pos = this.hill.localToWorld(new THREE.Vector3(L + 0.4, gy + 1.1, fz + dd));
     } else {
       // Follow the leader up when a fast hill launches it into the air.
-      const up = this.cameraMode === 'chase' ? lift * 0.7 : 0;
+      const up = this.cameraMode === 'chase' ? this.liftS * 0.75 : 0;
       target = this.hill.localToWorld(new THREE.Vector3(fx, race.course.surfaceAt(fx) + 0.3 + up, zMid));
       pos = target.clone().add(new THREE.Vector3(-0.42 * d, 0.5 * d, 0.78 * d));
     }
     if (this.cameraMode !== 'orbit') {
       // Ease in, but catch up quicker when the action runs away (long, steep hills hit 30 m/s).
+      // Carry the camera along with the target first, so a leader doing 70 m/s doesn't
+      // leave it behind; when the lead changes hands the jump is eased instead.
+      if (!snap && this.lastTarget && leader === this.lastLeader) {
+        const step = target.clone().sub(this.lastTarget);
+        this.focus.add(step); this.camPos.add(step);
+      }
+      this.lastTarget = target.clone();
+      this.lastLeader = leader;
       const gap = this.focus.distanceTo(target);
-      const k = snap ? 1 : Math.min(0.5, 0.07 * Math.max(1, gap / 2.5));
+      const k = snap ? 1 : ease(Math.min(0.5, 0.07 * Math.max(1, gap / 2.5)));
       this.focus.lerp(target, k);
       this.camPos.lerp(pos, k);
       this.camera.position.copy(this.camPos);
@@ -434,6 +463,7 @@ export class HillScene {
 
   setCameraMode(mode: CameraMode) {
     this.cameraMode = mode;
+    this.lastTarget = null;
     this.controls.enabled = mode === 'orbit';
     this.labels.domElement.style.pointerEvents = mode === 'orbit' ? 'auto' : 'none';
   }
