@@ -6,7 +6,8 @@ import type { CountryShape, RankingFile } from '../physics/types.ts';
 import { HillScene, type CameraMode, type Pose } from './scene.ts';
 import { flagUrl } from './flags.ts';
 import { Commentator, spoken, ordinal, type Line } from './commentary.ts';
-import { RollSound } from './sound.ts';
+import { RollSound, type VoiceKind } from './sound.ts';
+import { aiVoiceSupported } from './voice.ts';
 import { rollLive, type PickStats } from './live.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -209,8 +210,8 @@ async function main() {
   state.lineup = state.lineup.filter(id => byId.has(id));
 
   const scene = new HillScene($('stage'));
-  if (import.meta.env.DEV) (window as any).__roll = { scene, get race() { return race; } };
   const sound = new RollSound();
+  if (import.meta.env.DEV) (window as any).__roll = { scene, sound, get race() { return race; } };
   const rec = new Recorder();
   let race: Race | null = null;
   let setup: Setup | null = null;
@@ -237,9 +238,7 @@ async function main() {
     requestAnimationFrame(() => el.classList.add('in'));
     if (line.tone === 'roast' && Math.random() < 0.4) sound.trombone();
     if (line.tone === 'pick' && /stopped|gone|mugged|look at the shape/.test(line.text)) sound.trombone();
-    sound.speak(line.text);
-    const words = line.text.split(/\s+/).length;
-    return sound.voice ? 0.4 + words * 0.31 : Math.max(2, words * 0.17);
+    return sound.speak(line.text, line.tone);
   });
   const clearTicker = () => { ticker.innerHTML = ''; sound.hush(); };
 
@@ -650,7 +649,31 @@ async function main() {
   toggle('labelsBtn', () => scene.showLabels, v => (scene.showLabels = v));
   toggle('xrayBtn', () => scene.xray, v => { scene.xray = v; $('xrayKey').hidden = !v; });
   toggle('sfxBtn', () => sound.sfx, v => { sound.sfx = v; sound.save(); sound.unlock(); });
-  toggle('voiceBtn', () => sound.voice, v => { sound.voice = v; sound.save(); if (!v) sound.hush(); });
+  // Commentary voice: AI voices (downloaded once), the browser's own, or off.
+  const paintVoiceBtn = () => $('voiceBtn').classList.toggle('on', sound.voice);
+  const paintVoiceHint = () => {
+    const n = sound.neural, el = $('voiceHint');
+    if (!sound.voice) el.textContent = 'No commentary voice. The lines still show on screen.';
+    else if (sound.voiceKind === 'basic') el.textContent = aiVoiceSupported ? "Your browser's built-in voice." : "Your browser's built-in voice. AI voices need a browser with WebGPU, like Chrome, Edge or Safari 26.";
+    else if (n.state === 'ready') el.textContent = 'George calls the race, Emma does the roasts. AI voices, running on your computer.';
+    else if (n.state === 'loading') el.textContent = `Downloading the AI voices, once: ${Math.round(n.progress * 160)} of 160 MB. The basic voice fills in until then.`;
+    else if (n.state === 'failed') el.textContent = "The AI voices didn't load here, so it's the basic voice.";
+    else el.textContent = 'The AI voices download (160 MB, once) when you first press Roll.';
+  };
+  const paintVoiceSeg = seg('voiceSeg', 'voice', () => (sound.voice ? sound.voiceKind : 'off'), v => {
+    sound.hush();
+    sound.voice = v !== 'off';
+    if (v !== 'off') sound.voiceKind = v as VoiceKind;
+    sound.save();
+    sound.unlock();
+    sound.warmVoice();
+    paintVoiceBtn();
+    paintVoiceHint();
+  });
+  if (!aiVoiceSupported) ($('voiceSeg').querySelector('[data-voice="ai"]') as HTMLButtonElement).disabled = true;
+  sound.neural.onState = paintVoiceHint;
+  paintVoiceHint();
+  toggle('voiceBtn', () => sound.voice, v => { sound.voice = v; sound.save(); if (!v) sound.hush(); else { sound.unlock(); sound.warmVoice(); } paintVoiceSeg(); paintVoiceHint(); });
   $('replayBtn').onclick = () => (replay ? endReplay() : startReplay());
   $('panelBtn').onclick = () => $('panel').classList.toggle('open');
   window.addEventListener('keydown', e => {

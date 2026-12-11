@@ -337,3 +337,4 @@ dialog.cup { height: auto; max-height: 90vh; }
   #panelBtn { order: -1; background: rgba(255, 216, 74, 0.14); border-color: rgba(255, 216, 74, 0.5); color: var(--accent); }
   .hud { gap: 7px; }
 }
+.seg button:disabled { opacity: 0.35; cursor: not-allowed; }

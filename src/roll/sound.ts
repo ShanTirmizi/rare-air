@@ -1,7 +1,30 @@
 // Every sound is made here with WebAudio, no files: wooden clacks when a corner
 // hits the hill, a countdown, the crowd, a slide whistle into the gap and the
-// sad trombone for a good roast. The commentator's voice is the browser's own
-// speech synthesis.
+// sad trombone for a good roast. The commentators are AI voices (voice.ts) when
+// the browser can run them, else the browser's own speech synthesis.
+import { NeuralVoice, aiVoiceSupported } from './voice.ts';
+
+export type VoiceKind = 'ai' | 'basic';
+type Tone = 'hype' | 'roast' | 'info' | 'pick';
+
+/** Two commentators: George calls the race, Emma does the roasts. */
+const AI_VOICE: Record<Tone, { voice: string; speed: number }> = {
+  hype: { voice: 'bm_george', speed: 1.12 },
+  info: { voice: 'bm_george', speed: 1.05 },
+  roast: { voice: 'bf_emma', speed: 1.05 },
+  pick: { voice: 'bf_emma', speed: 1.05 },
+};
+
+/** Say numbers and symbols the way a commentator would. */
+function speakable(text: string): string {
+  return text
+    .replace(/°/g, ' degrees')
+    .replace(/(\d)–(\d)/g, '$1 to $2')
+    .replace(/(\d) ?m\/s\b/g, '$1 metres a second')
+    .replace(/(\d) ?km\/h\b/g, '$1 kilometres an hour')
+    .replace(/(\d) ?m\b/g, '$1 metres')
+    .replace(/(\d) ?s\b/g, '$1 seconds');
+}
 
 export class RollSound {
   private ctx: AudioContext | null = null;
@@ -10,21 +33,34 @@ export class RollSound {
   private recent: number[] = [];
   sfx = true;
   voice = true;
+  /** AI voices or the browser's own. AI is the default where it runs well (desktop, WebGPU). */
+  voiceKind: VoiceKind = aiVoiceSupported && !matchMedia('(pointer: coarse)').matches ? 'ai' : 'basic';
+  readonly neural: NeuralVoice;
+  private voiceOut: AudioNode | null = null;
   private voicePick: SpeechSynthesisVoice | null = null;
+  private voicePick2: SpeechSynthesisVoice | null = null;
 
   constructor() {
     try {
       this.sfx = localStorage.getItem('roll:sfx') !== '0';
       this.voice = localStorage.getItem('roll:voice') !== '0';
+      const k = localStorage.getItem('roll:voiceKind');
+      if (k === 'ai' || k === 'basic') this.voiceKind = k;
     } catch { /* private mode */ }
+    if (!aiVoiceSupported) this.voiceKind = 'basic';
+    this.neural = new NeuralVoice(() => this.ctx, () => this.voiceOut);
     if ('speechSynthesis' in window) {
       const choose = () => {
-        const vs = speechSynthesis.getVoices();
-        // A British-sounding commentator if we can find one.
-        this.voicePick =
-          vs.find(v => /Daniel|Arthur|Oliver|George/i.test(v.name) && v.lang.startsWith('en-GB')) ??
-          vs.find(v => v.lang === 'en-GB') ??
-          vs.find(v => v.lang.startsWith('en')) ?? null;
+        const vs = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+        // The best-sounding English voices first (the "premium", "enhanced" and
+        // "natural" ones are neural), British if we can, and a second, different
+        // voice for the roasts.
+        const score = (v: SpeechSynthesisVoice) =>
+          (/premium|natural|neural/i.test(v.name) ? 40 : /enhanced/i.test(v.name) ? 30 : /google/i.test(v.name) ? 20 : 0) +
+          (v.lang === 'en-GB' ? 10 : 0) + (v.localService ? 0 : 2);
+        const ranked = [...vs].sort((a, b) => score(b) - score(a));
+        this.voicePick = ranked[0] ?? null;
+        this.voicePick2 = ranked.find(v => v !== this.voicePick && v.lang === this.voicePick?.lang) ?? this.voicePick;
       };
       choose();
       speechSynthesis.onvoiceschanged = choose;
@@ -35,6 +71,7 @@ export class RollSound {
     try {
       localStorage.setItem('roll:sfx', this.sfx ? '1' : '0');
       localStorage.setItem('roll:voice', this.voice ? '1' : '0');
+      localStorage.setItem('roll:voiceKind', this.voiceKind);
     } catch { /* ignore */ }
   }
 
@@ -55,6 +92,28 @@ export class RollSound {
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    // The voices get a broadcast-mic treatment: rumble cut, a little presence, levelled.
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 110;
+    const pres = this.ctx.createBiquadFilter();
+    pres.type = 'peaking'; pres.frequency.value = 3200; pres.Q.value = 0.9; pres.gain.value = 3;
+    const vc = this.ctx.createDynamicsCompressor();
+    vc.threshold.value = -20; vc.ratio.value = 3;
+    const vg = this.ctx.createGain();
+    vg.gain.value = 1.5;
+    hp.connect(pres).connect(vc).connect(vg).connect(this.ctx.destination);
+    this.voiceOut = hp;
+    this.warmVoice();
+  }
+
+  /** Start fetching the AI voices (once, after the first click). */
+  warmVoice() {
+    if (this.voice && this.voiceKind === 'ai' && this.ctx) this.neural.load();
+  }
+
+  /** Is the AI voice the one that will speak right now? */
+  get aiSpeaking(): boolean {
+    return this.voice && this.voiceKind === 'ai' && this.neural.state === 'ready' && !!this.ctx;
   }
 
   private ok() { return this.sfx && this.ctx && this.out; }
@@ -164,18 +223,34 @@ export class RollSound {
     this.burst(0, 0.9, 500, 0.8, 0.12, 'lowpass');
   }
 
-  /** Read a line out. Only the latest matters: a stale line is cut off. */
-  speak(text: string, rate = 1.08) {
-    if (!this.voice || !('speechSynthesis' in window)) return;
+  /**
+   * Read a line out, in the voice for its tone. Only the latest matters. Returns
+   * roughly how long it takes to say (s), so the next line waits for it.
+   */
+  speak(text: string, tone: Tone = 'hype'): number {
+    const words = text.split(/\s+/).length;
+    if (!this.voice) return Math.max(2, words * 0.17);
+    const said = speakable(text);
+    if (this.aiSpeaking) {
+      const v = AI_VOICE[tone];
+      this.neural.say(said, v.voice, v.speed);
+      return 1.3 + words * 0.42; // ~1.5 s to voice it, then the line itself
+    }
+    if (!('speechSynthesis' in window)) return Math.max(2, words * 0.17);
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text.replace(/°/g, ' degrees').replace(/(\d)–(\d)/g, '$1 to $2'));
-    if (this.voicePick) u.voice = this.voicePick;
-    u.rate = rate;
-    u.pitch = 1;
+    const u = new SpeechSynthesisUtterance(said);
+    const roast = tone === 'roast' || tone === 'pick';
+    const v = roast ? this.voicePick2 : this.voicePick;
+    if (v) u.voice = v;
+    // A bit of life: the race call is quicker and brighter, the roasts drier.
+    u.rate = tone === 'hype' ? 1.14 : 1.04;
+    u.pitch = tone === 'hype' ? 1.08 : roast ? 0.94 : 1;
     speechSynthesis.speak(u);
+    return 0.4 + words * 0.31;
   }
 
   hush() {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    this.neural.hush();
   }
 }
