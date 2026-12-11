@@ -4,6 +4,7 @@ import { Race, DEFAULTS, REAL_MIN, REAL_MAX, type Mode, type Arena, type Runner 
 import { COURSES, type CourseId } from '../physics/course.ts';
 import type { CountryShape, RankingFile } from '../physics/types.ts';
 import { HillScene, type CameraMode, type Pose } from './scene.ts';
+import { WEATHERS, type Weather } from './environment.ts';
 import { flagUrl } from './flags.ts';
 import { Commentator, spoken, ordinal, type Line } from './commentary.ts';
 import { RollSound, type VoiceKind } from './sound.ts';
@@ -39,6 +40,8 @@ interface Setup {
   restitution: number;
   angles: number[];
   grid?: number[];
+  /** Looks only; free roll folds its grip into friction. */
+  weather?: Weather;
 }
 
 interface Settings {
@@ -55,6 +58,7 @@ interface Settings {
   course: CourseId;
   arena: Arena;
   realSize: boolean;
+  weather: Weather;
 }
 
 const state: Settings = {
@@ -71,6 +75,7 @@ const state: Settings = {
   course: 'plain',
   arena: 'lanes',
   realSize: false,
+  weather: 'sun',
 };
 let game: Game = 'free';
 
@@ -91,6 +96,8 @@ function readHash() {
   if (k && COURSES.some(c => c.id === k)) state.course = k as CourseId;
   if (p.get('a') === '1') state.arena = 'shared';
   if (p.get('z') === '1') state.realSize = true;
+  const w = p.get('w');
+  if (w && WEATHERS.some(x => x.id === w)) state.weather = w as Weather;
   const g = p.get('g');
   if (g === 'daily' || g === 'cup' || g === 'ko') game = g;
 }
@@ -112,6 +119,7 @@ function writeHash() {
   if (state.course !== 'plain') p.set('k', state.course);
   if (state.arena === 'shared') p.set('a', '1');
   if (state.realSize) p.set('z', '1');
+  if (state.weather !== 'sun') p.set('w', state.weather);
   history.replaceState(null, '', '#' + p.toString());
 }
 
@@ -251,7 +259,10 @@ async function main() {
     return {
       lineup, slopeDeg: state.slopeDeg, length: state.length, course: state.course, courseSeed: state.seed,
       arena: state.arena, realSize: state.realSize, mode: state.mode, push: state.push,
-      thickness: state.thickness, friction: state.friction, restitution: state.restitution, angles, grid,
+      thickness: state.thickness, restitution: state.restitution, angles, grid,
+      // Rain and snow make the hill slippery (free roll only).
+      friction: state.friction * WEATHERS.find(w => w.id === state.weather)!.grip,
+      weather: state.weather,
     };
   }
 
@@ -278,6 +289,7 @@ async function main() {
     endReplay();
     setup = s;
     race = makeRace(s);
+    scene.setWeather(s.weather ?? 'sun');
     scene.setRace(race);
     running = false;
     countdown = 0;
@@ -433,7 +445,7 @@ async function main() {
         running = true;
         sound.beep(true);
         setCaption('<b>ROLL!</b>');
-        setTimeout(() => { if (running && race && race.time < 2) setCaption(''); }, 700);
+        setTimeout(() => { if ($('caption').textContent === 'ROLL!') setCaption(''); }, 700);
         commentator.start(now);
         updatePlay();
       } else if (after !== before) {
@@ -458,8 +470,9 @@ async function main() {
         if (e.kind === 'hit') {
           if (e.other && e.strength > 1) sound.crash(e.strength);
           else if (speed <= 1) sound.clack(e.strength, e.runner.scale);
-        } else if (e.kind === 'fall') sound.whistle();
-        else if (e.kind === 'finish' && e.place === 1) sound.cheer(true);
+          scene.impact(e.runner, e.strength, e.other);
+        } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); }
+        else if (e.kind === 'finish') { if (e.place === 1) sound.cheer(true); scene.env.cheer(e.place === 1 ? 1 : 0.6); }
       }
       commentator.update(events, now);
     }
@@ -608,6 +621,13 @@ async function main() {
   const courseHint = () => { $('courseHint').textContent = COURSES.find(c => c.id === state.course)!.blurb; };
   courseHint();
   courseSel.onchange = () => { state.course = courseSel.value as CourseId; courseHint(); build(); };
+  const weatherSel = $<HTMLSelectElement>('weather');
+  weatherSel.innerHTML = WEATHERS.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  weatherSel.value = state.weather;
+  const weatherHint = () => { $('weatherHint').textContent = WEATHERS.find(w => w.id === state.weather)!.blurb; };
+  weatherHint();
+  weatherSel.onchange = () => { state.weather = weatherSel.value as Weather; weatherHint(); build(); };
+
 
   const seg = (id: string, attr: string, get: () => string, set: (v: string) => void) => {
     const root = $(id);
@@ -631,6 +651,12 @@ async function main() {
   seg('sizeSeg', 'size', () => (state.realSize ? 'real' : 'same'), v => { state.realSize = v === 'real'; build(); });
   seg('speedSeg', 'speed', () => String(speed), v => { speed = +v; });
   const paintCam = seg('camSeg', 'cam', () => scene.cameraMode, v => { endReplay(); scene.setCameraMode(v as CameraMode); });
+  // Graphics: full (glow, crowds, forests) or lite for slower machines.
+  let lite = store.get<boolean>('roll:lite', matchMedia('(pointer: coarse)').matches);
+  scene.setLite(lite);
+  const gfxHint = () => { $('gfxHint').textContent = lite ? 'Fewer trees and people, no glow. Smoother on slower machines.' : 'Everything on. Switch to Lite if it stutters.'; };
+  gfxHint();
+  seg('gfxSeg', 'gfx', () => (lite ? 'lite' : 'full'), v => { lite = v === 'lite'; store.set('roll:lite', lite); scene.setLite(lite); gfxHint(); });
   hints();
   $('reroll').onclick = () => { state.seed = Math.floor(Math.random() * 1e6); build(); };
 
@@ -841,7 +867,7 @@ async function main() {
       };
 
       const loadDaily = () => {
-        load(s, {
+        load({ ...s, weather: (['sun', 'sunset', 'night'] as Weather[])[hashSeed(date) % 3] }, {
           pickable: !record,
           pick: record?.pick ?? null,
           onEnd: () => {
@@ -895,6 +921,8 @@ async function main() {
       arena: 'lanes', realSize: false, mode: 'upright', push: 0,
       thickness: DEFAULTS.thickness, friction: DEFAULTS.friction, restitution: DEFAULTS.restitution,
       angles: [rng() * Math.PI * 2, rng() * Math.PI * 2],
+      // The final is under the floodlights.
+      weather: (['sun', 'sun', 'sunset', 'night'] as Weather[])[round],
     };
   }
   function recordWinner(c: Cup, round: number, id: string) {
@@ -1068,6 +1096,7 @@ async function main() {
     return {
       ...s, lineup: k.alive, course: KO_COURSES[(k.round - 1) % KO_COURSES.length], courseSeed: Math.floor(rng() * 1e6),
       arena: 'lanes', realSize: false, angles: k.alive.map(() => rng() * Math.PI * 2), grid: undefined,
+      friction: state.friction, weather: (['sun', 'sunset', 'night'] as Weather[])[(k.round - 1) % 3],
     };
   }
 

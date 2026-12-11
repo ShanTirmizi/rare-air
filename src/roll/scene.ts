@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { Environment, type Weather } from './environment.ts';
 import type { Race, Runner } from '../physics/race.ts';
 import type { CountryShape } from '../physics/types.ts';
 import { restRanges, type Pt } from '../physics/geometry.ts';
@@ -16,6 +21,8 @@ interface Piece {
   xray: THREE.Group;
   /** Shared lane: slides off to the verge once the marshals take it. */
   verge: number;
+  /** Last puff of dust (ms), so a rattling country doesn't bury itself. */
+  dustAt: number;
 }
 
 /** A pose from a recording, used for replays. */
@@ -151,6 +158,14 @@ export class HillScene {
   private lastLeader: Runner | null = null;
   private lastCamAt = 0;
   private liftS = 0;
+  readonly env: Environment;
+  private composer: EffectComposer;
+  private bloom: UnrealBloomPass;
+  private groundMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 });
+  private cliffMat = new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 });
+  private lastFrame = performance.now();
+  /** Low graphics: no glow, fewer trees and people, lower resolution. */
+  lite = false;
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -172,7 +187,7 @@ export class HillScene {
     this.controls.enableDamping = true;
     this.controls.enabled = false;
 
-    this.scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a2622, 1.1));
+    this.env = new Environment(this.scene, this.hill);
     this.sun = new THREE.DirectionalLight(0xffffff, 2.2);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
@@ -183,13 +198,22 @@ export class HillScene {
 
     this.hill.add(this.track);
     this.scene.add(this.hill);
+    // A touch of glow on the bright bits (floodlights, sparks, the sun).
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.5, 0.86);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
   }
 
   resize() {
     const w = this.host.clientWidth, h = this.host.clientHeight;
+    this.renderer.setPixelRatio(Math.min(this.lite ? 1 : 2, window.devicePixelRatio));
     this.renderer.setSize(w, h);
+    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer.setSize(w, h);
     this.labels.setSize(w, h);
     this.camera.aspect = w / Math.max(1, h);
     // On wide screens the settings panel covers the left; centre the action in what's left.
@@ -210,8 +234,7 @@ export class HillScene {
     const course = race.course;
     const inGap = (x: number) => course.gaps.some(([a, b]) => x > a - 0.05 && x < b + 0.05);
 
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 });
-    const cliffMat = new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 });
+    const groundMat = this.groundMat, cliffMat = this.cliffMat;
     const bumpMat = new THREE.MeshStandardMaterial({ color: 0x8a6a3c, roughness: 0.8 });
     const rampMat = new THREE.MeshStandardMaterial({ color: 0xd9822b, roughness: 0.6 });
     // Bumps and ramps merge into one mesh per material: a 1000 m washboard is ~1700 pieces.
@@ -297,10 +320,52 @@ export class HillScene {
     finish.rotation.x = -Math.PI / 2;
     finish.position.set(length, course.surfaceAt(length) + 0.003, zMid);
     this.track.add(finish);
-    const fl = textSprite('FINISH', '#ffd84a', 60);
-    fl.scale.set(4, 2, 1);
-    fl.position.set(length, course.surfaceAt(length) + 1.6, zMid - width / 2 - 1.8);
-    this.track.add(fl);
+    this.env.lite = this.lite;
+    this.env.build(race, W, zMid);
+    this.applyWeather();
+  }
+
+  private applyWeather() {
+    this.env.applyWeather(this.sun, this.renderer, { ground: this.groundMat, cliff: this.cliffMat });
+    this.bloom.strength = this.env.bloomStrength;
+  }
+
+  setWeather(w: Weather) {
+    if (this.env.weather === w) return;
+    this.env.weather = w;
+    this.applyWeather();
+  }
+
+  setLite(lite: boolean) {
+    if (this.lite === lite) return;
+    this.lite = lite;
+    this.resize();
+    if (this.race) this.setRace(this.race);
+  }
+
+  /** A country hits the hill (or another country): dust, and sparks for a crash. */
+  impact(r: Runner, strength: number, other: Runner | null) {
+    const p = this.pieces.get(r);
+    if (!p || !p.mesh.visible || strength < 0.8) return;
+    const now = performance.now();
+    if (now - p.dustAt < (other ? 60 : 110)) return;
+    p.dustAt = now;
+    const t = p.mesh.position;
+    if (other) {
+      const o = this.pieces.get(other)?.mesh.position ?? t;
+      this.env.sparks((t.x + o.x) / 2, (t.y + o.y) / 2, (t.z + o.z) / 2, strength);
+      return;
+    }
+    const v = r.body.linvel();
+    this.env.dust(t.x, this.race!.course.surfaceAt(t.x), t.z, strength, v.x);
+    if (strength > 4) this.env.splash(t.x, this.race!.course.surfaceAt(t.x), t.z);
+  }
+
+  /** Into the hole: a puff where it went in. */
+  fall(r: Runner) {
+    const p = this.pieces.get(r);
+    if (!p) return;
+    this.env.splash(p.mesh.position.x, this.race!.course.surfaceAt(p.mesh.position.x) - 0.3, p.mesh.position.z);
   }
 
   setRace(race: Race) {
@@ -337,7 +402,7 @@ export class HillScene {
       tag.textContent = r.shape.name;
       const label = new CSS2DObject(tag);
       this.hill.add(label);
-      this.pieces.set(r, { mesh, label, tag, xray, verge: 0 });
+      this.pieces.set(r, { mesh, label, tag, xray, verge: 0, dustAt: 0 });
     }
     this.focus.set(0, 0, 0);
     this.sync(true);
@@ -451,14 +516,15 @@ export class HillScene {
     // course doesn't vanish when the camera stands well back.
     const dist = this.camera.position.distanceTo(this.controls.target);
     const fog = this.scene.fog as THREE.Fog;
-    fog.near = Math.max(40, dist * 0.7);
-    fog.far = Math.max(110, dist * 2.2);
+    const [fn, ff] = this.env.fogRange;
+    fog.near = Math.max(fn, dist * 0.7);
+    fog.far = Math.max(ff, dist * 2.2);
     const far = Math.max(400, dist * 3);
     if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
     // Keep the shadow box on the action.
     const lf = this.hill.localToWorld(new THREE.Vector3(this.cameraMode === 'overview' ? lead : fx, 0, zMid));
     this.sun.target.position.copy(lf);
-    this.sun.position.copy(lf).add(new THREE.Vector3(-14, 30, 18));
+    this.sun.position.copy(lf).add(this.env.sunOffset());
   }
 
   setCameraMode(mode: CameraMode) {
@@ -470,7 +536,12 @@ export class HillScene {
 
   render() {
     if (this.cameraMode === 'orbit') this.controls.update();
-    this.renderer.render(this.scene, this.camera);
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
+    this.lastFrame = now;
+    this.env.update(dt, this.camera, this.host.clientHeight);
+    if (this.lite) this.renderer.render(this.scene, this.camera);
+    else this.composer.render(dt);
     this.labels.render(this.scene, this.camera);
   }
 }
