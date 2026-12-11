@@ -380,3 +380,33 @@ dialog.cup { height: auto; max-height: 90vh; }
   .banner { top: 108px; font-size: 16px; }
   .caption { top: 150px; }
 }
+
+/* ---------- points, boost, season ---------- */
+.board .metric.odds { color: var(--accent); font-weight: 800; }
+.board .metric.odds em { color: var(--muted); }
+.hud .boost { border-color: rgba(74, 168, 255, 0.6); color: #8cc8ff; }
+.hud .boost:disabled { opacity: 0.35; cursor: default; }
+.season { width: min(760px, 94vw); }
+.season-body { padding: 16px 22px 22px; overflow-y: auto; max-height: calc(88vh - 60px); }
+.season-body h3 { font-size: 14px; font-weight: 800; margin: 20px 0 8px; }
+.season-body h3 small { font-weight: 600; color: var(--muted); font-size: 12px; margin-left: 6px; }
+.season-body .seg { margin-top: 14px; max-width: 280px; }
+.you { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; }
+.you > div { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.you b { display: block; font-size: 18px; font-weight: 900; color: var(--accent); }
+.you span { font-size: 12px; color: var(--muted); font-weight: 600; }
+table.league { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.league th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+table.league td { padding: 5px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
+table.league .c { display: flex; gap: 8px; align-items: center; }
+table.league b { color: var(--accent); }
+.season img { width: 18px; height: 13.5px; border-radius: 2px; object-fit: cover; flex: none; }
+.recs, .rivals { list-style: none; margin: 0; padding: 0; }
+.recs li { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); font-size: 13px; }
+.recs .w { color: #cfd5df; }
+.recs b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.recs .who { color: var(--muted); font-size: 12px; min-width: 90px; text-align: right; }
+.rivals li { display: grid; grid-template-columns: auto 1fr auto 1fr auto; gap: 8px; align-items: center; padding: 5px 0; font-size: 13px; }
+.rivals li span:first-of-type { text-align: right; }
+.rivals b { font-variant-numeric: tabular-nums; color: var(--accent); min-width: 46px; text-align: center; }
+@media (max-width: 820px) { .you { grid-template-columns: 1fr 1fr; } }

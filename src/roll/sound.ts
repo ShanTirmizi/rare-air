@@ -216,6 +216,17 @@ export class RollSound {
     void ctx;
   }
 
+  /** The boost: a rising rush of air. */
+  whoosh() {
+    if (!this.ok()) return;
+    const { g, t } = this.burst(0, 0.7, 900, 0.7, 0.0001, 'bandpass');
+    g.gain.cancelScheduledValues(t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.45, t + 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    this.tone(220, 0, 0.5, { wave: 'sawtooth', gain: 0.06, to: 880 });
+  }
+
   /** Ooooh (a near miss, a big fall). */
   groan() {
     if (!this.ok()) return;

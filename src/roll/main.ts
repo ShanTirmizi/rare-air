@@ -11,6 +11,7 @@ import { RollSound, type VoiceKind } from './sound.ts';
 import { aiVoiceSupported } from './voice.ts';
 import { rollLive, type PickStats } from './live.ts';
 import { Broadcast } from './broadcast.ts';
+import { loadStats, saveStats, recordRace, hillKey, preRaceLine, winChances, oddsText, pickPoints, titleFor, TITLES, seasonName, F1 } from './stats.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -302,7 +303,7 @@ async function main() {
     return st;
   }
 
-  function load(s: Setup, opts: { pickable?: boolean; pick?: string | null; onEnd?: (race: Race) => void } = {}) {
+  function load(s: Setup, opts: { pickable?: boolean; pick?: string | null; onEnd?: (race: Race) => void; count?: boolean } = {}) {
     race?.free();
     endReplay();
     setup = s;
@@ -320,6 +321,11 @@ async function main() {
     mo = freshMoments();
     slow = 1;
     bc.setRace(race);
+    countRace = opts.count ?? true;
+    boosted = false;
+    chances = new Map();
+    const ch = winChances(race.runners.map(r => r.shape), strength);
+    race.runners.forEach((r, i) => chances.set(r.shape.id, ch[i]));
     onEnd = opts.onEnd ?? null;
     setCaption('');
     clearTicker();
@@ -363,10 +369,19 @@ async function main() {
     }
   }
 
-  // ---------- picks ----------
-  const tips = store.get('roll:tips', { n: 0, right: 0 });
+  // ---------- picks, points and the boost ----------
+  const stats = loadStats();
+  /** Win chances for this race's line-up (for the odds and the points). */
+  let chances = new Map<string, number>();
+  const rankScore = new Map((rankings?.rows ?? []).map(r => [r.id, r.score]));
+  const strength = (s: CountryShape) => rankScore.get(s.id) ?? Math.max(0, 100 - s.mustRollDeg * 2);
+  let countRace = true;
+  let boosted = false;
   function paintTips() {
-    $('tips').textContent = tips.n ? `· picks ${tips.right}/${tips.n} right` : '';
+    const p = stats.picks;
+    const el = $('tips');
+    el.textContent = p.n ? `· ${p.points} pts${p.streak >= 2 ? ` · 🔥${p.streak}` : ''}` : '';
+    el.title = p.n ? `${titleFor(p.points)}: ${p.right} of ${p.n} picks right, best streak ${p.best}` : '';
   }
   function paintPicks() {
     if (!race) return;
@@ -375,15 +390,50 @@ async function main() {
     $('pickHint').hidden = !canPick || !!pick;
     $('board').classList.toggle('picking', canPick);
     paintTips();
+    paintBoost();
   }
   function scorePick(race: Race) {
     if (!pick) return;
     const st = race.standings();
-    const won = st[0].shape.id === pick;
-    tips.n++;
-    if (won) tips.right++;
-    store.set('roll:tips', tips);
+    const fin = st.filter(r => r.status === 'finished');
+    const place = st.findIndex(r => r.shape.id === pick) + 1;
+    const p = stats.picks;
+    const won = place === 1 && fin.length > 0;
+    const pts = fin.length && st[place - 1].status === 'finished' ? pickPoints(chances.get(pick) ?? 0.1, place, st.length, boosted) : 0;
+    const before = titleFor(p.points);
+    p.n++;
+    p.points += pts;
+    if (won) { p.right++; p.streak++; p.best = Math.max(p.best, p.streak); } else p.streak = 0;
+    saveStats(stats);
     paintTips();
+    if (pts) bc.show(won ? 'You called it' : 'Your pick', `+${pts} points${won && p.streak >= 2 ? ` · ${p.streak} in a row` : ''}`, pick, 'green');
+    const after = titleFor(p.points);
+    if (after !== before) setTimeout(() => bc.show('Promoted', after, undefined, 'gold'), 2800);
+  }
+  /** The boost: once a race, a shove for your pick. Free roll and knockouts only; it halves your points. */
+  function canBoost() {
+    return !!race && running && !!pick && !boosted && (game === 'free' || game === 'ko') && !replay &&
+      race.runners.some(r => r.shape.id === pick && r.status === 'rolling');
+  }
+  function paintBoost() {
+    const b = $('boostBtn');
+    b.hidden = !(pick && (game === 'free' || game === 'ko') && race && race.time > 0 && !race.done);
+    (b as HTMLButtonElement).disabled = !canBoost();
+  }
+  function boost() {
+    if (!canBoost()) return;
+    const r = race!.runners.find(x => x.shape.id === pick)!;
+    boosted = true;
+    const v = r.body.linvel(), w = r.body.angvel();
+    const kick = 3;
+    const y = r.body.translation().y - race!.course.groundAt(r.body.translation().x);
+    r.body.setLinvel({ x: v.x + kick, y: v.y + 0.6, z: v.z }, true);
+    r.body.setAngvel({ x: w.x, y: w.y, z: w.z - kick / Math.max(0.2, y) }, true);
+    r.mark = r.best; r.markTime = race!.time; r.still = 0;
+    scene.impact(r, 6, null);
+    sound.whoosh();
+    commentator.extra(`${Name(pick!)} hits the boost! Half points, full shame.`, 'roast', performance.now() / 1000, 6);
+    paintBoost();
   }
 
   // ---------- standings ----------
@@ -406,7 +456,9 @@ async function main() {
         r.status === 'stopped' ? (race!.opts.arena === 'shared' ? 'towed' : 'stuck') : r.status === 'toppled' ? 'fell over'
         : r.status === 'fell' ? 'in the gap'
         : r.status === 'rolling' && race!.time > 0 ? `${r.speed.toFixed(1)} m/s` : '';
-      li.innerHTML = `<span class="pos">${i + 1}</span>${flagImg(r.shape.id)}<span class="nm">${r.shape.id === pick ? '★ ' : ''}${esc(r.shape.name)}</span><span class="metric">${metric}<em>${note}</em></span>`;
+      const odds = pickable && race!.time === 0 && !running && countdown === 0 && chances.has(r.shape.id);
+      li.innerHTML = `<span class="pos">${i + 1}</span>${flagImg(r.shape.id)}<span class="nm">${r.shape.id === pick ? '★ ' : ''}${esc(r.shape.name)}</span>` +
+        (odds ? `<span class="metric odds">${oddsText(chances.get(r.shape.id)!)}<em>${pickPoints(chances.get(r.shape.id)!, 1, race!.runners.length, false)} pts</em></span>` : `<span class="metric">${metric}<em>${note}</em></span>`);
       li.onclick = () => {
         const canPick = pickable && race!.time === 0 && !running && countdown === 0;
         if (canPick) {
@@ -422,6 +474,7 @@ async function main() {
       rowsEl.appendChild(li);
     });
     $('clock').textContent = `${(replay ? replay.t : race.time).toFixed(2)} s${slow < 1 && !replay ? ' · slow-mo' : ''}`;
+    paintBoost();
   }
   let onPickChange: (() => void) | null = null;
 
@@ -615,6 +668,17 @@ async function main() {
       announce();
       commentator.end(now);
       scorePick(race);
+      if (countRace) {
+        const news = recordRace(stats, race, hillKey(race, setup?.weather ?? 'sun'));
+        if (news.record && race.runners.length > 1) {
+          const { runner: rr, time, prev } = news.record;
+          if (prev) {
+            setTimeout(() => bc.show('Hill record', `${rr.shape.name} · ${time.toFixed(2)} s`, rr.shape.id, 'green'), 1200);
+            commentator.extra(`And that's a new record on this hill! ${Name(rr.shape.id)}, ${time.toFixed(2)} seconds, beating ${prev.id === rr.shape.id ? 'its own' : nameOf(prev.id) + "'s"} ${prev.time.toFixed(2)}.`, 'hype', now, 9);
+          }
+        }
+        if (news.streak && news.streak.n >= 3) commentator.extra(`That's ${news.streak.n} wins in a row for ${nameOf(news.streak.id)}. Dynasty.`, 'hype', now, 7);
+      }
       $('replayBtn').hidden = rec.times.length < 2;
       onEnd?.(race);
     }
@@ -651,6 +715,8 @@ async function main() {
     if (race.time === 0 && countdown === 0 && !running) {
       if (game === 'daily' && !pick) { flashPickHint(); return; }
       commentator.begin(race, race.runners.find(r => r.shape.id === pick) ?? null);
+      const pre = preRaceLine(stats, race, hillKey(race, setup?.weather ?? 'sun'), nameOf);
+      if (pre) commentator.extra(pre, 'info', performance.now() / 1000, 5);
       pickable = false;
       countdown = 1.5;
       sound.beep();
@@ -835,12 +901,14 @@ async function main() {
   paintVoiceHint();
   toggle('voiceBtn', () => sound.voice, v => { sound.voice = v; sound.save(); if (!v) sound.hush(); else { sound.unlock(); sound.warmVoice(); } paintVoiceSeg(); paintVoiceHint(); });
   $('replayBtn').onclick = () => (replay ? endReplay() : startReplay());
+  $('boostBtn').onclick = boost;
   $('panelBtn').onclick = () => $('panel').classList.toggle('open');
   window.addEventListener('keydown', e => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
     if (e.key === 'r' && game === 'free') build();
     if (e.key === 'x') $('xrayBtn').click();
+    if (e.key === 'b') boost();
   });
 
   // ---------- rankings ----------
@@ -872,6 +940,56 @@ async function main() {
     }
   }
   $('method').innerHTML = methodHtml(rankings);
+
+  // ---------- season, records, rivalries ----------
+  const seasonDialog = $<HTMLDialogElement>('seasonDialog');
+  let seasonView: 'season' | 'all' = 'season';
+  $('openSeason').onclick = () => { renderSeason(); seasonDialog.showModal(); };
+  $('closeSeason').onclick = () => seasonDialog.close();
+  seasonDialog.onclick = e => { if (e.target === seasonDialog) seasonDialog.close(); };
+  function renderSeason() {
+    const t = seasonView === 'season' ? stats.season : stats.allTime;
+    $('seasonTitle').textContent = seasonView === 'season' ? `${seasonName(stats.season.id)} season` : 'All time';
+    const p = stats.picks;
+    const next = TITLES.find(([pts]) => pts > p.points);
+    const rows = Object.entries(t.table).sort((a, b) => b[1].pts - a[1].pts || b[1].wins - a[1].wins).slice(0, 30);
+    const courseName = (id: string) => COURSES.find(c => c.id === id)?.name ?? id;
+    const weatherName = (id: string) => WEATHERS.find(w => w.id === id)?.name ?? id;
+    const recs = Object.entries(stats.records).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, 20);
+    const rivals = Object.entries(stats.h2h).sort((a, b) => b[1][0] + b[1][1] - a[1][0] - a[1][1]).slice(0, 10);
+    const nm = (id: string) => esc(byId.get(id)?.name ?? id);
+    let html = `<div class="you">
+        <div><b>${esc(titleFor(p.points))}</b><span>${p.points} points${next ? ` · ${next[0] - p.points} to ${esc(next[1].toLowerCase())}` : ''}</span></div>
+        <div><b>${p.right}/${p.n}</b><span>picks right</span></div>
+        <div><b>${p.streak}</b><span>in a row now</span></div>
+        <div><b>${p.best}</b><span>best streak</span></div>
+      </div>
+      <p class="hint">Back a country before the off: long shots pay more, a podium pays a share, the boost halves it.</p>
+      <div class="seg" id="seasonSeg"><button data-v="season">This month</button><button data-v="all">All time</button></div>
+      <h3>League table <small>${t.races} races · ${F1.slice(0, 3).join(', ')}… points for the finishers, like F1</small></h3>`;
+    html += rows.length
+      ? `<table class="league"><thead><tr><th>#</th><th>Country</th><th>Pts</th><th>Wins</th><th>Podiums</th><th>Races</th></tr></thead><tbody>${rows.map(([id, r], i) =>
+          `<tr><td>${i + 1}</td><td><span class="c">${flagImg(id)}${nm(id)}</span></td><td><b>${r.pts}</b></td><td>${r.wins}</td><td>${r.pods}</td><td>${r.starts}</td></tr>`).join('')}</tbody></table>`
+      : `<p class="hint">No races yet. Every race you watch, in any mode, counts.</p>`;
+    html += `<h3>Hill records</h3>` + (recs.length
+      ? `<ul class="recs">${recs.map(([k, r]) => {
+          const [course, len, slope, mode, arena, size, weather] = k.split('|');
+          const what = [courseName(course), `${len} m`, `${slope}°`, mode === 'free' ? 'free 3D' : '', arena === 'shared' ? 'bumper lane' : '', size === 'real' ? 'real size' : '', weather && weather !== 'sun' ? weatherName(weather).toLowerCase() : ''].filter(Boolean).join(' · ');
+          return `<li>${flagImg(r.id)}<span class="w">${esc(what)}</span><b>${r.time.toFixed(2)} s</b><span class="who">${nm(r.id)}</span></li>`;
+        }).join('')}</ul>`
+      : `<p class="hint">Finish a race to set the first record on that hill.</p>`);
+    html += `<h3>Rivalries</h3>` + (rivals.length
+      ? `<ul class="rivals">${rivals.map(([k, [a, b]]) => {
+          const [x, y] = k.split('|');
+          return `<li>${flagImg(x)}<span>${nm(x)}</span><b>${a}–${b}</b><span>${nm(y)}</span>${flagImg(y)}</li>`;
+        }).join('')}</ul>`
+      : `<p class="hint">Head-to-head records build up as the same countries meet.</p>`);
+    $('seasonBody').innerHTML = html;
+    $('seasonBody').querySelectorAll<HTMLButtonElement>('#seasonSeg button').forEach(b => {
+      b.classList.toggle('on', b.dataset.v === seasonView);
+      b.onclick = () => { seasonView = b.dataset.v as 'season' | 'all'; renderSeason(); };
+    });
+  }
 
   // =====================================================================
   // Games
@@ -1003,6 +1121,7 @@ async function main() {
       const loadDaily = () => {
         load({ ...s, weather: (['sun', 'sunset', 'night'] as Weather[])[hashSeed(date) % 3] }, {
           pickable: !record,
+          count: !record?.sent,
           pick: record?.pick ?? null,
           onEnd: () => {
             if (record && !record.sent) {
