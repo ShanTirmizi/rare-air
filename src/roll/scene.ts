@@ -12,7 +12,7 @@ import type { CountryShape } from '../physics/types.ts';
 import { restRanges, type Pt } from '../physics/geometry.ts';
 import { flagTexture } from './flags.ts';
 
-export type CameraMode = 'chase' | 'overview' | 'orbit' | 'finish';
+export type CameraMode = 'chase' | 'overview' | 'orbit' | 'finish' | 'side' | 'heli';
 
 interface Piece {
   mesh: THREE.Mesh;
@@ -152,6 +152,10 @@ export class HillScene {
   poseOf: ((r: Runner) => Pose | null) | null = null;
   /** Finish-cam target across the lanes (replays focus on the runners that matter). */
   finishFocus: number | null = null;
+  /** Side-on camera: the runner it tracks (replay highlights). */
+  follow: Runner | null = null;
+  /** Cut (no easing) on the next frame: replays switch angles like TV. */
+  cutNext = false;
   private gridBack: number | null = null;
   /** Chase camera state: last target (for following at speed) and smoothed leader height. */
   private lastTarget: THREE.Vector3 | null = null;
@@ -412,6 +416,7 @@ export class HillScene {
   sync(snap = false) {
     const race = this.race;
     if (!race) return;
+    if (this.cutNext) { snap = true; this.cutNext = false; }
     // Chase the front of the race that's still racing; once the winner is home the
     // rest may be hundreds of metres back. Fall back to anyone (finished, replays).
     const best = { rolling: { x: -Infinity, lift: 0, r: null as Runner | null }, any: { x: -Infinity, lift: 0, r: null as Runner | null } };
@@ -446,7 +451,11 @@ export class HillScene {
       }
     }
     const front = best.rolling.r ? best.rolling : best.any;
-    this.updateCamera(isFinite(front.x) ? front.x : 0, snap, front.lift, front.r);
+    const f = this.follow && this.cameraMode === 'side' ? this.pieces.get(this.follow) : null;
+    if (f) {
+      const p = f.mesh.position;
+      this.updateCamera(p.x, snap, Math.max(0, p.y - race.course.surfaceAt(p.x) - this.follow!.radius), this.follow, p);
+    } else this.updateCamera(isFinite(front.x) ? front.x : 0, snap, front.lift, front.r);
   }
 
   /** Tag text, e.g. a little marker for the player's pick. */
@@ -455,7 +464,7 @@ export class HillScene {
     if (p) p.tag.innerHTML = html;
   }
 
-  private updateCamera(lead: number, snap: boolean, lift = 0, leader: Runner | null = null) {
+  private updateCamera(lead: number, snap: boolean, lift = 0, leader: Runner | null = null, at: THREE.Vector3 | null = null) {
     const race = this.race!;
     const { zMid, width } = this.laneSpan(race);
     const L = race.opts.length;
@@ -482,7 +491,17 @@ export class HillScene {
     this.hill.updateMatrixWorld();
     const gy = race.course.surfaceAt(L);
     let target: THREE.Vector3, pos: THREE.Vector3;
-    if (this.cameraMode === 'finish') {
+    if (this.cameraMode === 'side' && at) {
+      // Low and side-on, tracking one country, like a trackside camera on a dolly.
+      const dd = (7 + Math.min(20, lift) * 0.6) * Math.min(1.8, Math.max(1, 1.1 / this.camera.aspect));
+      target = this.hill.localToWorld(new THREE.Vector3(at.x, Math.max(at.y, race.course.surfaceAt(at.x) + 0.4), at.z));
+      pos = target.clone().add(new THREE.Vector3(-0.25 * dd, 0.32 * dd, 0.92 * dd));
+    } else if (this.cameraMode === 'heli') {
+      // High and wide, like the helicopter shot.
+      const dd = Math.max(18, width * 1.7) * Math.min(1.9, Math.max(1, 1.2 / this.camera.aspect)) + this.liftS;
+      target = this.hill.localToWorld(new THREE.Vector3(fx + 2, race.course.surfaceAt(fx) + 0.3, zMid));
+      pos = target.clone().add(new THREE.Vector3(-0.75 * dd, 1.0 * dd, 0.45 * dd));
+    } else if (this.cameraMode === 'finish') {
       // Side-on at the line, low, like a photo-finish camera.
       const fz = this.finishFocus ?? zMid;
       const dd = Math.max(5, Math.min(width, 14) * 0.9) * Math.min(1.8, Math.max(1, 1.1 / this.camera.aspect));
@@ -530,6 +549,7 @@ export class HillScene {
   setCameraMode(mode: CameraMode) {
     this.cameraMode = mode;
     this.lastTarget = null;
+    if (mode !== 'side') this.follow = null;
     this.controls.enabled = mode === 'orbit';
     this.labels.domElement.style.pointerEvents = mode === 'orbit' ? 'auto' : 'none';
   }

@@ -10,6 +10,7 @@ import { Commentator, spoken, ordinal, type Line } from './commentary.ts';
 import { RollSound, type VoiceKind } from './sound.ts';
 import { aiVoiceSupported } from './voice.ts';
 import { rollLive, type PickStats } from './live.ts';
+import { Broadcast } from './broadcast.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -233,7 +234,24 @@ async function main() {
   let pick: string | null = null;
   let pickable = true;
   let onEnd: ((race: Race) => void) | null = null;
-  let replay: { t: number; to: number; rate: number; cam: CameraMode } | null = null;
+  /** A highlights reel: segments played back from the recording, each from its own camera. */
+  interface Segment { t0: number; t1: number; rate: number; cam: CameraMode; follow?: Runner; focusZ?: number; label: string }
+  let replay: { segs: Segment[]; i: number; t: number; cam: CameraMode } | null = null;
+  const bc = new Broadcast($('tracker'), $('banner'));
+  /** The race's big moments, for banners and the highlights. */
+  interface Moment { t: number; kind: 'air' | 'crash' | 'fall'; runner: Runner; other?: Runner | null; value: number }
+  let mo = freshMoments();
+  function freshMoments() {
+    return {
+      leader: null as Runner | null, cand: null as Runner | null, candSince: 0, lastLeadBanner: -1e9,
+      peak: new Map<Runner, { h: number; t: number }>(), shownAir: new Map<Runner, number>(), airBanners: 0,
+      list: [] as Moment[],
+      /** Photo finish: the two in it, slowed down until it's settled. */
+      photo: null as { a: Runner; b: Runner; firstAt: number | null } | null, photoDone: false,
+    };
+  }
+  /** Slow motion factor (photo finishes). */
+  let slow = 1;
 
   // ---------- commentary ----------
   const ticker = $('ticker');
@@ -299,6 +317,9 @@ async function main() {
     rec.reset();
     pick = opts.pick ?? null;
     pickable = opts.pickable ?? true;
+    mo = freshMoments();
+    slow = 1;
+    bc.setRace(race);
     onEnd = opts.onEnd ?? null;
     setCaption('');
     clearTicker();
@@ -400,25 +421,62 @@ async function main() {
       };
       rowsEl.appendChild(li);
     });
-    $('clock').textContent = `${(replay ? replay.t : race.time).toFixed(2)} s`;
+    $('clock').textContent = `${(replay ? replay.t : race.time).toFixed(2)} s${slow < 1 && !replay ? ' · slow-mo' : ''}`;
   }
   let onPickChange: (() => void) | null = null;
 
   // ---------- replay ----------
+  const idxOf = () => new Map(race!.runners.map((r, i) => [r, i]));
+  /** Build the highlights: the start from the helicopter, the best moment side-on, then the finish. */
+  function highlightSegments(): Segment[] {
+    const st = race!.standings();
+    const fin = st.filter(r => r.status === 'finished');
+    const t1 = fin.length ? fin[0].finishTime! : race!.time;
+    const segs: Segment[] = [];
+    if (t1 > 6) segs.push({ t0: 0, t1: 2.2, rate: 1, cam: 'heli', label: 'The start' });
+    const score = (m: Moment) => (m.kind === 'air' ? m.value * 1.6 : m.kind === 'crash' ? m.value * 0.8 : 3.5);
+    const best = [...mo.list].filter(m => m.t > 1 && m.t < t1 - 1.5).sort((a, b) => score(b) - score(a));
+    const picked: Moment[] = [];
+    for (const m of best) {
+      if (picked.length >= 2) break;
+      if (picked.every(p => Math.abs(p.t - m.t) > 3)) picked.push(m);
+    }
+    picked.sort((a, b) => a.t - b.t);
+    for (const m of picked) {
+      const nm = m.runner.shape.name;
+      const label = m.kind === 'air' ? `Big air · ${nm} · ${m.value.toFixed(1)} m` : m.kind === 'crash' ? `Crash · ${nm} and ${m.other?.shape.name ?? ''}` : `Into the hole · ${nm}`;
+      segs.push({ t0: Math.max(0, m.t - 1.3), t1: m.t + 1.2, rate: 0.4, cam: 'side', follow: m.runner, label });
+    }
+    if (fin.length) {
+      const focus = fin.length >= 2 && fin[1].finishTime! - fin[0].finishTime! < 0.6 ? [fin[0], fin[1]] : [fin[0]];
+      segs.push({ t0: Math.max(0, t1 - 1.6), t1: Math.min(race!.time, t1 + 1.0), rate: 0.3, cam: 'finish', focusZ: focus.reduce((s, r) => s + r.z, 0) / focus.length, label: 'The finish' });
+    } else {
+      segs.push({ t0: Math.max(0, race!.time - 4), t1: race!.time, rate: 0.6, cam: 'chase', label: 'The end' });
+    }
+    return segs;
+  }
   function startReplay() {
     if (!race || !rec.times.length) return;
-    const st = race.standings();
-    const fin = st.filter(r => r.status === 'finished');
-    const t1 = fin.length ? fin[0].finishTime! : race.time;
-    const focus = fin.length >= 2 && fin[1].finishTime! - fin[0].finishTime! < 0.6 ? [fin[0], fin[1]] : [st[0]];
-    scene.finishFocus = focus.reduce((s, r) => s + r.z, 0) / focus.length;
-    const prevCam = scene.cameraMode;
-    replay = { t: Math.max(0, t1 - 1.6), to: Math.min(race.time, t1 + 1.0), rate: 0.3, cam: prevCam };
-    scene.setCameraMode(fin.length ? 'finish' : 'chase');
-    const idx = new Map(race.runners.map((r, i) => [r, i]));
+    const segs = highlightSegments();
+    replay = { segs, i: -1, t: 0, cam: scene.cameraMode };
+    const idx = idxOf();
     scene.poseOf = r => rec.pose(idx.get(r)!, replay!.t);
     $('replayBadge').hidden = false;
     setCaption('');
+    bc.hideBanner();
+    nextSegment();
+  }
+  function nextSegment() {
+    if (!replay) return;
+    replay.i++;
+    const seg = replay.segs[replay.i];
+    if (!seg) { endReplay(); return; }
+    replay.t = seg.t0;
+    scene.finishFocus = seg.focusZ ?? null;
+    scene.setCameraMode(seg.cam);
+    scene.follow = seg.follow ?? null;
+    scene.cutNext = true;
+    $('replayBadge').textContent = `● Replay · ${seg.label}`;
   }
   function endReplay() {
     if (!replay) return;
@@ -427,7 +485,77 @@ async function main() {
     replay = null;
     scene.poseOf = null;
     scene.finishFocus = null;
+    scene.cutNext = true;
     $('replayBadge').hidden = true;
+    onReplayEnd?.();
+  }
+  let onReplayEnd: (() => void) | null = null;
+
+  // ---------- big moments: banners, slow motion, highlights ----------
+  function watchMoments(events: ReturnType<Race['drain']>) {
+    const r0 = race!;
+    for (const e of events) {
+      if (e.kind === 'hit' && e.other && e.strength > 2) {
+        const last = mo.list.at(-1);
+        if (!(last?.kind === 'crash' && r0.time - last.t < 1)) mo.list.push({ t: r0.time, kind: 'crash', runner: e.runner, other: e.other, value: e.strength });
+      } else if (e.kind === 'fall') mo.list.push({ t: r0.time, kind: 'fall', runner: e.runner, value: 0 });
+    }
+    // Big air: track each runner's height off the hill and call it at the top of the arc.
+    for (const r of r0.runners) {
+      if (r.status !== 'rolling') continue;
+      const p = r.body.translation();
+      const lift = p.y - r.radius - r0.course.surfaceAt(p.x);
+      const pk = mo.peak.get(r) ?? { h: 0, t: 0 };
+      if (lift > pk.h) { mo.peak.set(r, { h: lift, t: r0.time }); continue; }
+      if (pk.h > 0.8 && lift < pk.h - 0.3) {
+        mo.list.push({ t: pk.t, kind: 'air', runner: r, value: pk.h });
+        const shown = mo.shownAir.get(r) ?? 0;
+        if (pk.h >= 1.5 && pk.h > shown * 1.5 && mo.airBanners < 4) {
+          mo.shownAir.set(r, pk.h);
+          mo.airBanners++;
+          bc.show('Big air', `${r.shape.name} · ${pk.h.toFixed(1)} m`, r.shape.id, 'blue');
+          scene.env.cheer(0.6);
+        }
+        mo.peak.set(r, { h: 0, t: 0 });
+      } else if (lift < 0.05) mo.peak.set(r, { h: 0, t: 0 });
+    }
+    // New leader (once the race has settled, and not every wobble).
+    const st = r0.standings().filter(r => r.status === 'rolling' || r.status === 'finished');
+    const lead = st[0];
+    if (lead && r0.finishedCount === 0 && r0.runners.length > 1) {
+      if (lead !== mo.cand) { mo.cand = lead; mo.candSince = r0.time; }
+      const now = performance.now();
+      if (lead !== mo.leader && r0.time - mo.candSince > 0.8 && r0.time > 3) {
+        const first = mo.leader === null;
+        mo.leader = lead;
+        if (!first && now - mo.lastLeadBanner > 4000) {
+          mo.lastLeadBanner = now;
+          bc.show('New leader', lead.shape.name, lead.shape.id, 'gold');
+        }
+      }
+    }
+    // Photo finish: the front two will hit the line within a blink of each other.
+    const L = r0.opts.length;
+    if (!mo.photo && !mo.photoDone && r0.finishedCount === 0 && r0.runners.length > 1) {
+      const rolling = r0.runners.filter(r => r.status === 'rolling').sort((a, b) => b.distance - a.distance);
+      const [a, b] = rolling;
+      if (a && b) {
+        const eta = (L - a.distance) / Math.max(0.5, a.speed);
+        const behind = (a.distance - b.distance) / Math.max(0.5, b.speed);
+        if (eta < 0.6 && behind < 0.12) {
+          mo.photo = { a, b, firstAt: null };
+          bc.show('Photo finish', `${a.shape.name} v ${b.shape.name}`, undefined, 'red');
+          scene.env.cheer(1);
+        }
+      }
+    }
+    if (mo.photo) {
+      const { a, b } = mo.photo;
+      if (mo.photo.firstAt === null && (a.status !== 'rolling' || b.status !== 'rolling')) mo.photo.firstAt = r0.time;
+      const settled = (a.status !== 'rolling' && b.status !== 'rolling') || (mo.photo.firstAt !== null && r0.time - mo.photo.firstAt > 0.5) || r0.done;
+      if (settled) { mo.photo = null; mo.photoDone = true; }
+    }
+    slow = mo.photo ? 0.2 : Math.min(1, slow + 0.05);
   }
 
   // ---------- loop ----------
@@ -454,10 +582,11 @@ async function main() {
       }
     }
     if (replay) {
-      replay.t += dt * replay.rate;
-      if (replay.t >= replay.to) endReplay();
+      const seg = replay.segs[replay.i];
+      replay.t += dt * seg.rate;
+      if (replay.t >= seg.t1) nextSegment();
     } else if (running && race && !race.done) {
-      acc += dt * speed;
+      acc += dt * speed * slow;
       let n = 0;
       while (acc >= race.opts.dt && n < 2000) {
         race.step();
@@ -474,6 +603,7 @@ async function main() {
         } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); }
         else if (e.kind === 'finish') { if (e.place === 1) sound.cheer(true); scene.env.cheer(e.place === 1 ? 1 : 0.6); }
       }
+      watchMoments(events);
       commentator.update(events, now);
     }
     if (running && race?.done && !ended) {
@@ -485,11 +615,15 @@ async function main() {
       announce();
       commentator.end(now);
       scorePick(race);
-      $('replayBtn').hidden = !race.runners.some(r => r.status === 'finished');
+      $('replayBtn').hidden = rec.times.length < 2;
       onEnd?.(race);
     }
     commentator.flush(now);
     scene.sync();
+    if (race) {
+      const idx = replay ? idxOf() : null;
+      bc.update(false, pick, idx ? r => (rec.pose(idx.get(r)!, replay!.t)?.p[0] ?? 0) - r.startX : undefined);
+    }
     renderBoard();
     scene.render();
     requestAnimationFrame(frame);
