@@ -7,7 +7,7 @@
 import type RAPIER_NS from '@dimforge/rapier3d-compat';
 import type { CountryShape } from './types.ts';
 import { slabInertia } from './geometry.ts';
-import { buildCourse, type Course, type CourseId } from './course.ts';
+import { buildCourse, moverPose, type Course, type CourseId, type Mover } from './course.ts';
 
 type R = typeof RAPIER_NS;
 
@@ -37,6 +37,8 @@ export interface RaceOptions {
   course: CourseId;
   /** Seed for courses with random pieces (cobbles). */
   courseSeed: number;
+  /** Blocks for a custom course (see BLOCKS). */
+  customSpec: string;
   arena: Arena;
   /** Scale every country by its real size (relative to the others in the race). */
   realSize: boolean;
@@ -56,6 +58,7 @@ export const DEFAULTS: RaceOptions = {
   freezeFinished: false,
   course: 'plain',
   courseSeed: 1,
+  customSpec: '',
   arena: 'lanes',
   realSize: false,
 };
@@ -145,6 +148,9 @@ export class Race {
   private floor: number;
   private gravity: { x: number; y: number };
   private byCollider = new Map<number, Runner>();
+  /** Kinematic bodies for the course's moving parts. */
+  private movers: { m: Mover; body: RAPIER_NS.RigidBody }[] = [];
+  private zMid = 0;
   /** Track span across the lanes, for drawing. */
   zMin = 0;
   zMax = 0;
@@ -186,7 +192,8 @@ export class Race {
     const width = this.zMax - this.zMin + 4;
     const zMid = (this.zMin + this.zMax) / 2;
 
-    this.course = buildCourse(o.course, o.length, o.courseSeed);
+    this.course = buildCourse(o.course, o.length, o.courseSeed, o.customSpec);
+    this.zMid = zMid;
     this.floor = Infinity;
     for (const p of this.course.pieces) {
       let desc: RAPIER_NS.ColliderDesc;
@@ -202,7 +209,35 @@ export class Race {
       this.world.createCollider(desc.setFriction(o.friction).setRestitution(o.restitution).setCollisionGroups(GROUND_GROUPS));
     }
 
+    for (const m of this.course.movers) this.addMover(m, width);
+
     shapes.forEach((shape, lane) => this.addRunner(shape, lane, startAngles?.[lane] ?? 0, scales[lane], xs[lane], zs[lane]));
+  }
+
+  /** A wheel or a wall, moved by the clock: it pushes countries, nothing pushes it. */
+  private addMover(m: Mover, width: number) {
+    const { R } = this;
+    const o = this.opts;
+    const p = moverPose(m, 0);
+    const body = this.world.createRigidBody(
+      R.RigidBodyDesc.kinematicPositionBased().setTranslation(p.x, p.y, this.zMid).setRotation({ x: 0, y: 0, z: Math.sin(p.a / 2), w: Math.cos(p.a / 2) }),
+    );
+    const mk = (d: RAPIER_NS.ColliderDesc) =>
+      this.world.createCollider(d.setFriction(o.friction).setRestitution(m.kind === 'wheel' ? 0.25 : o.restitution).setCollisionGroups(GROUND_GROUPS), body);
+    if (m.kind === 'wheel') {
+      // Hub along z, and paddles out to the rim.
+      const s45 = Math.SQRT1_2;
+      mk(R.ColliderDesc.cylinder(width / 2, 0.22).setRotation({ x: s45, y: 0, z: 0, w: s45 }));
+      for (let i = 0; i < m.blades; i++) {
+        const a = (i / m.blades) * Math.PI * 2;
+        mk(R.ColliderDesc.cuboid(m.r / 2, 0.06, width / 2)
+          .setTranslation(Math.cos(a) * m.r / 2, Math.sin(a) * m.r / 2, 0)
+          .setRotation({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) }));
+      }
+    } else {
+      mk(R.ColliderDesc.cuboid(0.15, m.h / 2, width / 2));
+    }
+    this.movers.push({ m, body });
   }
 
   private addRunner(shape: CountryShape, lane: number, angle: number, k: number, x0: number, z0: number) {
@@ -272,6 +307,11 @@ export class Race {
 
   step() {
     const o = this.opts;
+    for (const { m, body } of this.movers) {
+      const p = moverPose(m, this.time + o.dt);
+      body.setNextKinematicTranslation({ x: p.x, y: p.y, z: this.zMid });
+      body.setNextKinematicRotation({ x: 0, y: 0, z: Math.sin(p.a / 2), w: Math.cos(p.a / 2) });
+    }
     this.world.step();
     this.time += o.dt;
     const shared = o.arena === 'shared';
@@ -315,7 +355,8 @@ export class Race {
         const t = this.touching(r, true);
         if (t && t.status === 'rolling') { r.still = 0; r.markTime = Math.max(r.markTime, this.time - PROGRESS_WINDOW / 2); }
       }
-      if (r.still >= STILL_TIME || this.time - r.markTime > PROGRESS_WINDOW) {
+      // Waiting at a wall for it to drop isn't stuck: give moving courses longer.
+      if (r.still >= (this.movers.length ? 3.5 : STILL_TIME) || this.time - r.markTime > PROGRESS_WINDOW) {
         r.status = this.isLyingFlat(r) ? 'toppled' : 'stopped';
         r.stopTime = this.time;
         r.body.setLinvel({ x: 0, y: 0, z: 0 }, false);

@@ -7,10 +7,26 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { Environment, type Weather } from './environment.ts';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Race, Runner } from '../physics/race.ts';
 import type { CountryShape } from '../physics/types.ts';
 import { restRanges, type Pt } from '../physics/geometry.ts';
 import { flagTexture } from './flags.ts';
+import { moverPose, type Mover } from '../physics/course.ts';
+
+/** Yellow and black hazard stripes. */
+function hazardTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#ffcc1a'; ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = '#16181c';
+  for (let i = -128; i < 256; i += 48) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 24, 0); ctx.lineTo(i + 24 + 128, 128); ctx.lineTo(i + 128, 128); ctx.fill(); }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
 
 export type CameraMode = 'chase' | 'overview' | 'orbit' | 'finish' | 'side' | 'heli';
 
@@ -29,6 +45,40 @@ interface Piece {
 export interface Pose { p: [number, number, number]; q: [number, number, number, number] }
 
 const SIDE = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55 });
+
+/** What the countries are cut from: changes the look (the physics comes from grip and bounce). */
+export type Look = 'wood' | 'rubber' | 'steel' | 'ice';
+export const LOOKS: { id: Look; name: string; friction: number; restitution: number; blurb: string }[] = [
+  { id: 'wood', name: 'Wood', friction: 0.8, restitution: 0.05, blurb: 'Plywood cut-outs. The classic.' },
+  { id: 'rubber', name: 'Rubber', friction: 1.3, restitution: 0.45, blurb: 'Grippy and bouncy. Corners bounce instead of thud.' },
+  { id: 'steel', name: 'Steel', friction: 0.45, restitution: 0.2, blurb: 'Slick plate steel. Slides where wood would grip.' },
+  { id: 'ice', name: 'Ice', friction: 0.15, restitution: 0.05, blurb: 'Ice on asphalt. More skating than rolling.' },
+];
+let envMap: THREE.Texture | null = null;
+function lookMaterials(look: Look, renderer: THREE.WebGLRenderer): { side: THREE.MeshStandardMaterial; face: () => THREE.MeshStandardMaterial } {
+  if (look === 'steel' && !envMap) {
+    // A simple studio reflection so the steel reads as metal.
+    const pm = new THREE.PMREMGenerator(renderer);
+    envMap = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    pm.dispose();
+  }
+  switch (look) {
+    case 'rubber':
+      return { side: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.95 }), face: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }) };
+    case 'steel':
+      return {
+        side: new THREE.MeshStandardMaterial({ color: 0x9ba2ac, metalness: 1, roughness: 0.38, envMap, envMapIntensity: 0.45 }),
+        face: () => new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.4, roughness: 0.35, envMap, envMapIntensity: 0.35 }),
+      };
+    case 'ice':
+      return {
+        side: new THREE.MeshStandardMaterial({ color: 0xcdeeff, roughness: 0.05, transparent: true, opacity: 0.7, emissive: 0x16324a, emissiveIntensity: 0.3 }),
+        face: () => new THREE.MeshStandardMaterial({ color: 0xe6f6ff, roughness: 0.06, transparent: true, opacity: 0.82 }),
+      };
+    default:
+      return { side: SIDE, face: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }) };
+  }
+}
 
 /** Flag on the faces, white cut edges, like a wooden cut-out. */
 function countryGeometry(shape: CountryShape, thickness: number): THREE.ExtrudeGeometry {
@@ -170,6 +220,11 @@ export class HillScene {
   private lastFrame = performance.now();
   /** Low graphics: no glow, fewer trees and people, lower resolution. */
   lite = false;
+  /** What the countries look like they're made of. */
+  look: Look = 'wood';
+  /** The course's moving parts, and the clock they run on (replays set it). */
+  private moverMeshes: { m: Mover; obj: THREE.Object3D }[] = [];
+  moverTime: number | null = null;
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -324,6 +379,52 @@ export class HillScene {
     finish.rotation.x = -Math.PI / 2;
     finish.position.set(length, course.surfaceAt(length) + 0.003, zMid);
     this.track.add(finish);
+    // Moving parts: paddle wheels and pop-up walls.
+    this.moverMeshes = [];
+    const hz = hazardTexture();
+    for (const m of course.movers) {
+      const g = new THREE.Group();
+      if (m.kind === 'wheel') {
+        const hubMat = new THREE.MeshStandardMaterial({ color: 0x5c636e, metalness: 0.6, roughness: 0.4 });
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, W, 16), hubMat);
+        hub.rotation.x = Math.PI / 2;
+        g.add(hub);
+        const bladeMat = new THREE.MeshStandardMaterial({ color: 0xffb21a, roughness: 0.55 });
+        for (let i = 0; i < m.blades; i++) {
+          const a = (i / m.blades) * Math.PI * 2;
+          const b = new THREE.Mesh(new THREE.BoxGeometry(m.r, 0.12, W), bladeMat);
+          b.position.set(Math.cos(a) * m.r / 2, Math.sin(a) * m.r / 2, 0);
+          b.rotation.z = a;
+          b.castShadow = true;
+          g.add(b);
+        }
+        // Posts holding the axle, either side of the track.
+        const postMat = new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.7 });
+        for (const z of [-W / 2 - 0.3, W / 2 + 0.3]) {
+          const gy = course.surfaceAt(m.x);
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, m.y + 0.15 - gy, 0.3), postMat);
+          post.position.set(m.x, (m.y + 0.15 + gy) / 2, zMid + z);
+          post.castShadow = true;
+          this.track.add(post);
+        }
+      } else {
+        const t = hz.clone(); t.repeat.set(W / 1.5, 0.6); t.needsUpdate = true;
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.3, m.h, W), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        g.add(wall);
+        // The slot it rises out of.
+        const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.42, W), new THREE.MeshBasicMaterial({ color: 0x0c0d10 }));
+        slot.rotation.x = -Math.PI / 2;
+        slot.position.set(m.x, m.y + 0.004, zMid);
+        this.track.add(slot);
+      }
+      g.position.z = zMid;
+      this.track.add(g);
+      this.moverMeshes.push({ m, obj: g });
+    }
+    this.placeMovers(0);
+
     this.env.lite = this.lite;
     this.env.build(race, W, zMid);
     this.applyWeather();
@@ -386,13 +487,14 @@ export class HillScene {
     this.hill.rotation.z = (-race.opts.slopeDeg * Math.PI) / 180;
     this.buildTrack(race);
 
+    const mats = lookMaterials(this.look, this.renderer);
     for (const r of race.runners) {
       const key = `${r.shape.id}:${race.opts.thickness}`;
       let geo = this.geoCache.get(key);
       if (!geo) { geo = countryGeometry(r.shape, race.opts.thickness); this.geoCache.set(key, geo); }
-      const face = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+      const face = mats.face();
       flagTexture(r.shape.id).then(t => { face.map = t; face.needsUpdate = true; });
-      const mesh = new THREE.Mesh(geo, [face, SIDE]);
+      const mesh = new THREE.Mesh(geo, [face, mats.side]);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.scale.setScalar(r.scale);
@@ -412,10 +514,20 @@ export class HillScene {
     this.sync(true);
   }
 
+  private placeMovers(t: number) {
+    for (const { m, obj } of this.moverMeshes) {
+      const p = moverPose(m, t);
+      obj.position.x = p.x;
+      obj.position.y = p.y;
+      obj.rotation.z = p.a;
+    }
+  }
+
   /** Copy body poses onto meshes and move the camera. */
   sync(snap = false) {
     const race = this.race;
     if (!race) return;
+    if (this.moverMeshes.length) this.placeMovers(this.moverTime ?? race.time);
     if (this.cutNext) { snap = true; this.cutNext = false; }
     // Chase the front of the race that's still racing; once the winner is home the
     // rest may be hundreds of metres back. Fall back to anyone (finished, replays).

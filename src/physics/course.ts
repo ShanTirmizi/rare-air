@@ -7,7 +7,8 @@
 
 export type CourseId =
   | 'plain' | 'bumps' | 'cobbles' | 'stairs' | 'jump' | 'hump' | 'gauntlet'
-  | 'moguls' | 'rollers' | 'washboard' | 'cliff' | 'skijump' | 'potholes' | 'chaos';
+  | 'moguls' | 'rollers' | 'washboard' | 'cliff' | 'skijump' | 'potholes' | 'chaos'
+  | 'paddles' | 'popups' | 'custom';
 
 export const COURSES: { id: CourseId; name: string; blurb: string }[] = [
   { id: 'plain', name: 'Plain hill', blurb: 'Just the slope. Pure rollability.' },
@@ -24,7 +25,51 @@ export const COURSES: { id: CourseId; name: string; blurb: string }[] = [
   { id: 'skijump', name: 'Ski jump', blurb: 'A big launch ramp over a 5 m hole. Fly or fall.' },
   { id: 'potholes', name: 'Potholes', blurb: 'Holes all the way down. Small countries fit in them.' },
   { id: 'chaos', name: 'Chaos', blurb: 'A random mix of everything. New random tilts deals a new hill.' },
+  { id: 'paddles', name: 'Paddle wheels', blurb: 'Giant wheels spin over the track. Get swatted at the right moment and you fly.' },
+  { id: 'popups', name: 'Pop-up walls', blurb: 'Walls shoot up out of the hill on a timer. Arrive at the wrong moment and it launches you.' },
+  { id: 'custom', name: 'Build your own…', blurb: 'Stack up blocks to make your own hill. Share the link.' },
 ];
+
+/** Blocks for the course builder: a code, a name, and how much hill it takes up (m). */
+export const BLOCKS: { code: string; name: string; len: number; icon: string }[] = [
+  { code: 'f', name: 'Flat', len: 8, icon: '▁▁' },
+  { code: 'b', name: 'Speed bumps', len: 12, icon: '◠◠' },
+  { code: 'c', name: 'Cobbles', len: 10, icon: '∴∴' },
+  { code: 'w', name: 'Washboard', len: 10, icon: '〰' },
+  { code: 'm', name: 'Moguls', len: 12, icon: '⌒◠' },
+  { code: 'h', name: 'Hump', len: 12, icon: '⌒' },
+  { code: 's', name: 'Steps down', len: 9, icon: '▔▁' },
+  { code: 'd', name: 'Cliff', len: 4, icon: '▔╲' },
+  { code: 'p', name: 'Pothole', len: 6, icon: '▁ ▁' },
+  { code: 'k', name: 'Kicker and gap', len: 9, icon: '◢ ' },
+  { code: 'j', name: 'Ski jump', len: 16, icon: '◢  ▁' },
+  { code: 'W', name: 'Paddle wheel', len: 10, icon: '✣' },
+  { code: 'P', name: 'Pop-up wall', len: 8, icon: '▮' },
+];
+/** The hill a custom course needs: a run-up, the blocks, and a few metres to the line. */
+export function customLength(spec: string): number {
+  return 4 + [...spec].reduce((s, c) => s + (BLOCKS.find(b => b.code === c)?.len ?? 0), 0) + 3;
+}
+
+/**
+ * Moving parts, driven by the race clock (so a race replays exactly). A wheel
+ * spins its paddles about a hub across the track; a wall rises out of the
+ * ground and drops back on a timer.
+ */
+export type Mover =
+  | { kind: 'wheel'; x: number; y: number; r: number; blades: number; spin: number; phase: number }
+  | { kind: 'wall'; x: number; y: number; h: number; period: number; phase: number };
+
+/** Where a mover is at time t: its centre (x, y) and turn (rad) in the race frame. */
+export function moverPose(m: Mover, t: number): { x: number; y: number; a: number } {
+  if (m.kind === 'wheel') return { x: m.x, y: m.y, a: m.phase + m.spin * t };
+  // Down for half the cycle, a quick rise, up, a quick drop.
+  const u = (((t / m.period + m.phase) % 1) + 1) % 1;
+  const ease = (v: number) => v * v * (3 - 2 * v);
+  const up = u < 0.5 ? 0 : u < 0.58 ? ease((u - 0.5) / 0.08) : u < 0.9 ? 1 : 1 - ease((u - 0.9) / 0.1);
+  // Hidden: top 5 cm under the ground. Up: standing h tall.
+  return { x: m.x, y: m.y - m.h / 2 - 0.05 + up * (m.h + 0.05), a: 0 };
+}
 
 /** A box spanning the track: x from x0 to x1, top at y. Ground and steps. */
 export interface SlabPiece { kind: 'slab'; x0: number; x1: number; top: number }
@@ -41,6 +86,7 @@ export interface Course {
   surfaceAt(x: number): number;
   /** Is there a hole here? (x ranges with no ground.) */
   gaps: [number, number][];
+  movers: Mover[];
 }
 
 function mulberry32(a: number) {
@@ -68,9 +114,10 @@ function bump(x: number, w: number, h: number, y0 = 0, n = 10): ProfilePiece {
   return { kind: 'profile', pts };
 }
 
-export function buildCourse(id: CourseId, length: number, seed = 1): Course {
+export function buildCourse(id: CourseId, length: number, seed = 1, spec = ''): Course {
   const pieces: Piece[] = [];
   const gaps: [number, number][] = [];
+  const movers: Mover[] = [];
   const START = -40; // ground runs well behind the start (grids in the shared lane start back there)
   const END = length + 60;
 
@@ -174,6 +221,52 @@ export function buildCourse(id: CourseId, length: number, seed = 1): Course {
       addGround(x0, END, 0);
       break;
     }
+    case 'paddles': {
+      addGround(START, END, 0);
+      const xs: number[] = [];
+      for (let x = Math.min(10, length * 0.3); x < length - 3; x += 18) xs.push(x);
+      // They swat whatever's passing on down the hill (a wheel spinning the other way
+      // turned out to be a wall nobody gets past).
+      xs.forEach((x, i) => movers.push({ kind: 'wheel', x, y: 2.15, r: 1.55, blades: 4, spin: 3.2, phase: i * 0.7 }));
+      break;
+    }
+    case 'popups': {
+      addGround(START, END, 0);
+      let i = 0;
+      for (let x = Math.min(8, length * 0.25); x < length - 2; x += 12, i++) {
+        movers.push({ kind: 'wall', x, y: 0, h: 0.8, period: 3.2, phase: (i * 0.37) % 1 });
+      }
+      break;
+    }
+    case 'custom': {
+      // Blocks laid end to end from x = 4, on a ground that only ever steps down.
+      let x = 4, y = 0, x0 = START, n = 0;
+      const flush = (to: number) => { addGround(x0, to, y); x0 = to; };
+      const rnd = mulberry32(seed * 31 + 7);
+      for (const c of spec) {
+        const b = BLOCKS.find(k => k.code === c);
+        if (!b) continue;
+        const a = x, e = x + b.len;
+        switch (c) {
+          case 'b': for (let u = a + 2; u < e - 1; u += 4) pieces.push(bump(u, 0.45, 0.16, y)); break;
+          case 'c': for (let u = a + 0.5; u < e - 0.4; u += 0.7 + rnd() * 0.9) pieces.push(bump(u, 0.18 + rnd() * 0.12, 0.05 + rnd() * 0.06, y, 6)); break;
+          case 'w': for (let u = a + 0.4; u < e - 0.3; u += 0.6) pieces.push(bump(u, 0.26, 0.045, y, 4)); break;
+          case 'm': for (let u = a + 1.5; u < e - 1.5; u += 2.5 + rnd() * 3) { const w = 0.5 + rnd() * 1.2; pieces.push(bump(u, w, Math.min(w * 0.45, 0.12 + rnd() * 0.45), y, 12)); } break;
+          case 'h': pieces.push(bump((a + e) / 2, 4, 0.7, y, 16)); break;
+          case 's': for (let i = 0; i < 3; i++) { flush(a + 1.5 + i * 3); y -= 0.3; } break;
+          case 'd': flush(a + 2); y -= 1.5; break;
+          case 'p': flush(a + 2.4); hole(a + 2.4, a + 3.6); x0 = a + 3.6; break;
+          case 'k': { const lip = a + 3.2; wedge(a + 1, lip, y, 0.42); flush(lip); hole(lip, lip + 2.4); x0 = lip + 2.4; break; }
+          case 'j': { const lip = a + 6; wedge(a + 1, lip, y, 0.9); flush(lip); hole(lip, lip + 5); x0 = lip + 5; y -= 1.2; break; }
+          case 'W': movers.push({ kind: 'wheel', x: (a + e) / 2, y: y + 2.15, r: 1.55, blades: 4, spin: 3.2, phase: n * 0.7 }); n++; break;
+          case 'P': movers.push({ kind: 'wall', x: (a + e) / 2, y, h: 0.8, period: 3.2, phase: (n * 0.37) % 1 }); n++; break;
+          default: break;
+        }
+        x = e;
+      }
+      flush(END);
+      break;
+    }
     case 'chaos': {
       // Segments of 15–30 m, each a random feature, on a ground that only ever steps down.
       let x = 6, y = 0, x0 = START;
@@ -220,5 +313,5 @@ export function buildCourse(id: CourseId, length: number, seed = 1): Course {
     const y = groundAt(x);
     return y > -5 ? y : groundAt(Math.max(START, Math.min(x, END - 0.01)));
   };
-  return { id, pieces, groundAt, surfaceAt, gaps };
+  return { id, pieces, groundAt, surfaceAt, gaps, movers };
 }

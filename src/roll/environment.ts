@@ -463,7 +463,8 @@ export class Environment {
       g.add(banner);
       this.group.add(g);
     };
-    gantry(L, 'FINISH', 4.6);
+    // A few metres past the line, so its posts stay out of the photo-finish camera.
+    gantry(L + 3.5, 'FINISH', 4.6);
 
     // ---- stands and crowd on the far side: at the start, the finish, and every so often between
     const stands: [number, number][] = [[-14, 4], [L - 26, L + 14]];

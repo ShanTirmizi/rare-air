@@ -1,9 +1,9 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
 import { Race, DEFAULTS, REAL_MIN, REAL_MAX, type Mode, type Arena, type Runner } from '../physics/race.ts';
-import { COURSES, type CourseId } from '../physics/course.ts';
+import { COURSES, BLOCKS, customLength, buildCourse, type CourseId } from '../physics/course.ts';
 import type { CountryShape, RankingFile } from '../physics/types.ts';
-import { HillScene, type CameraMode, type Pose } from './scene.ts';
+import { HillScene, LOOKS, type CameraMode, type Pose, type Look } from './scene.ts';
 import { WEATHERS, type Weather } from './environment.ts';
 import { flagUrl } from './flags.ts';
 import { Commentator, spoken, ordinal, type Line } from './commentary.ts';
@@ -11,6 +11,7 @@ import { RollSound, type VoiceKind } from './sound.ts';
 import { aiVoiceSupported } from './voice.ts';
 import { rollLive, type PickStats } from './live.ts';
 import { Broadcast } from './broadcast.ts';
+import { ClipRecorder, type ClipCard } from './clip.ts';
 import { loadStats, saveStats, recordRace, hillKey, preRaceLine, winChances, oddsText, pickPoints, titleFor, TITLES, seasonName, F1 } from './stats.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -44,6 +45,8 @@ interface Setup {
   grid?: number[];
   /** Looks only; free roll folds its grip into friction. */
   weather?: Weather;
+  customSpec?: string;
+  look?: Look;
 }
 
 interface Settings {
@@ -61,6 +64,9 @@ interface Settings {
   arena: Arena;
   realSize: boolean;
   weather: Weather;
+  /** Blocks of a home-made course. */
+  customSpec: string;
+  look: Look;
 }
 
 const state: Settings = {
@@ -78,6 +84,8 @@ const state: Settings = {
   arena: 'lanes',
   realSize: false,
   weather: 'sun',
+  customSpec: 'fbhkWsPj',
+  look: 'wood',
 };
 let game: Game = 'free';
 
@@ -100,6 +108,10 @@ function readHash() {
   if (p.get('z') === '1') state.realSize = true;
   const w = p.get('w');
   if (w && WEATHERS.some(x => x.id === w)) state.weather = w as Weather;
+  const mt = p.get('mt');
+  if (mt && LOOKS.some(l => l.id === mt)) state.look = mt as Look;
+  const ct = p.get('ct');
+  if (ct) state.customSpec = [...ct].filter(c => BLOCKS.some(b => b.code === c)).slice(0, 30).join('');
   const g = p.get('g');
   if (g === 'daily' || g === 'cup' || g === 'ko') game = g;
 }
@@ -122,6 +134,8 @@ function writeHash() {
   if (state.arena === 'shared') p.set('a', '1');
   if (state.realSize) p.set('z', '1');
   if (state.weather !== 'sun') p.set('w', state.weather);
+  if (state.course === 'custom') p.set('ct', state.customSpec);
+  if (state.look !== 'wood') p.set('mt', state.look);
   history.replaceState(null, '', '#' + p.toString());
 }
 
@@ -276,7 +290,10 @@ async function main() {
     const angles = lineup.map(() => (state.start === 'random' ? rng() * Math.PI * 2 : 0));
     const grid = shuffle(lineup.map((_, i) => i), mulberry32(state.seed * 31 + 7));
     return {
-      lineup, slopeDeg: state.slopeDeg, length: state.length, course: state.course, courseSeed: state.seed,
+      lineup, slopeDeg: state.slopeDeg, course: state.course, courseSeed: state.seed,
+      length: state.course === 'custom' ? customLength(state.customSpec) : state.length,
+      customSpec: state.course === 'custom' ? state.customSpec : undefined,
+      look: state.look,
       arena: state.arena, realSize: state.realSize, mode: state.mode, push: state.push,
       thickness: state.thickness, restitution: state.restitution, angles, grid,
       // Rain and snow make the hill slippery (free roll only).
@@ -289,7 +306,7 @@ async function main() {
     return new Race(RAPIER, s.lineup.map(id => byId.get(id)!), {
       slopeDeg: s.slopeDeg, length: s.length, thickness: s.thickness, friction: s.friction,
       restitution: s.restitution, mode: s.mode, push: s.push, maxTime: Math.max(60, s.length * 0.4),
-      course: s.course, courseSeed: s.courseSeed, arena: s.arena, realSize: s.realSize,
+      course: s.course, courseSeed: s.courseSeed, arena: s.arena, realSize: s.realSize, customSpec: s.customSpec ?? '',
       freezeFinished: headless,
     }, s.angles, s.grid);
   }
@@ -309,6 +326,7 @@ async function main() {
     setup = s;
     race = makeRace(s);
     scene.setWeather(s.weather ?? 'sun');
+    scene.look = s.look ?? 'wood';
     scene.setRace(race);
     running = false;
     countdown = 0;
@@ -330,6 +348,8 @@ async function main() {
     setCaption('');
     clearTicker();
     $('replayBtn').hidden = true;
+    $('clipBtn').hidden = true;
+    if (clip.active) { void clip.stop(); $('clipBtn').textContent = '🎬 Save clip'; $('clipBtn').classList.remove('rec'); }
     commentator.begin(race, null);
     paintPicks();
     renderBoard(true);
@@ -542,7 +562,49 @@ async function main() {
     $('replayBadge').hidden = true;
     onReplayEnd?.();
   }
-  let onReplayEnd: (() => void) | null = null;
+  let onReplayEnd: (() => void) | null = () => { if (clip.active) clipOutro = performance.now() + 2400; };
+
+  // ---------- clips: record the highlights as a video ----------
+  const clip = new ClipRecorder();
+  let clipOutro = 0;
+  function clipCard(): ClipCard {
+    const st = race!.standings();
+    const fin = st.filter(r => r.status === 'finished');
+    return {
+      title: fin.length ? `${fin[0].shape.name} wins!` : 'Nobody made it down',
+      rows: st.slice(0, 3).map(r => ({
+        flag: flagUrl(r.shape.id), name: r.shape.name,
+        note: r.status === 'finished' ? `${r.finishTime!.toFixed(2)} s` : `${Math.max(0, r.best).toFixed(1)} m`,
+      })),
+    };
+  }
+  function startClip() {
+    if (!race || clip.active || !ClipRecorder.supported) return;
+    clip.preload(race.runners.map(r => flagUrl(r.shape.id)));
+    endReplay();
+    startReplay();
+    clip.start(scene.renderer.domElement);
+    $('clipBtn').textContent = '● Recording…';
+    $('clipBtn').classList.add('rec');
+  }
+  async function finishClip() {
+    clipOutro = 0;
+    const blob = await clip.stop();
+    $('clipBtn').textContent = '🎬 Save clip';
+    $('clipBtn').classList.remove('rec');
+    if (!blob) return;
+    const name = `roll-call-${today()}.${clip.ext}`;
+    const file = new File([blob], name, { type: blob.type });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Roll Call' }).catch(() => {});
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
 
   // ---------- big moments: banners, slow motion, highlights ----------
   function watchMoments(events: ReturnType<Race['drain']>) {
@@ -680,9 +742,11 @@ async function main() {
         if (news.streak && news.streak.n >= 3) commentator.extra(`That's ${news.streak.n} wins in a row for ${nameOf(news.streak.id)}. Dynasty.`, 'hype', now, 7);
       }
       $('replayBtn').hidden = rec.times.length < 2;
+      $('clipBtn').hidden = rec.times.length < 2 || !ClipRecorder.supported;
       onEnd?.(race);
     }
     commentator.flush(now);
+    scene.moverTime = replay ? replay.t : null;
     scene.sync();
     if (race) {
       const idx = replay ? idxOf() : null;
@@ -690,6 +754,11 @@ async function main() {
     }
     renderBoard();
     scene.render();
+    if (clip.active) {
+      if (replay) clip.frame(scene.renderer.domElement, replay.segs[replay.i]?.label ?? '');
+      else if (performance.now() < clipOutro && race) clip.frame(scene.renderer.domElement, '', clipCard());
+      else void finishClip();
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -812,6 +881,8 @@ async function main() {
   slider('thick', 'thickness', v => `${Math.round(v * 100)} cm`);
   slider('fric', 'friction', v => v.toFixed(2));
   slider('bounce', 'restitution', v => v.toFixed(2));
+  const lookHint = () => { $('lookHint').textContent = LOOKS.find(l => l.id === state.look)!.blurb; };
+  lookHint();
   const len = $<HTMLSelectElement>('length');
   len.value = String(state.length);
   len.onchange = () => { state.length = +len.value; rebuildForGame(); };
@@ -820,7 +891,61 @@ async function main() {
   courseSel.value = state.course;
   const courseHint = () => { $('courseHint').textContent = COURSES.find(c => c.id === state.course)!.blurb; };
   courseHint();
-  courseSel.onchange = () => { state.course = courseSel.value as CourseId; courseHint(); build(); };
+  courseSel.onchange = () => { state.course = courseSel.value as CourseId; courseHint(); paintBuilder(); build(); };
+
+  // ---------- course builder ----------
+  const palette = $('blockPalette'), seqEl = $('blockSeq');
+  palette.innerHTML = BLOCKS.map(b => `<button data-code="${b.code}" title="${b.name}, ${b.len} m"><i>${b.icon}</i>${b.name}</button>`).join('');
+  palette.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
+    b.onclick = () => { if (state.customSpec.length < 30) { state.customSpec += b.dataset.code; paintBuilder(); build(); } };
+  });
+  $('builderClear').onclick = () => { state.customSpec = 'f'; paintBuilder(); build(); };
+  $('builderRandom').onclick = () => {
+    const n = 5 + Math.floor(Math.random() * 6);
+    state.customSpec = Array.from({ length: n }, () => BLOCKS[1 + Math.floor(Math.random() * (BLOCKS.length - 1))].code).join('');
+    paintBuilder(); build();
+  };
+  function paintBuilder() {
+    const on = game === 'free' && state.course === 'custom';
+    $('builder').style.display = on ? '' : 'none';
+    len.disabled = on;
+    if (!on) { [...len.options].filter(o => o.value === 'custom').forEach(o => o.remove()); len.value = String(state.length); return; }
+    const L = customLength(state.customSpec);
+    if (![...len.options].some(o => o.value === 'custom')) len.add(new Option('', 'custom'));
+    len.options[len.options.length - 1].textContent = `${L} m (from your blocks)`;
+    len.value = 'custom';
+    seqEl.innerHTML = [...state.customSpec].map((c, i) => {
+      const b = BLOCKS.find(k => k.code === c)!;
+      return `<button data-i="${i}" title="Remove ${b.name}"><i>${b.icon}</i>${b.name}<span>×</span></button>`;
+    }).join('') || '<p class="hint">Add some blocks.</p>';
+    seqEl.querySelectorAll<HTMLButtonElement>('button').forEach(b => {
+      b.onclick = () => { const i = +b.dataset.i!; state.customSpec = state.customSpec.slice(0, i) + state.customSpec.slice(i + 1); paintBuilder(); build(); };
+    });
+    // The hill's profile, side on.
+    const c = buildCourse('custom', L, state.seed, state.customSpec);
+    const W = 280, H = 60;
+    let lo = 0;
+    for (let x = 0; x <= L; x += 0.5) lo = Math.min(lo, c.groundAt(x) > -5 ? c.groundAt(x) : lo);
+    const sy = (y: number) => 14 + ((0 - y) / Math.max(1.5, -lo + 0.6)) * (H - 26);
+    const sx = (x: number) => (x / L) * W;
+    let d = '', pen = false;
+    for (let x = 0; x <= L; x += L / 400) {
+      const g = c.groundAt(x);
+      if (g < -5) { pen = false; continue; }
+      let y = g;
+      for (const p of c.pieces) if (p.kind === 'profile') {
+        const xs = p.pts.map(q => q[0]);
+        if (x >= Math.min(...xs) && x <= Math.max(...xs)) y = Math.max(y, ...p.pts.filter(q => Math.abs(q[0] - x) < L / 300 + 0.3).map(q => q[1]));
+      }
+      d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`;
+      pen = true;
+    }
+    const movers = c.movers.map(m => m.kind === 'wheel'
+      ? `<circle cx="${sx(m.x)}" cy="${sy(m.y)}" r="5" class="wheel"/>`
+      : `<rect x="${sx(m.x) - 1.5}" y="${sy(m.y) - 7}" width="3" height="7" class="wall"/>`).join('');
+    $('profileSvg').innerHTML = `<path d="${d}" class="ground"/>${movers}<line x1="${W - 1}" x2="${W - 1}" y1="0" y2="${H}" class="fin"/>`;
+  }
+  paintBuilder();
   const weatherSel = $<HTMLSelectElement>('weather');
   weatherSel.innerHTML = WEATHERS.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
   weatherSel.value = state.weather;
@@ -850,6 +975,19 @@ async function main() {
   seg('arenaSeg', 'arena', () => state.arena, v => { state.arena = v as Arena; hints(); build(); });
   seg('sizeSeg', 'size', () => (state.realSize ? 'real' : 'same'), v => { state.realSize = v === 'real'; build(); });
   seg('speedSeg', 'speed', () => String(speed), v => { speed = +v; });
+  // Materials: a look, plus the grip and bounce that go with it (still adjustable).
+  seg('lookSeg', 'look', () => state.look, v => {
+    const l = LOOKS.find(x => x.id === v)!;
+    state.look = l.id;
+    state.friction = l.friction;
+    state.restitution = l.restitution;
+    for (const [id, val, fmt] of [['fric', l.friction, (x: number) => x.toFixed(2)], ['bounce', l.restitution, (x: number) => x.toFixed(2)]] as const) {
+      $<HTMLInputElement>(id).value = String(val);
+      $(`${id}Out`).textContent = fmt(val);
+    }
+    lookHint();
+    rebuildForGame();
+  });
   const paintCam = seg('camSeg', 'cam', () => scene.cameraMode, v => { endReplay(); scene.setCameraMode(v as CameraMode); });
   // Graphics: full (glow, crowds, forests) or lite for slower machines.
   let lite = store.get<boolean>('roll:lite', matchMedia('(pointer: coarse)').matches);
@@ -902,6 +1040,7 @@ async function main() {
   toggle('voiceBtn', () => sound.voice, v => { sound.voice = v; sound.save(); if (!v) sound.hush(); else { sound.unlock(); sound.warmVoice(); } paintVoiceSeg(); paintVoiceHint(); });
   $('replayBtn').onclick = () => (replay ? endReplay() : startReplay());
   $('boostBtn').onclick = boost;
+  $('clipBtn').onclick = startClip;
   $('panelBtn').onclick = () => $('panel').classList.toggle('open');
   window.addEventListener('keydown', e => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
@@ -997,6 +1136,7 @@ async function main() {
 
   function switchGame(g: Game) {
     game = g;
+    setTimeout(paintBuilder);
     document.querySelectorAll<HTMLElement>('[data-only]').forEach(el => {
       el.hidden = !el.dataset.only!.split(' ').includes(g);
     });
