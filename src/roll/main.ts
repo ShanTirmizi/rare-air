@@ -268,7 +268,20 @@ async function main() {
   let onEnd: ((race: Race) => void) | null = null;
   /** A highlights reel: segments played back from the recording, each from its own camera. */
   interface Segment { t0: number; t1: number; rate: number; cam: CameraMode; follow?: Runner; focusZ?: number; label: string }
-  let replay: { segs: Segment[]; i: number; t: number; cam: CameraMode } | null = null;
+  let replay: { segs: Segment[]; i: number; t: number; cam: CameraMode; ending?: boolean } | null = null;
+  /** The broadcast wipe: a sweep across the screen that hides a cut (into and out of replays). */
+  let wiping = false;
+  function wipe(then: () => void) {
+    const el = $('wipe');
+    if (wiping) { then(); return; }
+    wiping = true;
+    el.classList.remove('go');
+    void el.offsetWidth;
+    el.classList.add('go');
+    sound.swish();
+    setTimeout(() => { then(); }, 340);
+    setTimeout(() => { el.classList.remove('go'); wiping = false; }, 900);
+  }
   const bc = new Broadcast($('tracker'), $('banner'));
   /** The race's big moments, for banners and the highlights. */
   interface Moment { t: number; kind: 'air' | 'crash' | 'fall'; runner: Runner; other?: Runner | null; value: number }
@@ -370,7 +383,7 @@ async function main() {
     clearTicker();
     $('replayBtn').hidden = true;
     $('clipBtn').hidden = true;
-    if (clip.active) { void clip.stop(); $('clipBtn').innerHTML = `${ICON.clip}Save clip`; $('clipBtn').classList.remove('rec'); }
+    if (clip.active) { void clip.stop(); $('clipBtn').innerHTML = `${ICON.clip}<span class="lbl">Save clip</span>`; $('clipBtn').classList.remove('rec'); }
     commentator.begin(race, null);
     paintPicks();
     renderBoard(true);
@@ -587,7 +600,7 @@ async function main() {
     const st = race.standings();
     scene.startCeremony(st.slice(0, 3));
     document.body.classList.add('ceremony');
-    music?.setMode('podium');
+    music.setMode('podium');
     sound.cheer(true);
     const fin = st.filter(r => r.status === 'finished');
     const win = fin[0];
@@ -627,7 +640,7 @@ async function main() {
     scene.cutNext = true;
     document.body.classList.remove('ceremony');
     $('podiumCard').hidden = true;
-    music?.setMode('finish');
+    music.setMode('finish');
   }
   function raceTitle(): string {
     if (!race) return '';
@@ -642,6 +655,10 @@ async function main() {
   function startReplay() {
     if (!race || !rec.times.length) return;
     endCeremony();
+    wipe(beginReplay);
+  }
+  function beginReplay() {
+    if (!race || !rec.times.length) return;
     const segs = highlightSegments();
     replay = { segs, i: -1, t: 0, cam: scene.cameraMode };
     const idx = idxOf();
@@ -655,7 +672,11 @@ async function main() {
     if (!replay) return;
     replay.i++;
     const seg = replay.segs[replay.i];
-    if (!seg) { endReplay(); return; }
+    if (!seg) {
+      replay.i--;
+      if (!replay.ending) { replay.ending = true; if (clip.active) endReplay(); else wipe(endReplay); }
+      return;
+    }
     replay.t = seg.t0;
     scene.finishFocus = seg.focusZ ?? null;
     scene.setCameraMode(seg.cam);
@@ -694,15 +715,15 @@ async function main() {
     if (!race || clip.active || !ClipRecorder.supported) return;
     clip.preload(race.runners.map(r => flagUrl(r.shape.id)));
     endReplay();
-    startReplay();
+    beginReplay();
     clip.start(scene.renderer.domElement);
-    $('clipBtn').innerHTML = `${ICON.rec}Recording…`;
+    $('clipBtn').innerHTML = `${ICON.rec}<span class="lbl">Recording…</span>`;
     $('clipBtn').classList.add('rec');
   }
   async function finishClip() {
     clipOutro = 0;
     const blob = await clip.stop();
-    $('clipBtn').innerHTML = `${ICON.clip}Save clip`;
+    $('clipBtn').innerHTML = `${ICON.clip}<span class="lbl">Save clip</span>`;
     $('clipBtn').classList.remove('rec');
     if (!blob) return;
     const name = `roll-call-${today()}.${clip.ext}`;
@@ -797,13 +818,15 @@ async function main() {
       const litAt = (c: number) => Math.max(0, Math.min(5, Math.floor((lightsTotal - c - 0.25) / 0.5) + 1));
       const before = litAt(countdown);
       countdown -= dt;
+      scene.intro = Math.min(1, 1 - countdown / lightsTotal);
       const after = litAt(countdown);
       if (countdown <= 0) {
         countdown = 0;
         running = true;
         sound.beep(true);
-        music?.sting('go');
-        music?.setMode('race');
+        music.sting('go');
+        scene.env.wave();
+        music.setMode('race');
         haptic(60);
         paintLights(0, true);
         commentator.start(now);
@@ -930,8 +953,9 @@ async function main() {
       if (pre) commentator.extra(pre, 'info', performance.now() / 1000, 5);
       pickable = false;
       lightsTotal = 0.25 + 2.5 + 0.35 + Math.random() * 0.9;
+      scene.intro = 0;
       countdown = lightsTotal;
-      music?.setMode('grid');
+      music.setMode('grid');
       paintLights(0);
       setCaption('');
       onGo?.();
@@ -1304,6 +1328,8 @@ async function main() {
 
   function switchGame(g: Game) {
     game = g;
+    // Knockout rounds come thick and fast: the podium is there on its button instead.
+    autoCeremony = g !== 'ko';
     setTimeout(paintBuilder);
     document.querySelectorAll<HTMLElement>('[data-only]').forEach(el => {
       el.hidden = !el.dataset.only!.split(' ').includes(g);
@@ -1836,16 +1862,17 @@ async function main() {
   $('sfxBtn').innerHTML = ICON.sfx;
   $('voiceBtn').innerHTML = ICON.voice;
   $('musicBtn').innerHTML = ICON.music;
-  $('boostBtn').innerHTML = `${ICON.boost}Boost`;
-  $('podiumBtn').innerHTML = `${ICON.podium}Podium`;
-  $('replayBtn').innerHTML = `${ICON.replay}Highlights`;
-  $('clipBtn').innerHTML = `${ICON.clip}Save clip`;
+  $('boostBtn').innerHTML = `${ICON.boost}<span class="lbl">Boost</span>`;
+  $('podiumBtn').innerHTML = `${ICON.podium}<span class="lbl">Podium</span>`;
+  $('replayBtn').innerHTML = `${ICON.replay}<span class="lbl">Highlights</span>`;
+  $('clipBtn').innerHTML = `${ICON.clip}<span class="lbl">Save clip</span>`;
   updatePlay();
 
   renderChips();
   // Shared links go straight to the race they describe; everyone else gets the title.
   if (location.hash.length > 1) switchGame(game);
   else showTitle();
+  requestAnimationFrame(() => $('boot').classList.add('done'));
 }
 
 function methodHtml(rk: RankingFile | null): string {

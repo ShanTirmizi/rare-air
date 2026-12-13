@@ -150,8 +150,8 @@ export class Fireworks {
   launch(from: THREE.Vector3, col: THREE.Color) {
     this.rockets.push({
       p: from.clone(),
-      v: new THREE.Vector3((Math.random() - 0.5) * 3, 17 + Math.random() * 6, (Math.random() - 0.5) * 3),
-      fuse: 1.1 + Math.random() * 0.5,
+      v: new THREE.Vector3((Math.random() - 0.5) * 3, 12 + Math.random() * 4, (Math.random() - 0.5) * 3),
+      fuse: 0.8 + Math.random() * 0.4,
       col,
     });
   }

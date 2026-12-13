@@ -752,6 +752,11 @@ export class Environment {
   // -------------------------------------------------------------- per frame
   /** The crowd jumps when something happens. 0 = idle, 1 = going wild. */
   cheer(level: number) { this.excite = Math.max(this.excite, Math.min(1, level)); }
+  /** Where the action is (x along the hill): the crowd there jumps as the countries go past. */
+  action: number[] = [];
+  private waveAt = -1;
+  /** A Mexican wave that runs down the stands. */
+  wave() { this.waveAt = this.time; }
 
   private updateCrowd(dt: number) {
     const c = this.crowd;
@@ -762,13 +767,23 @@ export class Environment {
       const ph = c.phase[i];
       // Everyone fidgets; when excited they jump and some keep jumping.
       const idle = Math.sin(t * 2 + ph) * 0.015;
-      const jump = this.excite * Math.max(0, Math.sin(t * (7 + (ph % 3)) + ph)) * 0.32 * (0.5 + (ph % 1));
+      const x = c.base[i * 3];
+      let near = 0;
+      for (const ax of this.action) { const d = (x - ax) / 5; near = Math.max(near, Math.exp(-d * d)); }
+      const ex = Math.min(1, this.excite + near * 0.9);
+      let jump = ex * Math.max(0, Math.sin(t * (7 + (ph % 3)) + ph)) * 0.32 * (0.5 + (ph % 1));
+      if (this.waveAt >= 0) {
+        // The wave travels 22 m/s from the start; each person rises as it reaches them.
+        const w = (t - this.waveAt) * 22 - (x + 14);
+        if (w > -3 && w < 3) jump = Math.max(jump, Math.cos((w / 3) * Math.PI * 0.5) * 0.42);
+      }
       m.compose(p.set(c.base[i * 3], c.base[i * 3 + 1] + idle + jump, c.base[i * 3 + 2]), this.upright, one);
       c.bodies.setMatrixAt(i, m);
       c.heads.setMatrixAt(i, m);
     }
     c.bodies.instanceMatrix.needsUpdate = true;
     c.heads.instanceMatrix.needsUpdate = true;
+    if (this.waveAt >= 0 && (t - this.waveAt) * 22 > 2000) this.waveAt = -1;
     void dt;
   }
 

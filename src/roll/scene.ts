@@ -263,6 +263,8 @@ export class HillScene {
   private camPos = new THREE.Vector3();
   private geoCache = new Map<string, THREE.ExtrudeGeometry>();
   cameraMode: CameraMode = 'chase';
+  /** 0..1 while the start lights come on: the chase camera cranes down onto the grid. */
+  intro = 1;
   showLabels = true;
   highlight: Runner | null = null;
   /** X-ray: hull, parking edges and centre of mass on every country. */
@@ -367,7 +369,10 @@ export class HillScene {
 
   resize() {
     const w = this.host.clientWidth, h = this.host.clientHeight;
-    this.renderer.setPixelRatio(Math.min(this.lite ? 1 : 2, window.devicePixelRatio));
+    // A pixel budget: retina sharpness on a laptop, but a 5K screen doesn't render 15 million pixels a frame.
+    const budget = this.lite ? 1.6e6 : 4.6e6;
+    const pr = Math.min(this.lite ? 1 : 2, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, w * h)));
+    this.renderer.setPixelRatio(Math.max(0.75, pr));
     this.renderer.setSize(w, h);
     this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.composer.setSize(w, h);
@@ -627,7 +632,8 @@ export class HillScene {
     const front = Math.max(0, ...race.runners.map(r => r.body.translation().x + r.radius));
     const x = front + 1.4, y = race.course.surfaceAt(x), hgt = 3.6 + Math.min(3, Math.max(0, ...race.runners.map(r => r.radius)) * 1.2);
     const g = new THREE.Group();
-    const metal = new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.6, roughness: 0.45 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0x9aa3af, metalness: 0.7, roughness: 0.35 });
+    const podMat = new THREE.MeshStandardMaterial({ color: 0x15181d, metalness: 0.3, roughness: 0.5 });
     const upright = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (race.opts.slopeDeg * Math.PI) / 180);
     for (const z of [zMid - W / 2 - 0.4, zMid + W / 2 + 0.4]) {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, hgt + 0.4, 0.18), metal);
@@ -646,7 +652,7 @@ export class HillScene {
     const span = Math.min(W - 1, 3.6);
     for (let i = 0; i < 5; i++) {
       const z = zMid - span / 2 + (span * (i + 0.5)) / 5;
-      const pod = new THREE.Mesh(podGeo, metal);
+      const pod = new THREE.Mesh(podGeo, podMat);
       pod.position.set(x, y + hgt - 0.55, z);
       g.add(pod);
       const mat = new THREE.MeshStandardMaterial({ color: 0x3a0d0d, emissive: 0xff1a12, emissiveIntensity: 0, roughness: 0.3 });
@@ -763,7 +769,7 @@ export class HillScene {
     }
     // A slow crane move around the podium.
     const a = Math.sin(t * 0.13) * 0.42;
-    const R = (9.5 - Math.min(1.5, t * 0.08)) * Math.min(1.7, Math.max(1, 1.15 / this.camera.aspect));
+    const R = (11 - Math.min(1.5, t * 0.08)) * Math.min(1.7, Math.max(1, 1.15 / this.camera.aspect));
     const hgt = 1.4 + Math.sin(t * 0.21) * 0.4;
     const pos = pd.centre.clone().add(new THREE.Vector3(Math.sin(a) * R, hgt, Math.cos(a) * R));
     const look = pd.centre.clone().add(new THREE.Vector3(0, 0.2, 0));
@@ -819,6 +825,11 @@ export class HillScene {
         }
       }
     }
+    // The crowd watches the leaders go past.
+    const xs: number[] = [];
+    for (const [r, p] of this.pieces) if (r.status === 'rolling' && p.mesh.visible) xs.push(p.mesh.position.x);
+    xs.sort((a, b) => b - a);
+    this.env.action = xs.slice(0, 3);
     if (this.podium) { for (const p of this.pieces.values()) p.label.visible = false; return; }
     const front = best.rolling.r ? best.rolling : best.any;
     const f = this.follow && this.cameraMode === 'side' ? this.pieces.get(this.follow) : null;
@@ -881,7 +892,11 @@ export class HillScene {
       // Follow the leader up when a fast hill launches it into the air.
       const up = this.cameraMode === 'chase' ? this.liftS * 0.75 : 0;
       target = this.hill.localToWorld(new THREE.Vector3(fx, race.course.surfaceAt(fx) + 0.3 + up, zMid));
-      pos = target.clone().add(new THREE.Vector3(-0.42 * d, 0.5 * d, 0.78 * d));
+      // During the lights: start high and wide, ease down and round to the racing angle.
+      const k = this.cameraMode === 'chase' ? 1 - this.intro : 0;
+      const e = k * k * (3 - 2 * k);
+      const dd = d * (1 + e * 0.9);
+      pos = target.clone().add(new THREE.Vector3((-0.42 - e * 0.35) * dd, (0.5 + e * 0.35) * dd, (0.78 - e * 0.25) * dd));
     }
     if (this.cameraMode !== 'orbit') {
       // Ease in, but catch up quicker when the action runs away (long, steep hills hit 30 m/s).

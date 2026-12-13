@@ -157,7 +157,7 @@ summary { cursor: pointer; color: var(--muted); font-weight: 700; font-size: 12.
   display: flex; flex-direction: column;
 }
 .board h2 { font-size: 13px; font-weight: 800; font-stretch: 118%; color: var(--text); padding: 0 8px 8px; }
-.board ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; position: relative; flex: none; }
+.board ol { list-style: none; margin: 0; padding: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; position: relative; flex: 0 1 auto; min-height: 0; }
 .board li {
   position: absolute; left: 0; right: 0; height: 38px;
   display: grid; grid-template-columns: 26px 22px 1fr auto; align-items: center; gap: 9px;
@@ -567,9 +567,11 @@ body.title-mode #stage::after { opacity: 1; }
 }
 @media (max-width: 560px) {
   .title { padding: 16px 16px 18px; }
-  .t-modes { gap: 8px; }
-  .t-modes button { min-height: 0; padding: 12px 13px 13px; border-radius: 14px; }
-  .t-modes b, .t-modes .m-daily b { font-size: 19px; }
+  .t-modes { gap: 8px; grid-template-columns: repeat(3, 1fr); }
+  .t-modes button { min-height: 0; padding: 12px 11px 13px; border-radius: 14px; }
+  .t-modes b { font-size: 16px; font-stretch: 110%; }
+  .t-modes .m-daily b { font-size: 22px; }
+  .t-modes .m-n { font-size: 11px; }
   .t-modes small { display: none; }
   .t-modes .m-daily { grid-column: 1 / -1; }
   .t-modes .m-daily small { display: block; }
@@ -612,3 +614,26 @@ body.ceremony .board { transform: translateX(24px); }
 @media (max-width: 820px) { .podium-card { bottom: 80px; left: 16px; right: 16px; width: auto; padding: 16px; } }
 .hud .ghost.mobile-only { display: none; }
 @media (max-width: 820px) { .hud .ghost.mobile-only { display: inline-flex; } }
+
+/* ---------- the broadcast wipe ---------- */
+.wipe { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.wipe i, .wipe b { position: absolute; top: -20%; bottom: -20%; left: 0; width: 140%; transform: translateX(-180%) skewX(-18deg); }
+.wipe i:first-child { background: var(--accent); }
+.wipe i:nth-child(2) { background: linear-gradient(90deg, #0d1524, #17263f); left: 6%; }
+.wipe b {
+  display: grid; place-items: center; width: 100%; left: 0; font-size: clamp(40px, 8vw, 110px); font-weight: 900; font-stretch: 125%;
+  letter-spacing: -0.03em; color: #fff; transform: translateX(-120%); background: none;
+}
+.wipe.go i:first-child { animation: wipe 0.9s cubic-bezier(0.7, 0, 0.3, 1) both; }
+.wipe.go i:nth-child(2) { animation: wipe 0.9s 0.05s cubic-bezier(0.7, 0, 0.3, 1) both; }
+.wipe.go b { animation: wipeword 0.9s 0.05s cubic-bezier(0.7, 0, 0.3, 1) both; }
+@keyframes wipe { 0% { transform: translateX(-180%) skewX(-18deg); } 45%, 55% { transform: translateX(-15%) skewX(-18deg); } 100% { transform: translateX(160%) skewX(-18deg); } }
+@keyframes wipeword { 0% { transform: translateX(-60%); opacity: 0; } 40%, 60% { transform: none; opacity: 1; } 100% { transform: translateX(60%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wipe { display: none; } }
+
+
+/* Narrower screens: the extra controls keep their icons and lose their words. */
+@media (max-width: 1360px) {
+  .hud .ghost .lbl { display: none; }
+  .hud .ghost:has(.lbl) { padding: 0 9px; }
+}
