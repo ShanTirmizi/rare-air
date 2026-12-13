@@ -148,6 +148,7 @@ export class Fireworks {
   }
 
   launch(from: THREE.Vector3, col: THREE.Color) {
+    this.idle = false;
     this.rockets.push({
       p: from.clone(),
       v: new THREE.Vector3((Math.random() - 0.5) * 3, 12 + Math.random() * 4, (Math.random() - 0.5) * 3),
@@ -156,7 +157,10 @@ export class Fireworks {
     });
   }
 
+  private idle = false;
   update(dt: number) {
+    // Nothing in the air: skip the work and the upload.
+    if (this.rockets.length === 0 && this.idle) return;
     const tmp = new THREE.Vector3(), white = new THREE.Color(1, 0.85, 0.6);
     for (const r of this.rockets) {
       r.fuse -= dt;
@@ -187,10 +191,11 @@ export class Fireworks {
       if (k <= 0) this.size[i] = 0;
     }
     for (const n of ['position', 'color', 'size']) (this.geo.getAttribute(n) as THREE.BufferAttribute).needsUpdate = true;
+    this.idle = this.rockets.length === 0 && !this.life.some(l => l > 0);
   }
 
   get busy() { return this.rockets.length > 0 || this.life.some(l => l > 0); }
-  clear() { this.rockets = []; this.life.fill(0); this.size.fill(0); }
+  clear() { this.rockets = []; this.life.fill(0); this.size.fill(0); (this.geo.getAttribute('size') as THREE.BufferAttribute).needsUpdate = true; this.idle = true; }
 }
 
 /** The podium itself, built in world-upright space (the caller places it on the hill). */

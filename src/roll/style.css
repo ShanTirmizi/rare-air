@@ -367,7 +367,7 @@ dialog.cup { height: auto; max-height: 90vh; }
   .ticker .line + .line { display: none; }
   .xray-key { right: 16px; top: 52px; font-size: 10.5px; }
   .bracket { grid-template-columns: repeat(5, 160px); }
-  .hud #xrayBtn, .hud #replayBtn { display: inline-block; }
+  .hud #xrayBtn, .hud #replayBtn { display: inline-flex; }
   /* The panel holds the game modes: keep its button first, where a thumb finds it. */
   #panelBtn { order: -1; background: rgba(255, 216, 74, 0.14); border-color: rgba(255, 216, 74, 0.5); color: var(--accent); }
   .hud { gap: 7px; }
@@ -465,7 +465,7 @@ table.league b { color: var(--accent); }
 .builder .row2 { margin-top: 8px; }
 
 .hud #clipBtn.rec { color: #ff6a5a; border-color: rgba(255, 90, 74, 0.6); }
-@media (max-width: 820px) { .hud #clipBtn { display: inline-block; } }
+@media (max-width: 820px) { .hud #clipBtn { display: inline-flex; } }
 
 /* ---------- start lights ---------- */
 .lights {
@@ -640,3 +640,15 @@ body.ceremony .board { transform: translateX(24px); }
 .podium-card .acts { flex-wrap: wrap; }
 .podium-card .acts .primary { flex: 1 0 100%; order: -1; margin-bottom: 2px; }
 .podium-card .acts .ghost { flex: 1; }
+
+/* Landscape phones: the title has to fit in about 390 px of height. */
+@media (max-height: 560px) and (min-width: 561px) {
+  .title { padding-top: 12px; padding-bottom: 12px; }
+  .t-word { font-size: min(64px, 15vh); }
+  .t-mark { margin-bottom: 10px; }
+  .t-modes { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .t-modes button { min-height: 0; padding: 10px 12px; }
+  .t-modes b, .t-modes .m-daily b { font-size: 18px; }
+  .t-modes small { display: none; }
+  .t-foot { margin-top: 10px; }
+}

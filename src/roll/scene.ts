@@ -280,6 +280,7 @@ export class HillScene {
   follow: Runner | null = null;
   /** Cut (no easing) on the next frame: replays switch angles like TV. */
   cutNext = false;
+  private podiumCut = false;
   private gridBack: number | null = null;
   /** Chase camera state: last target (for following at speed) and smoothed leader height. */
   private lastTarget: THREE.Vector3 | null = null;
@@ -730,7 +731,7 @@ export class HillScene {
     const centre = group.localToWorld(new THREE.Vector3(0, 1.3, 0));
     this.podium = { group, centre, t: 0, winners, spot, colours, nextBlast: 0.6, nextRocket: 1.2 };
     for (const p of this.pieces.values()) p.label.visible = false;
-    this.cutNext = true;
+    this.podiumCut = true;
   }
 
   endCeremony() {
@@ -738,7 +739,14 @@ export class HillScene {
     this.hill.remove(this.podium.group);
     this.podium.group.traverse(o => {
       const m = o as THREE.Mesh;
-      if (m.geometry && !this.podium!.winners.includes(m)) m.geometry.dispose();
+      if (!m.geometry || this.podium!.winners.includes(m)) return;
+      m.geometry.dispose();
+      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+        if (!mat) continue;
+        (mat as THREE.MeshStandardMaterial).map?.dispose();
+        (mat as THREE.MeshStandardMaterial).emissiveMap?.dispose();
+        mat.dispose();
+      }
     });
     this.podium = null;
     this.confetti.clear();
@@ -776,9 +784,10 @@ export class HillScene {
     const hgt = 1.4 + Math.sin(t * 0.21) * 0.4;
     const pos = pd.centre.clone().add(new THREE.Vector3(Math.sin(a) * R, hgt, Math.cos(a) * R));
     const look = pd.centre.clone().add(new THREE.Vector3(0, 0.2, 0));
-    if (this.cutNext) { this.camPos.copy(pos); this.focus.copy(look); this.cutNext = false; }
-    this.camPos.lerp(pos, 0.08);
-    this.focus.lerp(look, 0.08);
+    if (this.podiumCut) { this.camPos.copy(pos); this.focus.copy(look); this.podiumCut = false; }
+    const k = 1 - Math.exp(-dt * 5);
+    this.camPos.lerp(pos, k);
+    this.focus.lerp(look, k);
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.focus);
     const fog = this.scene.fog as THREE.Fog;

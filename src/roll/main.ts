@@ -358,11 +358,12 @@ async function main() {
     race = makeRace(s);
     scene.setWeather(s.weather ?? 'sun');
     scene.look = s.look ?? 'wood';
+    endCeremony();
     scene.setRace(race);
     running = false;
     countdown = 0;
+    scene.intro = 1;
     $('lights').hidden = true;
-    endCeremony();
     lastPick = null;
     $('podiumBtn').hidden = true;
     acc = 0;
@@ -664,12 +665,11 @@ async function main() {
   }
   function endCeremony() {
     clearTimeout(ceremonyTimer);
-    if (!scene.inCeremony) return;
-    scene.endCeremony();
-    scene.cutNext = true;
+    const was = scene.inCeremony || document.body.classList.contains('ceremony');
+    if (scene.inCeremony) { scene.endCeremony(); scene.cutNext = true; }
     document.body.classList.remove('ceremony');
     $('podiumCard').hidden = true;
-    music.setMode('finish');
+    if (was) music.setMode('finish');
   }
   function raceTitle(): string {
     if (!race) return '';
@@ -682,9 +682,10 @@ async function main() {
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && scene.inCeremony) endCeremony(); });
 
   function startReplay() {
-    if (!race || !rec.times.length) return;
+    if (!race || !rec.times.length || replay || wiping) return;
     endCeremony();
-    wipe(beginReplay);
+    const r0 = race, a0 = attract;
+    wipe(() => { if (race === r0 && attract === a0 && !replay) beginReplay(); });
   }
   function beginReplay() {
     if (!race || !rec.times.length) return;
@@ -743,6 +744,7 @@ async function main() {
   function startClip() {
     if (!race || clip.active || !ClipRecorder.supported) return;
     clip.preload(race.runners.map(r => flagUrl(r.shape.id)));
+    endCeremony();
     endReplay();
     beginReplay();
     clip.start(scene.renderer.domElement);
@@ -969,7 +971,7 @@ async function main() {
 
   /** Start (with a countdown), or carry on after a pause. */
   function go() {
-    if (!race || race.runners.length === 0) return;
+    if (!race || race.runners.length === 0 || countdown > 0) return;
     sound.unlock();
     endReplay();
     if (race.done) {
@@ -1265,7 +1267,7 @@ async function main() {
   $('clipBtn').onclick = startClip;
   $('panelBtn').onclick = () => $('panel').classList.toggle('open');
   window.addEventListener('keydown', e => {
-    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+    if (attract || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
     if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
     if (e.key === 'r' && game === 'free') build();
     if (e.key === 'x') $('xrayBtn').click();
@@ -1882,6 +1884,7 @@ async function main() {
   $('homeBtn').onclick = e => { e.preventDefault(); showTitle(); };
   window.addEventListener('keydown', e => {
     if (!attract || e.target instanceof HTMLInputElement) return;
+    if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return;
     const g = ({ '1': 'daily', '2': 'cup', '3': 'ko', '4': 'free', Enter: 'daily' } as Record<string, Game>)[e.key];
     if (g) { e.preventDefault(); leaveTitle(g); }
   });
@@ -1902,8 +1905,11 @@ async function main() {
   // Shared links go straight to the race they describe; everyone else gets the title.
   if (location.hash.length > 1) switchGame(game);
   else showTitle();
-  requestAnimationFrame(() => $('boot').classList.add('done'));
-  setTimeout(() => $('boot').remove(), 1200);
+  const bootEl = document.getElementById('boot');
+  if (bootEl) {
+    requestAnimationFrame(() => bootEl.classList.add('done'));
+    setTimeout(() => bootEl.remove(), 1200);
+  }
 }
 
 function methodHtml(rk: RankingFile | null): string {
