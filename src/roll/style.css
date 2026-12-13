@@ -637,3 +637,6 @@ body.ceremony .board { transform: translateX(24px); }
   .hud .ghost .lbl { display: none; }
   .hud .ghost:has(.lbl) { padding: 0 9px; }
 }
+.podium-card .acts { flex-wrap: wrap; }
+.podium-card .acts .primary { flex: 1 0 100%; order: -1; margin-bottom: 2px; }
+.podium-card .acts .ghost { flex: 1; }

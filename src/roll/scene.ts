@@ -265,6 +265,9 @@ export class HillScene {
   cameraMode: CameraMode = 'chase';
   /** 0..1 while the start lights come on: the chase camera cranes down onto the grid. */
   intro = 1;
+  private shakeAmt = 0;
+  /** A jolt of camera shake (metres), for crashes. */
+  shake(a: number) { this.shakeAmt = Math.max(this.shakeAmt, a); }
   showLabels = true;
   highlight: Runner | null = null;
   /** X-ray: hull, parking edges and centre of mass on every country. */
@@ -947,11 +950,19 @@ export class HillScene {
     this.env.update(dt, this.camera, this.host.clientHeight);
     this.grade.uniforms.time.value = now / 1000;
     if (this.podium) this.updateCeremony(dt);
+    let shook: THREE.Vector3 | null = null;
+    if (this.shakeAmt > 0.002 && this.cameraMode !== 'orbit') {
+      const a = this.shakeAmt;
+      shook = new THREE.Vector3(Math.sin(now * 0.09) * a, Math.sin(now * 0.113 + 1) * a, Math.sin(now * 0.071 + 2) * a * 0.5);
+      this.camera.position.add(shook);
+      this.shakeAmt *= Math.exp(-dt * 9);
+    }
     this.confetti.update(dt, now / 1000);
     this.fireworks.scale = this.host.clientHeight * 0.9;
     this.fireworks.update(dt);
     if (this.lite) this.renderer.render(this.scene, this.camera);
     else this.composer.render(dt);
     this.labels.render(this.scene, this.camera);
+    if (shook) this.camera.position.sub(shook);
   }
 }

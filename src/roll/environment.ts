@@ -752,6 +752,7 @@ export class Environment {
   // -------------------------------------------------------------- per frame
   /** The crowd jumps when something happens. 0 = idle, 1 = going wild. */
   cheer(level: number) { this.excite = Math.max(this.excite, Math.min(1, level)); }
+  get excitement() { return this.excite; }
   /** Where the action is (x along the hill): the crowd there jumps as the countries go past. */
   action: number[] = [];
   private waveAt = -1;

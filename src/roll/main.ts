@@ -15,6 +15,7 @@ import { rollLive, type PickStats } from './live.ts';
 import { Broadcast } from './broadcast.ts';
 import { ClipRecorder, type ClipCard } from './clip.ts';
 import type { MusicMode, MusicSting } from './music.ts';
+import { shareCard } from './sharecard.ts';
 import { loadStats, saveStats, recordRace, hillKey, preRaceLine, winChances, oddsText, pickPoints, titleFor, TITLES, seasonName, F1 } from './stats.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -620,12 +621,40 @@ async function main() {
       <div class="acts">
         ${rec.times.length > 1 ? '<button class="ghost" data-act="hl">Highlights</button>' : ''}
         ${rec.times.length > 1 && ClipRecorder.supported ? '<button class="ghost" data-act="clip">Save clip</button>' : ''}
+        <button class="ghost" data-act="share">Share</button>
         <button class="primary" data-act="done">${game === 'free' ? 'Roll again' : 'Back to the hill'}</button>
       </div>`;
     $('podiumCard').hidden = false;
+    const shareInfo = {
+      kicker: raceTitle(),
+      winner: win.shape.name,
+      rows: st.slice(0, 3).map((r, i) => ({
+        id: r.shape.id, name: r.shape.name,
+        value: r.status === 'finished' ? (i === 0 ? `${r.finishTime!.toFixed(2)} s` : `+${(r.finishTime! - win.finishTime!).toFixed(2)} s`) : `${Math.max(0, r.best).toFixed(1)} m`,
+      })),
+      you: lastPick ? `I backed ${byId.get(lastPick.id)!.name}: ${ordinal(lastPick.place)}${lastPick.pts ? `, +${lastPick.pts} points` : ''}` : undefined,
+    };
     $('podiumCard').querySelectorAll<HTMLButtonElement>('button').forEach(b => {
-      b.onclick = () => {
+      b.onclick = async () => {
         const act = b.dataset.act;
+        if (act === 'share') {
+          b.disabled = true;
+          const blob = await shareCard(shareInfo);
+          b.disabled = false;
+          if (!blob) return;
+          const file = new File([blob], `roll-call-${today()}.png`, { type: 'image/png' });
+          if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+            navigator.share({ files: [file], title: 'Roll Call' }).catch(() => {});
+          } else {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = file.name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+            b.textContent = 'Saved';
+          }
+          return;
+        }
         endCeremony();
         if (act === 'hl') startReplay();
         else if (act === 'clip') startClip();
@@ -854,10 +883,10 @@ async function main() {
       for (const e of events) {
         if (attract) { if (e.kind === 'hit') scene.impact(e.runner, e.strength, e.other); continue; }
         if (e.kind === 'hit') {
-          if (e.other && e.strength > 1) sound.crash(e.strength);
+          if (e.other && e.strength > 1) { sound.crash(e.strength); if (e.strength > 2.5) { scene.shake(Math.min(0.12, e.strength * 0.018)); haptic(20); } }
           else if (speed <= 1) sound.clack(e.strength, e.runner.scale);
           scene.impact(e.runner, e.strength, e.other);
-        } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); }
+        } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); scene.shake(0.05); }
         else if (e.kind === 'finish') { if (e.place === 1) sound.cheer(true); scene.env.cheer(e.place === 1 ? 1 : 0.6); }
       }
       if (!attract) {
@@ -911,6 +940,7 @@ async function main() {
       if (ceremonyWorthy() && autoCeremony) ceremonyTimer = window.setTimeout(startCeremony, 4200);
     }
     if (!attract) commentator.flush(now);
+    sound.crowd(attract ? 0.15 : scene.env.excitement + (running ? 0.25 : 0.1));
     scene.moverTime = replay ? replay.t : null;
     scene.sync();
     if (race) {
@@ -1873,6 +1903,7 @@ async function main() {
   if (location.hash.length > 1) switchGame(game);
   else showTitle();
   requestAnimationFrame(() => $('boot').classList.add('done'));
+  setTimeout(() => $('boot').remove(), 1200);
 }
 
 function methodHtml(rk: RankingFile | null): string {

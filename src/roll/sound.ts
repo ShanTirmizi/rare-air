@@ -39,6 +39,8 @@ export class RollSound {
   musicOn = true;
   private musicMode: MusicMode = 'menu';
   private duckT = 0;
+  private crowdGain: GainNode | null = null;
+  private crowdLevel = 0;
   /** AI voices or the browser's own. AI is the default where it runs well (desktop, WebGPU). */
   voiceKind: VoiceKind = aiVoiceSupported && !matchMedia('(pointer: coarse)').matches ? 'ai' : 'basic';
   readonly neural: NeuralVoice;
@@ -96,6 +98,28 @@ export class RollSound {
     master.gain.value = 0.6;
     master.connect(comp).connect(this.ctx.destination);
     this.out = master;
+    // The crowd: a bed of murmur that swells when something happens.
+    const bed = this.ctx.createBufferSource();
+    const len2 = this.ctx.sampleRate * 3;
+    const nb = this.ctx.createBuffer(2, len2, this.ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = nb.getChannelData(ch);
+      let b0 = 0, b1 = 0;
+      for (let i = 0; i < len2; i++) {
+        // Pinkish noise with a slow wobble, so it sounds like many voices, not hiss.
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99 * b0 + w * 0.06; b1 = 0.96 * b1 + w * 0.1;
+        d[i] = (b0 + b1 + w * 0.05) * (0.8 + 0.2 * Math.sin(i / this.ctx.sampleRate * 2.1 + ch));
+      }
+    }
+    bed.buffer = nb;
+    bed.loop = true;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.6;
+    this.crowdGain = this.ctx.createGain();
+    this.crowdGain.gain.value = 0;
+    bed.connect(bp).connect(this.crowdGain).connect(master);
+    bed.start();
     this.music = new Music(this.ctx, master);
     this.music.setVolume(0.42);
     this.music.setMode(this.musicOn ? this.musicMode : 'off');
@@ -264,6 +288,14 @@ export class RollSound {
    * Read a line out, in the voice for its tone. Only the latest matters. Returns
    * roughly how long it takes to say (s), so the next line waits for it.
    */
+  /** How loud the crowd is, 0..1 (smoothed). */
+  crowd(level: number) {
+    if (!this.crowdGain || !this.ctx) return;
+    const target = this.sfx ? Math.min(1, Math.max(0, level)) : 0;
+    this.crowdLevel += (target - this.crowdLevel) * 0.04;
+    this.crowdGain.gain.setTargetAtTime(this.crowdLevel * 0.22, this.ctx.currentTime, 0.1);
+  }
+
   // ---------------------------------------------------------------- music
   /** Which part of the soundtrack to play (remembered until the first click makes the music). */
   setMusic(mode: MusicMode) {
