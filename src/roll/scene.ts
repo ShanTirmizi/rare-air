@@ -5,31 +5,72 @@ import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRe
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 
 /** The last touch, after tone mapping: a lens vignette, fine grain and a little fringing at the edges. */
-const GRADE = {
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: 0.32 }, grain: { value: 0.035 }, warmth: { value: 0 }, sat: { value: 1.06 } },
-  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+/**
+ * The last pass, everything at once: tone mapping, sRGB, edge smoothing (FXAA),
+ * a touch of lens fringe at the corners, then the grade (saturation, vignette, grain).
+ * One full-screen pass instead of three, and FXAA instead of 4× multisampling,
+ * which on a retina screen cost more than everything else in the frame put together.
+ */
+const FINAL = new THREE.RawShaderMaterial({
+  uniforms: {
+    tDiffuse: { value: null }, toneMappingExposure: { value: 1 }, texel: { value: new THREE.Vector2(1 / 1024, 1 / 768) },
+    fxaa: { value: 1 }, time: { value: 0 }, vig: { value: 0.32 }, grain: { value: 0.035 }, warmth: { value: 0 }, sat: { value: 1.06 },
+  },
+  vertexShader: `
+    precision highp float;
+    uniform mat4 modelViewMatrix; uniform mat4 projectionMatrix;
+    attribute vec3 position; attribute vec2 uv;
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float time; uniform float vig; uniform float grain; uniform float warmth; uniform float sat;
+    precision highp float;
+    uniform sampler2D tDiffuse; uniform vec2 texel;
+    uniform float fxaa; uniform float time; uniform float vig; uniform float grain; uniform float warmth; uniform float sat;
+    #include <tonemapping_pars_fragment>
+    #include <colorspace_pars_fragment>
     varying vec2 vUv;
     float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    vec3 px(vec2 uv) { return sRGBTransferOETF(vec4(ACESFilmicToneMapping(texture2D(tDiffuse, uv).rgb), 1.0)).rgb; }
+    float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
     void main() {
+      vec3 col = px(vUv);
+      if (fxaa > 0.5) {
+        float lM = luma(col);
+        float lNW = luma(px(vUv + vec2(-1.0, -1.0) * texel));
+        float lNE = luma(px(vUv + vec2(1.0, -1.0) * texel));
+        float lSW = luma(px(vUv + vec2(-1.0, 1.0) * texel));
+        float lSE = luma(px(vUv + vec2(1.0, 1.0) * texel));
+        float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+        float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+        // Only on edges: flat areas keep their one sample.
+        if (lMax - lMin > max(0.0312, lMax * 0.125)) {
+          vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+          float red = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+          dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), vec2(-8.0), vec2(8.0)) * texel;
+          vec3 a = 0.5 * (px(vUv - dir / 6.0) + px(vUv + dir / 6.0));
+          vec3 b = a * 0.5 + 0.25 * (px(vUv - dir * 0.5) + px(vUv + dir * 0.5));
+          float lB = luma(b);
+          col = (lB < lMin || lB > lMax) ? a : b;
+        }
+      }
       vec2 c = vUv - 0.5;
       float r2 = dot(c, c);
-      vec2 off = c * r2 * 0.006;
-      vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
-      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      // Lens fringe, only towards the corners where it shows.
+      if (r2 > 0.1) { vec2 off = c * r2 * 0.006; col.r = px(vUv + off).r; col.b = px(vUv - off).b; }
+      float l = luma(col);
       col = mix(vec3(l), col, sat);
       col *= vec3(1.0 + warmth * 0.06, 1.0, 1.0 - warmth * 0.06);
       col *= 1.0 - vig * smoothstep(0.08, 0.62, r2 * 1.6);
       col += (rnd(vUv * 917.0 + fract(time) * 31.0) - 0.5) * grain;
       gl_FragColor = vec4(col, 1.0);
     }`,
-};
+  depthTest: false,
+  depthWrite: false,
+});
 import { Environment, type Weather } from './environment.ts';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Race, Runner } from '../physics/race.ts';
@@ -38,6 +79,33 @@ import { restRanges, type Pt } from '../physics/geometry.ts';
 import { flagTexture } from './flags.ts';
 import { Confetti, Fireworks, buildPodium, flagColours } from './ceremony.ts';
 import { moverPose, type Mover } from '../physics/course.ts';
+
+/**
+ * A painted line that stays smooth however thin it gets on screen. Thinner than a pixel,
+ * a plain strip is hit or missed by pixels at random and crawls as the camera moves;
+ * this one works out how much of each pixel the paint covers and fades instead.
+ * The strip is drawn wider than the paint (pad) so there's always a pixel to fade into.
+ */
+const LINE_PAD = 0.25;
+function paintLine(width: number, length: number, color: number, opacity: number, across: 'x' | 'y') {
+  const half = width / 2;
+  const geo = across === 'x' ? new THREE.PlaneGeometry(width + LINE_PAD * 2, length) : new THREE.PlaneGeometry(length, width + LINE_PAD * 2);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uHalf = { value: half };
+    sh.uniforms.uAxis = { value: across === 'x' ? new THREE.Vector2(1, 0) : new THREE.Vector2(0, 1) };
+    sh.vertexShader = sh.vertexShader
+      .replace('void main() {', 'uniform vec2 uAxis;\nvarying float vAcross;\nvoid main() {\n  vAcross = dot(position.xy, uAxis);');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('void main() {', 'uniform float uHalf;\nvarying float vAcross;\nvoid main() {')
+      .replace('vec4 diffuseColor = vec4( diffuse, opacity );', `vec4 diffuseColor = vec4( diffuse, opacity );
+        float pxw = max(fwidth(vAcross), 1e-5);
+        float hw = max(uHalf, pxw * 0.5);
+        diffuseColor.a *= (1.0 - smoothstep(hw - pxw * 0.5, hw + pxw * 0.5, abs(vAcross))) * (uHalf / hw);`);
+  };
+  mat.customProgramCacheKey = () => 'paintLine';
+  return new THREE.Mesh(geo, mat);
+}
 
 /** Asphalt: fine aggregate speckle over soft blotches, near-white so the weather's track colour tints it. */
 let asphalt: THREE.CanvasTexture | null = null;
@@ -299,7 +367,15 @@ export class HillScene {
   lite = false;
   /** Ultra graphics: adds ambient occlusion. */
   get ultra() { return this.ao.enabled; }
-  set ultra(v: boolean) { this.ao.enabled = v; }
+  set ultra(v: boolean) {
+    if (this.ao.enabled === v) return;
+    this.ao.enabled = v;
+    this.resetScale();
+    // Ultra also gets true multisampling instead of FXAA.
+    for (const rt of [this.composer.renderTarget1, this.composer.renderTarget2]) { rt.samples = v ? 4 : 0; rt.dispose(); }
+    this.grade.uniforms.fxaa.value = v ? 0 : 1;
+    this.applyScale();
+  }
   /** What the countries look like they're made of. */
   look: Look = 'wood';
   /** The course's moving parts, and the clock they run on (replays set it). */
@@ -313,7 +389,8 @@ export class HillScene {
   readonly fireworks = new Fireworks();
 
   constructor(private host: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    // No multisampled canvas: everything goes through the composer, which smooths edges itself.
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -344,8 +421,8 @@ export class HillScene {
     this.hill.add(this.track);
     this.scene.add(this.hill, this.confetti.mesh, this.fireworks.points);
     // A touch of glow on the bright bits (floodlights, sparks, the sun).
-    // Multisampled, half-float: no jagged edges, and room for the bright bits to bloom.
-    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    // Half-float, so the bright bits have room to bloom. Multisampled only on Ultra (FXAA otherwise).
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
     this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     // Contact shadows where the countries touch the hill, and in the crowd and trees.
@@ -358,9 +435,11 @@ export class HillScene {
     this.ao.setSize = (w: number, h: number) => aoSize(Math.ceil(w / 2), Math.ceil(h / 2));
     this.composer.addPass(this.ao);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.5, 1.6);
+    // Glow is soft by nature: a quarter-resolution blur looks the same and costs a quarter.
+    const bloomSize = this.bloom.setSize.bind(this.bloom);
+    this.bloom.setSize = (w: number, h: number) => bloomSize(Math.ceil(w / 2), Math.ceil(h / 2));
     this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
-    this.grade = new ShaderPass(GRADE);
+    this.grade = new ShaderPass(FINAL);
     this.composer.addPass(this.grade);
     // Soft studio reflections for lacquer, steel and the wet track.
     const pm = new THREE.PMREMGenerator(this.renderer);
@@ -375,17 +454,87 @@ export class HillScene {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     // A pixel budget: retina sharpness on a laptop, but a 5K screen doesn't render 15 million pixels a frame.
     const budget = this.lite ? 1.6e6 : 4.6e6;
-    const pr = Math.min(this.lite ? 1 : 2, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, w * h)));
-    this.renderer.setPixelRatio(Math.max(0.75, pr));
-    this.renderer.setSize(w, h);
-    this.composer.setPixelRatio(this.renderer.getPixelRatio());
-    this.composer.setSize(w, h);
+    this.basePr = Math.max(0.75, Math.min(this.lite ? 1 : 2, window.devicePixelRatio, Math.sqrt(budget / Math.max(1, w * h))));
+    // The floor for automatic scaling: never below 1 pixel per CSS pixel on a retina screen.
+    this.minScale = Math.min(1, Math.max(0.6, 1 / this.basePr));
+    this.dynScale = Math.max(this.minScale, Math.min(1, this.dynScale));
+    this.applyScale(w, h);
     this.labels.setSize(w, h);
     this.camera.aspect = w / Math.max(1, h);
     // On wide screens the settings panel covers the left; centre the action in what's left.
     if (w > 820) this.camera.setViewOffset(w, h, -150, 0, w, h);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Resolution the screen allows, before automatic scaling. */
+  private basePr = 1;
+  private minScale = 0.6;
+  /** Automatic resolution scaling: drops when frames are late, creeps back up when there's room. */
+  private dynScale = 1;
+  private intervals: number[] = [];
+  private adaptAt = 0;
+  private vsync = 1000 / 60;
+  private goodWindows = 0;
+  private ceilingUntil = 0;
+  /** How often a climb back up has failed: each time, wait longer before trying again. */
+  private fails = 0;
+  private climbed = false;
+  private lastGood = 1;
+  get renderScale() { return this.dynScale; }
+  /** Start over at full resolution (a new graphics setting deserves a fresh try). */
+  resetScale() {
+    this.dynScale = 1; this.ceilingUntil = 0; this.goodWindows = 0; this.intervals = []; this.fails = 0; this.climbed = false; this.lastGood = 1; this.adaptAt = 0;
+    this.vsync = 1000 / 60;
+  }
+  get pixelRatio() { return this.renderer.getPixelRatio(); }
+
+  private applyScale(w = this.host.clientWidth, h = this.host.clientHeight) {
+    const pr = this.basePr * this.dynScale;
+    this.renderer.setPixelRatio(pr);
+    this.renderer.setSize(w, h);
+    this.composer.setPixelRatio(pr);
+    this.composer.setSize(w, h);
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.grade.uniforms.texel.value.set(1 / Math.max(1, size.x), 1 / Math.max(1, size.y));
+  }
+
+  /** Called once a frame with the time since the last one. */
+  private adapt(ms: number, now: number) {
+    // Stalls (a hidden tab, a shader compiling, a garbage collection) say nothing about steady speed.
+    if (ms > 100 || ms < 2) return;
+    this.intervals.push(ms);
+    if (now < this.adaptAt) return;
+    this.adaptAt = now + 1000;
+    const v = this.intervals.sort((a, b) => a - b);
+    this.intervals = [];
+    if (v.length < 20) return;
+    const p10 = v[Math.floor(v.length * 0.1)];
+    // The display's refresh: the fastest tenth of frames run at it. Only real rates count
+    // (frames come from requestAnimationFrame, which never beats the display).
+    const hz = [165, 144, 120, 100, 90, 75, 60].find(h => Math.abs(1000 / h - p10) < 1000 / h * 0.06);
+    if (hz) this.vsync = Math.min(this.vsync, 1000 / hz);
+    // A frame that misses a refresh shows as a stutter: what matters is how many do.
+    const late = v.filter(x => x > this.vsync * 1.2).length / v.length;
+    const prev = this.dynScale;
+    if (late > 0.1) {
+      // Late frames: drop resolution, and don't go back up past here for a while.
+      this.goodWindows = 0;
+      // A failed climb goes straight back to the last level that held; otherwise step down.
+      if (this.climbed && this.lastGood < prev) { this.fails++; this.dynScale = this.lastGood; }
+      else this.dynScale = Math.max(this.minScale, this.dynScale * 0.85);
+      this.climbed = false;
+      this.ceilingUntil = now + 20000 * 2 ** Math.min(4, this.fails);
+    } else if (late < 0.02) {
+      this.lastGood = this.dynScale;
+      if (++this.goodWindows >= 3 && this.dynScale < 1) {
+        const up = Math.min(1, this.dynScale * 1.08);
+        // After a drop, sit tight for a while: probing straight back up is what makes it see-saw.
+        if (now > this.ceilingUntil) { this.climbed = true; this.dynScale = up; }
+        this.goodWindows = 0;
+      }
+    } else this.goodWindows = 0;
+    if (Math.abs(this.dynScale - prev) > 0.001) this.applyScale();
   }
 
   private laneSpan(race: Race) {
@@ -435,10 +584,7 @@ export class HillScene {
 
     const stripe = (x: number, w: number, color: number, opacity: number) => {
       if (inGap(x)) return;
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, W),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false }),
-      );
+      const m = paintLine(w, W, color, opacity, 'x');
       m.rotation.x = -Math.PI / 2;
       m.position.set(x, course.surfaceAt(x) + 0.002, zMid);
       this.track.add(m);
@@ -464,10 +610,7 @@ export class HillScene {
           if (p.kind !== 'slab') continue;
           const x0 = Math.max(0, p.x0), x1 = Math.min(length, p.x1);
           if (x1 <= x0) continue;
-          const m = new THREE.Mesh(
-            new THREE.PlaneGeometry(x1 - x0, 0.02),
-            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false }),
-          );
+          const m = paintLine(0.02, x1 - x0, 0xffffff, 0.07, 'y');
           m.rotation.x = -Math.PI / 2;
           m.position.set((x0 + x1) / 2, p.top + 0.002, z);
           this.track.add(m);
@@ -556,6 +699,7 @@ export class HillScene {
   setLite(lite: boolean) {
     if (this.lite === lite) return;
     this.lite = lite;
+    this.resetScale();
     this.resize();
     if (this.race) this.setRace(this.race);
   }
@@ -954,8 +1098,10 @@ export class HillScene {
   render() {
     if (this.cameraMode === 'orbit') this.controls.update();
     const now = performance.now();
+    this.adapt(now - this.lastFrame, now);
     const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
+    this.grade.uniforms.toneMappingExposure.value = this.renderer.toneMappingExposure;
     this.env.update(dt, this.camera, this.host.clientHeight);
     this.grade.uniforms.time.value = now / 1000;
     if (this.podium) this.updateCeremony(dt);
@@ -969,8 +1115,9 @@ export class HillScene {
     this.confetti.update(dt, now / 1000);
     this.fireworks.scale = this.host.clientHeight * 0.9;
     this.fireworks.update(dt);
-    if (this.lite) this.renderer.render(this.scene, this.camera);
-    else this.composer.render(dt);
+    // Lite skips the glow and grass, but keeps the grade and the edge smoothing.
+    this.bloom.enabled = !this.lite;
+    this.composer.render(dt);
     this.labels.render(this.scene, this.camera);
     if (shook) this.camera.position.sub(shook);
   }

@@ -1209,8 +1209,8 @@ async function main() {
   const applyGfx = () => { scene.ultra = gfx === 'ultra'; scene.setLite(gfx === 'lite'); };
   applyGfx();
   const GFX_HINT: Record<Gfx, string> = {
-    ultra: 'Adds soft contact shadows. For a strong graphics card.',
-    full: 'Glow, grass, crowds and forests. Switch to Lite if it stutters.',
+    ultra: 'Adds soft contact shadows and sharper edges. For a strong graphics card.',
+    full: 'Glow, grass, crowds and forests. The resolution adjusts itself to stay smooth.',
     lite: 'Fewer trees and people, no grass or glow. Smoother on slower machines.',
   };
   const gfxHint = () => { $('gfxHint').textContent = GFX_HINT[gfx]; };
