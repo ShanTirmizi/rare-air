@@ -60,6 +60,25 @@ const THEMES: Record<Weather, Theme> = {
   },
 };
 
+/** One clock for everything the wind moves (trees, grass, clouds). */
+const WIND = { value: 0 };
+
+/** Bend a material's vertices in the wind: more at the top, a gust that rolls across the valley. */
+function sway(mat: THREE.Material, amount: number, from: number) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uWind = WIND;
+    sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      {
+        vec4 wp = instanceMatrix[3];
+        float hgt = max(0.0, position.y - ${from.toFixed(2)});
+        float gust = 0.6 + 0.4 * sin(uWind * 0.7 + wp.x * 0.05);
+        float bend = hgt * hgt * ${amount.toFixed(3)} * gust;
+        transformed.x += sin(uWind * 1.9 + wp.x * 0.37 + wp.z * 0.23) * bend;
+        transformed.z += cos(uWind * 1.5 + wp.x * 0.19) * bend * 0.6;
+      }`);
+  };
+}
+
 function mulberry32(a: number) {
   return () => {
     a |= 0; a = (a + 0x6d2b79f5) | 0;
@@ -80,8 +99,20 @@ void main() {
 const SKY_FRAG = /* glsl */ `
 uniform vec3 top; uniform vec3 horizon; uniform vec3 below;
 uniform vec3 sunDir; uniform vec3 sunColor; uniform float stars;
+uniform float time; uniform float cloudAmt; uniform vec3 cloudLit; uniform vec3 cloudShade;
 varying vec3 vDir;
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h2(i), h2(i + vec2(1, 0)), u.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+  return v;
+}
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -92,6 +123,15 @@ void main() {
     vec3 q = floor(d * 420.0);
     float st = step(0.9975, hash(q)) * (0.5 + 0.5 * hash(q + 3.1));
     col += vec3(st * stars * 2.2) * smoothstep(0.02, 0.25, h);
+  }
+  if (cloudAmt > 0.0 && h > 0.0) {
+    // A layer of cumulus: project onto a flat sky, drift with the wind, light from the sun side.
+    vec2 uv = d.xz / (h + 0.18) * 1.6 + vec2(time * 0.012, time * 0.004);
+    float n = fbm(uv);
+    float c = smoothstep(0.62 - cloudAmt * 0.32, 0.92, n) * smoothstep(0.0, 0.18, h);
+    float lit = clamp(fbm(uv + normalize(sunDir.xz + 1e-4) * 0.08) - n + 0.55, 0.0, 1.0);
+    vec3 cc = mix(cloudShade, cloudLit, lit) + sunColor * pow(s, 8.0) * 0.5;
+    col = mix(col, cc, c * 0.92);
   }
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -262,6 +302,7 @@ export class Environment {
       uniforms: {
         top: { value: new THREE.Color() }, horizon: { value: new THREE.Color() }, below: { value: new THREE.Color() },
         sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunColor: { value: new THREE.Color() }, stars: { value: 0 },
+        time: WIND, cloudAmt: { value: 0.5 }, cloudLit: { value: new THREE.Color() }, cloudShade: { value: new THREE.Color() },
       },
     });
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), this.skyMat);
@@ -285,6 +326,16 @@ export class Environment {
     // At night the "sun" in the sky is the moon, low over the hill; the light is the floodlights.
     (u.sunDir.value as THREE.Vector3).set(...(this.weather === 'night' ? [0.5, 0.35, -0.6] as [number, number, number] : t.sunDir));
     u.stars.value = t.stars;
+    const clouds: Record<Weather, [number, number, number]> = {
+      sun: [0.45, 0xffffff, 0x9fb2c8], sunset: [0.55, 0xffc69a, 0x6a5a78], night: [0.35, 0x2a3450, 0x0c1220],
+      rain: [1.0, 0x9aa4b0, 0x4e5864], snow: [0.8, 0xf4f8ff, 0xaab8c8],
+    };
+    const [ca, cl, cs] = clouds[this.weather];
+    u.cloudAmt.value = ca;
+    (u.cloudLit.value as THREE.Color).set(cl);
+    (u.cloudShade.value as THREE.Color).set(cs);
+    if (this.grass) this.grass.visible = this.weather !== 'snow';
+    if (this.grassMat) this.grassMat.color.set(this.weather === 'sunset' ? 0xe8d8b0 : this.weather === 'night' ? 0x9aa8c0 : this.weather === 'rain' ? 0xb8c8b0 : 0xffffff);
     const fog = this.scene.fog as THREE.Fog;
     fog.color.set(t.horizon);
     this.scene.background = new THREE.Color(t.horizon);
@@ -417,6 +468,65 @@ export class Environment {
     trunks.count = leaves.count = placed;
     for (const t of [trunks, leaves]) { t.castShadow = !this.lite; t.receiveShadow = true; this.group.add(t); this.trees.push(t); }
     this.leafMat = leaves.material as THREE.MeshStandardMaterial;
+    sway(this.leafMat, 0.012, 1.4);
+
+    // ---- grass: clumps of blades along both sides of the track, swaying
+    this.grass = null;
+    if (!this.lite) {
+      const blades: THREE.BufferGeometry[] = [];
+      for (let b = 0; b < 4; b++) {
+        const hgt = 0.14 + (b % 3) * 0.05, w = 0.03;
+        const g = new THREE.BufferGeometry();
+        // A tapered blade in three segments, leaning a little.
+        const v: number[] = [], c: number[] = [];
+        for (let k = 0; k <= 3; k++) {
+          const f = k / 3, ww = w * (1 - f * 0.92), lean = f * f * 0.06;
+          v.push(-ww, f * hgt, lean, ww, f * hgt, lean);
+          const sh = 0.7 + f * 0.55;
+          c.push(sh, sh, sh, sh, sh, sh);
+        }
+        const idx: number[] = [];
+        for (let k = 0; k < 3; k++) idx.push(k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2);
+        g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+        g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(v.length / 3).fill([0, 1, 0]).flat(), 3));
+        g.setIndex(idx);
+        g.rotateY((b / 4) * Math.PI + rng() * 0.4);
+        g.translate((rng() - 0.5) * 0.12, 0, (rng() - 0.5) * 0.12);
+        blades.push(g);
+      }
+      const clump = mergeGeometries(blades);
+      const gx0 = Math.max(X0, -24), gx1 = Math.min(X1, L + 30);
+      const band = 13;
+      const area = (gx1 - gx0) * band * 2;
+      const n = Math.min(70000, Math.floor(area * 7));
+      const grassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide });
+      sway(grassMat, 0.9, 0.0);
+      const grass = new THREE.InstancedMesh(clump, grassMat, n);
+      const g1 = new THREE.Color(), g2 = new THREE.Color();
+      let gi = 0;
+      for (let tries = 0; gi < n && tries < n * 2; tries++) {
+        const x = gx0 + rng() * (gx1 - gx0);
+        if (inGap(x)) continue;
+        const side = rng() < 0.5;
+        const d = 1.2 + Math.pow(rng(), 1.4) * band;
+        const z = side ? zA - d : zB + d;
+        const sc = 0.7 + rng() * 0.8 + (d > 6 ? 0.4 : 0);
+        p.set(x, H(x, z) - 0.02, z);
+        q.copy(upright).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rng() * 6.28));
+        s.set(sc, sc * (0.7 + rng() * 0.7), sc);
+        m.compose(p, q, s);
+        grass.setMatrixAt(gi, m);
+        const sh = noise(x * 0.07 + 40, z * 0.07);
+        grass.setColorAt(gi, g1.setHSL(0.24 + sh * 0.03 + rng() * 0.02, 0.42 + rng() * 0.12, 0.36 + sh * 0.05).lerp(g2.setHSL(0.15, 0.4, 0.48), rng() * 0.3));
+        gi++;
+      }
+      grass.count = gi;
+      grass.receiveShadow = true;
+      this.group.add(grass);
+      this.grass = grass;
+      this.grassMat = grassMat;
+    }
 
     // ---- ad boards along both edges (not over the holes)
     const adTex = adTexture();
@@ -565,6 +675,8 @@ export class Environment {
   }
 
   private leafMat: THREE.MeshStandardMaterial | null = null;
+  private grass: THREE.InstancedMesh | null = null;
+  private grassMat: THREE.MeshStandardMaterial | null = null;
   /** Turns the hill frame's "up" into the world's (people and trees stand up straight). */
   private upright = new THREE.Quaternion();
 
@@ -662,6 +774,7 @@ export class Environment {
 
   update(dt: number, camera: THREE.Camera, viewH: number) {
     this.time += dt;
+    WIND.value = this.time;
     this.excite = Math.max(0.08, this.excite - dt * 0.18);
     this.sky.position.copy(camera.position);
     this.updateCrowd(dt);

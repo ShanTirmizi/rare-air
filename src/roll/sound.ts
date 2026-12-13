@@ -3,6 +3,7 @@
 // sad trombone for a good roast. The commentators are AI voices (voice.ts) when
 // the browser can run them, else the browser's own speech synthesis.
 import { NeuralVoice, aiVoiceSupported } from './voice.ts';
+import { Music, type MusicMode, type MusicSting } from './music.ts';
 
 export type VoiceKind = 'ai' | 'basic';
 type Tone = 'hype' | 'roast' | 'info' | 'pick';
@@ -33,6 +34,11 @@ export class RollSound {
   private recent: number[] = [];
   sfx = true;
   voice = true;
+  /** The soundtrack (music.ts), made on the first click. */
+  private music: Music | null = null;
+  musicOn = true;
+  private musicMode: MusicMode = 'menu';
+  private duckT = 0;
   /** AI voices or the browser's own. AI is the default where it runs well (desktop, WebGPU). */
   voiceKind: VoiceKind = aiVoiceSupported && !matchMedia('(pointer: coarse)').matches ? 'ai' : 'basic';
   readonly neural: NeuralVoice;
@@ -44,6 +50,7 @@ export class RollSound {
     try {
       this.sfx = localStorage.getItem('roll:sfx') !== '0';
       this.voice = localStorage.getItem('roll:voice') !== '0';
+      this.musicOn = localStorage.getItem('roll:music') !== '0';
       const k = localStorage.getItem('roll:voiceKind');
       if (k === 'ai' || k === 'basic') this.voiceKind = k;
     } catch { /* private mode */ }
@@ -71,6 +78,7 @@ export class RollSound {
     try {
       localStorage.setItem('roll:sfx', this.sfx ? '1' : '0');
       localStorage.setItem('roll:voice', this.voice ? '1' : '0');
+      localStorage.setItem('roll:music', this.musicOn ? '1' : '0');
       localStorage.setItem('roll:voiceKind', this.voiceKind);
     } catch { /* ignore */ }
   }
@@ -88,6 +96,9 @@ export class RollSound {
     master.gain.value = 0.6;
     master.connect(comp).connect(this.ctx.destination);
     this.out = master;
+    this.music = new Music(this.ctx, master);
+    this.music.setVolume(0.42);
+    this.music.setMode(this.musicOn ? this.musicMode : 'off');
     const len = this.ctx.sampleRate * 2;
     this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noise.getChannelData(0);
@@ -184,6 +195,21 @@ export class RollSound {
     this.tone(120, 0, 0.18, { wave: 'square', gain: 0.08 + v * 0.1, to: 60 });
   }
 
+  /** UI: a soft, glassy tick for taps and picks. */
+  tick() {
+    if (!this.ok()) return;
+    this.tone(2400, 0, 0.05, { wave: 'sine', gain: 0.05, to: 1800 });
+    this.tone(1200, 0, 0.04, { wave: 'triangle', gain: 0.025 });
+  }
+
+  /** UI: a rising swish for opening a game or a big moment. */
+  swish(up = true) {
+    if (!this.ok()) return;
+    const g = this.burst(0, 0.35, up ? 900 : 2400, 0.8, 0.12);
+    void g;
+    this.tone(up ? 330 : 660, 0, 0.3, { wave: 'sine', gain: 0.05, to: up ? 660 : 330 });
+  }
+
   beep(final = false) {
     if (!this.ok()) return;
     this.tone(final ? 880 : 440, 0, final ? 0.45 : 0.18, { wave: 'square', gain: 0.09 });
@@ -238,9 +264,29 @@ export class RollSound {
    * Read a line out, in the voice for its tone. Only the latest matters. Returns
    * roughly how long it takes to say (s), so the next line waits for it.
    */
+  // ---------------------------------------------------------------- music
+  /** Which part of the soundtrack to play (remembered until the first click makes the music). */
+  setMusic(mode: MusicMode) {
+    this.musicMode = mode;
+    if (this.music && this.musicOn) this.music.setMode(mode);
+  }
+  sting(kind: MusicSting) { if (this.music && this.musicOn) this.music.sting(kind); }
+  intensity(x: number) { this.music?.setIntensity(x); }
+  setMusicOn(on: boolean) {
+    this.musicOn = on;
+    this.save();
+    this.unlock();
+    this.music?.setMode(on ? this.musicMode : 'off');
+  }
+
   speak(text: string, tone: Tone = 'hype'): number {
     const words = text.split(/\s+/).length;
     if (!this.voice) return Math.max(2, words * 0.17);
+    // Duck the music under the commentators while they talk.
+    const hold = this.aiSpeaking ? 1.3 + words * 0.42 : 0.4 + words * 0.31;
+    this.music?.duck(0.55);
+    clearTimeout(this.duckT);
+    this.duckT = window.setTimeout(() => this.music?.duck(0), hold * 1000);
     const said = speakable(text);
     if (this.aiSpeaking) {
       const v = AI_VOICE[tone];

@@ -6,13 +6,73 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+
+/** The last touch, after tone mapping: a lens vignette, fine grain and a little fringing at the edges. */
+const GRADE = {
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, vig: { value: 0.32 }, grain: { value: 0.035 }, warmth: { value: 0 }, sat: { value: 1.06 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float time; uniform float vig; uniform float grain; uniform float warmth; uniform float sat;
+    varying vec2 vUv;
+    float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec2 c = vUv - 0.5;
+      float r2 = dot(c, c);
+      vec2 off = c * r2 * 0.006;
+      vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(vec3(l), col, sat);
+      col *= vec3(1.0 + warmth * 0.06, 1.0, 1.0 - warmth * 0.06);
+      col *= 1.0 - vig * smoothstep(0.08, 0.62, r2 * 1.6);
+      col += (rnd(vUv * 917.0 + fract(time) * 31.0) - 0.5) * grain;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
 import { Environment, type Weather } from './environment.ts';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Race, Runner } from '../physics/race.ts';
 import type { CountryShape } from '../physics/types.ts';
 import { restRanges, type Pt } from '../physics/geometry.ts';
 import { flagTexture } from './flags.ts';
+import { Confetti, Fireworks, buildPodium, flagColours } from './ceremony.ts';
 import { moverPose, type Mover } from '../physics/course.ts';
+
+/** Asphalt: fine aggregate speckle over soft blotches, near-white so the weather's track colour tints it. */
+let asphalt: THREE.CanvasTexture | null = null;
+function asphaltTexture(): THREE.CanvasTexture {
+  if (asphalt) return asphalt;
+  const N = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(N, N);
+  // Value noise for the blotches, tileable by wrapping the lattice.
+  const L = 8, lat = Array.from({ length: L * L }, () => Math.random());
+  const vn = (x: number, y: number) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+    const at = (i: number, j: number) => lat[((j % L) + L) % L * L + ((i % L) + L) % L];
+    const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    return (at(xi, yi) * (1 - sx) + at(xi + 1, yi) * sx) * (1 - sy) + (at(xi, yi + 1) * (1 - sx) + at(xi + 1, yi + 1) * sx) * sy;
+  };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const blot = vn((x / N) * L, (y / N) * L) * 0.6 + vn((x / N) * L * 2, (y / N) * L * 2) * 0.4;
+    let v = 0.86 + (blot - 0.5) * 0.12;
+    const r = Math.random();
+    if (r < 0.06) v += 0.12 + Math.random() * 0.12; // light stones
+    else if (r < 0.14) v -= 0.1 + Math.random() * 0.08; // dark pits
+    else v += (Math.random() - 0.5) * 0.05;
+    const k = (y * N + x) * 4, b = Math.max(0, Math.min(255, v * 235));
+    img.data[k] = b; img.data[k + 1] = b; img.data[k + 2] = b * 1.01; img.data[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  asphalt = new THREE.CanvasTexture(c);
+  asphalt.colorSpace = THREE.SRGBColorSpace;
+  asphalt.wrapS = asphalt.wrapT = THREE.RepeatWrapping;
+  asphalt.anisotropy = 8;
+  return asphalt;
+}
 
 /** Yellow and black hazard stripes. */
 function hazardTexture(): THREE.CanvasTexture {
@@ -44,7 +104,7 @@ interface Piece {
 /** A pose from a recording, used for replays. */
 export interface Pose { p: [number, number, number]; q: [number, number, number, number] }
 
-const SIDE = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.55 });
+const SIDE = new THREE.MeshStandardMaterial({ color: 0xe9dcc4, roughness: 0.62 });
 
 /** What the countries are cut from: changes the look (the physics comes from grip and bounce). */
 export type Look = 'wood' | 'rubber' | 'steel' | 'ice';
@@ -64,7 +124,7 @@ function lookMaterials(look: Look, renderer: THREE.WebGLRenderer): { side: THREE
   }
   switch (look) {
     case 'rubber':
-      return { side: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.95 }), face: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }) };
+      return { side: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.95 }), face: () => new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.85, sheen: 0.6, sheenRoughness: 0.6 }) };
     case 'steel':
       return {
         side: new THREE.MeshStandardMaterial({ color: 0x9ba2ac, metalness: 1, roughness: 0.38, envMap, envMapIntensity: 0.45 }),
@@ -76,7 +136,8 @@ function lookMaterials(look: Look, renderer: THREE.WebGLRenderer): { side: THREE
         face: () => new THREE.MeshStandardMaterial({ color: 0xe6f6ff, roughness: 0.06, transparent: true, opacity: 0.82 }),
       };
     default:
-      return { side: SIDE, face: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }) };
+      // Painted plywood with a coat of lacquer.
+      return { side: SIDE, face: () => new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.55, clearcoat: 0.7, clearcoatRoughness: 0.18 }) };
   }
 }
 
@@ -104,12 +165,20 @@ function countryGeometry(shape: CountryShape, thickness: number): THREE.ExtrudeG
       return [new THREE.Vector2(0, 0), new THREE.Vector2(1, 0), new THREE.Vector2(1, 1), new THREE.Vector2(0, 1)];
     },
   };
+  // A small chamfer catches the light on every edge. It's cut inward, so the
+  // outline and thickness match the physics exactly.
+  const bv = Math.min(0.012, thickness * 0.15);
   const geo = new THREE.ExtrudeGeometry(outer, {
-    depth: thickness,
-    bevelEnabled: false,
+    depth: thickness - bv * 2,
+    bevelEnabled: true,
+    bevelThickness: bv,
+    bevelSize: bv * 0.8,
+    bevelOffset: -bv * 0.8,
+    bevelSegments: 2,
     curveSegments: 1,
     UVGenerator: uv as unknown as THREE.UVGenerator,
   });
+  geo.translate(0, 0, bv);
   geo.translate(0, 0, -thickness / 2);
   geo.computeVertexNormals();
   return geo;
@@ -215,16 +284,27 @@ export class HillScene {
   readonly env: Environment;
   private composer: EffectComposer;
   private bloom: UnrealBloomPass;
-  private groundMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95 });
+  private ao: GTAOPass;
+  private grade: ShaderPass;
+  private groundMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95, map: asphaltTexture(), bumpMap: asphaltTexture(), bumpScale: 0.6 });
   private cliffMat = new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 });
   private lastFrame = performance.now();
   /** Low graphics: no glow, fewer trees and people, lower resolution. */
   lite = false;
+  /** Ultra graphics: adds ambient occlusion. */
+  get ultra() { return this.ao.enabled; }
+  set ultra(v: boolean) { this.ao.enabled = v; }
   /** What the countries look like they're made of. */
   look: Look = 'wood';
   /** The course's moving parts, and the clock they run on (replays set it). */
   private moverMeshes: { m: Mover; obj: THREE.Object3D }[] = [];
   moverTime: number | null = null;
+  /** The start gantry's red lights (five pairs, F1 style). */
+  private lamps: THREE.MeshStandardMaterial[] = [];
+  /** The podium ceremony, while it's on. */
+  private podium: { group: THREE.Group; centre: THREE.Vector3; t: number; winners: THREE.Mesh[]; spot: THREE.SpotLight; colours: THREE.Color[]; nextBlast: number; nextRocket: number } | null = null;
+  readonly confetti = new Confetti();
+  readonly fireworks = new Fireworks();
 
   constructor(private host: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -256,13 +336,31 @@ export class HillScene {
     this.scene.add(this.sun, this.sun.target);
 
     this.hill.add(this.track);
-    this.scene.add(this.hill);
+    this.scene.add(this.hill, this.confetti.mesh, this.fireworks.points);
     // A touch of glow on the bright bits (floodlights, sparks, the sun).
-    this.composer = new EffectComposer(this.renderer);
+    // Multisampled, half-float: no jagged edges, and room for the bright bits to bloom.
+    const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = new EffectComposer(this.renderer, rt);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.5, 0.86);
+    // Contact shadows where the countries touch the hill, and in the crowd and trees.
+    this.ao = new GTAOPass(this.scene, this.camera, 256, 256);
+    this.ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 12 });
+    this.ao.blendIntensity = 0.85;
+    this.ao.enabled = false;
+    // Half resolution is plenty for soft contact shadows, and costs a quarter.
+    const aoSize = this.ao.setSize.bind(this.ao);
+    this.ao.setSize = (w: number, h: number) => aoSize(Math.ceil(w / 2), Math.ceil(h / 2));
+    this.composer.addPass(this.ao);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.25, 0.5, 1.6);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
+    this.grade = new ShaderPass(GRADE);
+    this.composer.addPass(this.grade);
+    // Soft studio reflections for lacquer, steel and the wet track.
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.22;
+    pm.dispose();
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
   }
@@ -302,7 +400,11 @@ export class HillScene {
       if (p.kind === 'slab') {
         const x0 = Math.max(p.x0, -14), x1 = Math.min(p.x1, length + 48);
         if (x1 <= x0) continue;
-        const box = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 3, W), [cliffMat, cliffMat, groundMat, cliffMat, cliffMat, cliffMat]);
+        const bg = new THREE.BoxGeometry(x1 - x0, 3, W);
+        // Texture in metres (one tile per 3 m), whatever the slab's size.
+        const uv = bg.getAttribute('uv') as THREE.BufferAttribute;
+        for (let i = 8; i < 12; i++) uv.setXY(i, (uv.getX(i) * (x1 - x0) + x0) / 3, (uv.getY(i) * W) / 3);
+        const box = new THREE.Mesh(bg, [cliffMat, cliffMat, groundMat, cliffMat, cliffMat, cliffMat]);
         box.position.set((x0 + x1) / 2, p.top - 1.5, zMid);
         box.receiveShadow = true;
         this.track.add(box);
@@ -432,6 +534,7 @@ export class HillScene {
 
   private applyWeather() {
     this.env.applyWeather(this.sun, this.renderer, { ground: this.groundMat, cliff: this.cliffMat });
+    this.groundMat.color.multiplyScalar(1.6); // the asphalt texture is darker than flat paint
     this.bloom.strength = this.env.bloomStrength;
   }
 
@@ -474,6 +577,7 @@ export class HillScene {
   }
 
   setRace(race: Race) {
+    this.endCeremony();
     for (const p of this.pieces.values()) {
       this.hill.remove(p.mesh);
       this.hill.remove(p.label);
@@ -510,8 +614,55 @@ export class HillScene {
       this.hill.add(label);
       this.pieces.set(r, { mesh, label, tag, xray, verge: 0, dustAt: 0 });
     }
+    this.buildStartLights(race);
     this.focus.set(0, 0, 0);
     this.sync(true);
+  }
+
+  /** A gantry just past the grid with five pairs of red lights. */
+  private buildStartLights(race: Race) {
+    this.lamps = [];
+    const { zMid, width } = this.laneSpan(race);
+    const W = width + 6;
+    const front = Math.max(0, ...race.runners.map(r => r.body.translation().x + r.radius));
+    const x = front + 1.4, y = race.course.surfaceAt(x), hgt = 3.6 + Math.min(3, Math.max(0, ...race.runners.map(r => r.radius)) * 1.2);
+    const g = new THREE.Group();
+    const metal = new THREE.MeshStandardMaterial({ color: 0x23272e, metalness: 0.6, roughness: 0.45 });
+    const upright = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), (race.opts.slopeDeg * Math.PI) / 180);
+    for (const z of [zMid - W / 2 - 0.4, zMid + W / 2 + 0.4]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, hgt + 0.4, 0.18), metal);
+      post.position.set(x, y + (hgt + 0.4) / 2 - 0.2, z);
+      post.quaternion.copy(upright);
+      post.castShadow = true;
+      g.add(post);
+    }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, W + 0.8), metal);
+    beam.position.set(x, y + hgt, zMid);
+    beam.castShadow = true;
+    g.add(beam);
+    // The light pods hang under the beam, facing up the hill at the grid.
+    const podGeo = new THREE.BoxGeometry(0.16, 0.86, 0.36);
+    const lampGeo = new THREE.SphereGeometry(0.12, 16, 12);
+    const span = Math.min(W - 1, 3.6);
+    for (let i = 0; i < 5; i++) {
+      const z = zMid - span / 2 + (span * (i + 0.5)) / 5;
+      const pod = new THREE.Mesh(podGeo, metal);
+      pod.position.set(x, y + hgt - 0.55, z);
+      g.add(pod);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3a0d0d, emissive: 0xff1a12, emissiveIntensity: 0, roughness: 0.3 });
+      for (const dy of [0.18, -0.18]) {
+        const lamp = new THREE.Mesh(lampGeo, dy < 0 ? mat : new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.3 }));
+        lamp.position.set(x - 0.1, y + hgt - 0.55 + dy, z);
+        g.add(lamp);
+      }
+      this.lamps.push(mat);
+    }
+    this.track.add(g);
+  }
+
+  /** How many of the start lights are on (0 = lights out). */
+  setStartLights(n: number) {
+    this.lamps.forEach((m, i) => { m.emissiveIntensity = i < n ? 9 : 0; m.color.set(i < n ? 0xff3a2a : 0x3a0d0d); });
   }
 
   private placeMovers(t: number) {
@@ -521,6 +672,112 @@ export class HillScene {
       obj.position.y = p.y;
       obj.rotation.z = p.a;
     }
+  }
+
+  // ---------------------------------------------------------------- the podium
+  get inCeremony() { return !!this.podium; }
+
+  /** Put the top three on a podium past the finish and start the show. */
+  startCeremony(top: Runner[]) {
+    const race = this.race;
+    if (!race || !top.length) return;
+    this.endCeremony();
+    const { zMid } = this.laneSpan(race);
+    const L = race.opts.length;
+    const x = L + 13;
+    const th = (race.opts.slopeDeg * Math.PI) / 180;
+    const { group, tops } = buildPodium();
+    // Stand level in the world on the run-out, facing the camera's side.
+    group.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), th);
+    // Level on a sloping hill: raise it so the uphill side of the stage clears the ground.
+    group.position.set(x, race.course.surfaceAt(x) + 4.4 * Math.sin(th) + 0.04, zMid);
+    this.hill.add(group);
+    group.updateMatrixWorld(true);
+    const winners: THREE.Mesh[] = [];
+    const colours: THREE.Color[] = [new THREE.Color(0xffd84a), new THREE.Color(0xffffff)];
+    top.slice(0, 3).forEach((r, i) => {
+      const src = this.pieces.get(r)?.mesh;
+      if (!src) return;
+      const m = new THREE.Mesh(src.geometry, src.material);
+      m.castShadow = true;
+      // Each one the same size on the podium, standing on its block.
+      src.geometry.computeBoundingBox();
+      const bb = src.geometry.boundingBox!;
+      const size = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y);
+      const k = (i === 0 ? 1.55 : 1.3) / size;
+      m.scale.setScalar(k);
+      m.position.set(tops[i].x - ((bb.min.x + bb.max.x) / 2) * k, tops[i].y - bb.min.y * k + 0.02, 0.1);
+      m.userData.base = m.position.clone();
+      m.userData.phase = i * 1.7;
+      group.add(m);
+      winners.push(m);
+      const face = (Array.isArray(src.material) ? src.material[0] : src.material) as THREE.MeshStandardMaterial;
+      colours.push(...flagColours(face.map));
+    });
+    const spot = new THREE.SpotLight(0xfff1dc, this.env.weather === 'night' ? 9 : 4, 30, 0.5, 0.7, 1);
+    spot.position.set(-3, 9, 7);
+    spot.target.position.set(0, 1, 0);
+    group.add(spot, spot.target);
+    const centre = group.localToWorld(new THREE.Vector3(0, 1.3, 0));
+    this.podium = { group, centre, t: 0, winners, spot, colours, nextBlast: 0.6, nextRocket: 1.2 };
+    for (const p of this.pieces.values()) p.label.visible = false;
+    this.cutNext = true;
+  }
+
+  endCeremony() {
+    if (!this.podium) return;
+    this.hill.remove(this.podium.group);
+    this.podium.group.traverse(o => {
+      const m = o as THREE.Mesh;
+      if (m.geometry && !this.podium!.winners.includes(m)) m.geometry.dispose();
+    });
+    this.podium = null;
+    this.confetti.clear();
+    this.fireworks.clear();
+  }
+
+  private updateCeremony(dt: number) {
+    const pd = this.podium!;
+    pd.t += dt;
+    const t = pd.t;
+    // The winners turn a little to the crowd, and the winner bounces now and then.
+    pd.winners.forEach((m, i) => {
+      m.rotation.y = Math.sin(t * 0.8 + m.userData.phase) * 0.35;
+      const hop = i === 0 ? Math.max(0, Math.sin(t * 3.2)) * 0.12 * (Math.sin(t * 0.7) > 0.3 ? 1 : 0) : 0;
+      m.position.y = m.userData.base.y + hop;
+    });
+    // Confetti cannons either side, in bursts.
+    if (t > pd.nextBlast) {
+      pd.nextBlast = t + 1.8 + Math.random() * 1.6;
+      for (const side of [-1, 1]) {
+        const at = pd.group.localToWorld(new THREE.Vector3(side * 3.6, 0.2, 1.2));
+        this.confetti.blast(at.x, at.y, at.z, pd.colours, t < 1 ? 260 : 120, 0.7);
+      }
+    }
+    // Fireworks after dark (and at sunset).
+    const w = this.env.weather;
+    if ((w === 'night' || w === 'sunset') && t > pd.nextRocket) {
+      pd.nextRocket = t + 0.5 + Math.random() * 1.1;
+      const at = pd.group.localToWorld(new THREE.Vector3((Math.random() - 0.5) * 14, 0, -6 - Math.random() * 8));
+      this.fireworks.launch(at, pd.colours[2 + Math.floor(Math.random() * Math.max(1, pd.colours.length - 2))] ?? pd.colours[0]);
+    }
+    // A slow crane move around the podium.
+    const a = Math.sin(t * 0.13) * 0.42;
+    const R = (9.5 - Math.min(1.5, t * 0.08)) * Math.min(1.7, Math.max(1, 1.15 / this.camera.aspect));
+    const hgt = 1.4 + Math.sin(t * 0.21) * 0.4;
+    const pos = pd.centre.clone().add(new THREE.Vector3(Math.sin(a) * R, hgt, Math.cos(a) * R));
+    const look = pd.centre.clone().add(new THREE.Vector3(0, 0.2, 0));
+    if (this.cutNext) { this.camPos.copy(pos); this.focus.copy(look); this.cutNext = false; }
+    this.camPos.lerp(pos, 0.08);
+    this.focus.lerp(look, 0.08);
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(this.focus);
+    const fog = this.scene.fog as THREE.Fog;
+    const [fn, ff] = this.env.fogRange;
+    fog.near = fn; fog.far = ff;
+    const lf = this.hill.worldToLocal(pd.centre.clone());
+    this.sun.target.position.copy(this.hill.localToWorld(lf));
+    this.sun.position.copy(this.sun.target.position).add(this.env.sunOffset());
   }
 
   /** Copy body poses onto meshes and move the camera. */
@@ -562,6 +819,7 @@ export class HillScene {
         }
       }
     }
+    if (this.podium) { for (const p of this.pieces.values()) p.label.visible = false; return; }
     const front = best.rolling.r ? best.rolling : best.any;
     const f = this.follow && this.cameraMode === 'side' ? this.pieces.get(this.follow) : null;
     if (f) {
@@ -672,6 +930,11 @@ export class HillScene {
     const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
     this.env.update(dt, this.camera, this.host.clientHeight);
+    this.grade.uniforms.time.value = now / 1000;
+    if (this.podium) this.updateCeremony(dt);
+    this.confetti.update(dt, now / 1000);
+    this.fireworks.scale = this.host.clientHeight * 0.9;
+    this.fireworks.update(dt);
     if (this.lite) this.renderer.render(this.scene, this.camera);
     else this.composer.render(dt);
     this.labels.render(this.scene, this.camera);

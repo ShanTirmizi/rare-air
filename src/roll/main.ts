@@ -1,4 +1,6 @@
 import RAPIER from '@dimforge/rapier3d-compat';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
 import './style.css';
 import { Race, DEFAULTS, REAL_MIN, REAL_MAX, type Mode, type Arena, type Runner } from '../physics/race.ts';
 import { COURSES, BLOCKS, customLength, buildCourse, type CourseId } from '../physics/course.ts';
@@ -12,6 +14,7 @@ import { aiVoiceSupported } from './voice.ts';
 import { rollLive, type PickStats } from './live.ts';
 import { Broadcast } from './broadcast.ts';
 import { ClipRecorder, type ClipCard } from './clip.ts';
+import type { MusicMode, MusicSting } from './music.ts';
 import { loadStats, saveStats, recordRace, hillKey, preRaceLine, winChances, oddsText, pickPoints, titleFor, TITLES, seasonName, F1 } from './stats.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -160,6 +163,20 @@ function shuffle<T>(a: T[], rng: () => number): T[] {
 function flagEmoji(id: string): string {
   return id.toUpperCase().replace(/./g, c => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65));
 }
+/** Line icons for the controls (no emoji: they render differently everywhere). */
+const svg = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg>',
+  clip: svg('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'),
+  rec: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>',
+  sfx: svg('<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'),
+  voice: svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  music: svg('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>'),
+  boost: svg('<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>'),
+  podium: svg('<path d="M8 21V11H3v10M16 21V14h5v7M8 21h8V7H8"/>'),
+  replay: svg('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+};
 const flagImg = (id: string) => { const u = flagUrl(id); return u ? `<img src="${u}" alt="">` : '<i></i>'; };
 
 /** Local calendar date, YYYY-MM-DD (same as Rare Air's daily). */
@@ -330,6 +347,10 @@ async function main() {
     scene.setRace(race);
     running = false;
     countdown = 0;
+    $('lights').hidden = true;
+    endCeremony();
+    lastPick = null;
+    $('podiumBtn').hidden = true;
     acc = 0;
     stepsSinceRec = 0;
     ended = false;
@@ -349,12 +370,12 @@ async function main() {
     clearTicker();
     $('replayBtn').hidden = true;
     $('clipBtn').hidden = true;
-    if (clip.active) { void clip.stop(); $('clipBtn').textContent = '🎬 Save clip'; $('clipBtn').classList.remove('rec'); }
+    if (clip.active) { void clip.stop(); $('clipBtn').innerHTML = `${ICON.clip}Save clip`; $('clipBtn').classList.remove('rec'); }
     commentator.begin(race, null);
     paintPicks();
     renderBoard(true);
     updatePlay();
-    if (game === 'free') writeHash();
+    if (game === 'free' && !attract) writeHash();
     const clamped = race.runners.filter(r => r.scale <= REAL_MIN + 1e-6 || r.scale >= REAL_MAX - 1e-6);
     $('sizeHint').textContent = state.realSize
       ? `Sized by real area against the others${clamped.length ? `. ${clamped.map(r => r.shape.name).join(', ')} ${clamped.length > 1 ? 'are' : 'is'} drawn ${clamped[0].scale <= REAL_MIN + 1e-6 ? 'bigger' : 'smaller'} than true scale so it fits` : ''}.`
@@ -396,6 +417,7 @@ async function main() {
   const rankScore = new Map((rankings?.rows ?? []).map(r => [r.id, r.score]));
   const strength = (s: CountryShape) => rankScore.get(s.id) ?? Math.max(0, 100 - s.mustRollDeg * 2);
   let countRace = true;
+  let lastPick: { id: string; place: number; pts: number } | null = null;
   let boosted = false;
   function paintTips() {
     const p = stats.picks;
@@ -426,6 +448,7 @@ async function main() {
     if (won) { p.right++; p.streak++; p.best = Math.max(p.best, p.streak); } else p.streak = 0;
     saveStats(stats);
     paintTips();
+    lastPick = { id: pick, place, pts };
     if (pts) bc.show(won ? 'You called it' : 'Your pick', `+${pts} points${won && p.streak >= 2 ? ` · ${p.streak} in a row` : ''}`, pick, 'green');
     const after = titleFor(p.points);
     if (after !== before) setTimeout(() => bc.show('Promoted', after, undefined, 'gold'), 2800);
@@ -459,16 +482,51 @@ async function main() {
   // ---------- standings ----------
   let lastBoard = 0;
   const rowsEl = $('rows');
+  /** One row per country, kept between frames so overtakes slide instead of redrawing. */
+  const boardRows = new Map<Runner, { li: HTMLLIElement; at: number; key: string; moved: number }>();
+  let boardRace: Race | null = null;
+  const ROW_H = 40;
   function renderBoard(force = false) {
     const now = performance.now();
     if (!race || (!force && now - lastBoard < 120)) return;
     lastBoard = now;
-    rowsEl.innerHTML = '';
-    race.standings().forEach((r, i) => {
-      const li = document.createElement('li');
+    if (boardRace !== race) { boardRows.clear(); rowsEl.innerHTML = ''; boardRace = race; }
+    const st = race.standings();
+    rowsEl.style.height = `${st.length * ROW_H}px`;
+    st.forEach((r, i) => {
+      let row = boardRows.get(r);
+      if (!row) {
+        const li = document.createElement('li');
+        li.style.transform = `translateY(${i * ROW_H}px)`;
+        li.onclick = () => {
+          const canPick = pickable && race!.time === 0 && !running && countdown === 0;
+          if (canPick) {
+            sound.unlock();
+            sound.tick();
+            pick = pick === r.shape.id ? null : r.shape.id;
+            paintPicks();
+            onPickChange?.();
+          } else {
+            scene.highlight = scene.highlight === r ? null : r;
+          }
+          renderBoard(true);
+        };
+        rowsEl.appendChild(li);
+        row = { li, at: i, key: '', moved: 0 };
+        boardRows.set(r, row);
+      }
+      const li = row.li;
       li.dataset.status = r.status;
-      if (scene.highlight === r) li.classList.add('hi');
-      if (r.shape.id === pick) li.classList.add('picked');
+      li.classList.toggle('hi', scene.highlight === r);
+      li.classList.toggle('picked', r.shape.id === pick);
+      li.classList.toggle('lead', i === 0);
+      if (row.at !== i) {
+        li.classList.toggle('up', i < row.at);
+        li.classList.toggle('down', i > row.at);
+        row.moved = now;
+        row.at = i;
+        li.style.transform = `translateY(${i * ROW_H}px)`;
+      } else if (row.moved && now - row.moved > 1600) { li.classList.remove('up', 'down'); row.moved = 0; }
       const metric =
         r.status === 'finished' ? `${r.finishTime!.toFixed(2)} s`
         : `${Math.max(0, r.distance).toFixed(1)} m`;
@@ -477,21 +535,9 @@ async function main() {
         : r.status === 'fell' ? 'in the gap'
         : r.status === 'rolling' && race!.time > 0 ? `${r.speed.toFixed(1)} m/s` : '';
       const odds = pickable && race!.time === 0 && !running && countdown === 0 && chances.has(r.shape.id);
-      li.innerHTML = `<span class="pos">${i + 1}</span>${flagImg(r.shape.id)}<span class="nm">${r.shape.id === pick ? '★ ' : ''}${esc(r.shape.name)}</span>` +
+      const html = `<span class="pos">${i + 1}</span>${flagImg(r.shape.id)}<span class="nm">${r.shape.id === pick ? '★ ' : ''}${esc(r.shape.name)}</span>` +
         (odds ? `<span class="metric odds">${oddsText(chances.get(r.shape.id)!)}<em>${pickPoints(chances.get(r.shape.id)!, 1, race!.runners.length, false)} pts</em></span>` : `<span class="metric">${metric}<em>${note}</em></span>`);
-      li.onclick = () => {
-        const canPick = pickable && race!.time === 0 && !running && countdown === 0;
-        if (canPick) {
-          sound.unlock();
-          pick = pick === r.shape.id ? null : r.shape.id;
-          paintPicks();
-          onPickChange?.();
-        } else {
-          scene.highlight = scene.highlight === r ? null : r;
-        }
-        renderBoard(true);
-      };
-      rowsEl.appendChild(li);
+      if (html !== row.key) { li.innerHTML = html; row.key = html; }
     });
     $('clock').textContent = `${(replay ? replay.t : race.time).toFixed(2)} s${slow < 1 && !replay ? ' · slow-mo' : ''}`;
     paintBoost();
@@ -528,8 +574,74 @@ async function main() {
     }
     return segs;
   }
+  // ---------- the podium ceremony ----------
+  let ceremonyTimer = 0;
+  /** Set by the game modes: a cup's early rounds don't get a podium (two countries, many matches). */
+  let autoCeremony = true;
+  function ceremonyWorthy() {
+    return !!race && race.done && race.runners.length >= 3 && race.runners.some(r => r.status === 'finished');
+  }
+  function startCeremony() {
+    clearTimeout(ceremonyTimer);
+    if (!race || !ceremonyWorthy() || replay) return;
+    const st = race.standings();
+    scene.startCeremony(st.slice(0, 3));
+    document.body.classList.add('ceremony');
+    music?.setMode('podium');
+    sound.cheer(true);
+    const fin = st.filter(r => r.status === 'finished');
+    const win = fin[0];
+    const row = (r: Runner, i: number) => {
+      const val = r.status === 'finished'
+        ? (i === 0 ? `${r.finishTime!.toFixed(2)} s` : `+${(r.finishTime! - win.finishTime!).toFixed(2)} s`)
+        : `${Math.max(0, r.best).toFixed(1)} m`;
+      return `<li class="p${i + 1}"><b>${i + 1}</b>${flagImg(r.shape.id)}<span>${esc(r.shape.name)}</span><em>${val}</em></li>`;
+    };
+    const you = lastPick && race.runners.some(r => r.shape.id === lastPick!.id)
+      ? `<p class="you">You backed ${esc(byId.get(lastPick.id)!.name)}: ${ordinal(lastPick.place)}${lastPick.pts ? `, +${lastPick.pts} points` : ''}</p>` : '';
+    $('podiumCard').innerHTML = `
+      <p class="kicker">${esc(raceTitle())}</p>
+      <h2>${esc(win.shape.name)} wins</h2>
+      <ol>${st.slice(0, 3).map(row).join('')}</ol>
+      ${you}
+      <div class="acts">
+        ${rec.times.length > 1 ? '<button class="ghost" data-act="hl">Highlights</button>' : ''}
+        ${rec.times.length > 1 && ClipRecorder.supported ? '<button class="ghost" data-act="clip">Save clip</button>' : ''}
+        <button class="primary" data-act="done">${game === 'free' ? 'Roll again' : 'Back to the hill'}</button>
+      </div>`;
+    $('podiumCard').hidden = false;
+    $('podiumCard').querySelectorAll<HTMLButtonElement>('button').forEach(b => {
+      b.onclick = () => {
+        const act = b.dataset.act;
+        endCeremony();
+        if (act === 'hl') startReplay();
+        else if (act === 'clip') startClip();
+        else if (act === 'done' && game === 'free') { build(); go(); }
+      };
+    });
+  }
+  function endCeremony() {
+    clearTimeout(ceremonyTimer);
+    if (!scene.inCeremony) return;
+    scene.endCeremony();
+    scene.cutNext = true;
+    document.body.classList.remove('ceremony');
+    $('podiumCard').hidden = true;
+    music?.setMode('finish');
+  }
+  function raceTitle(): string {
+    if (!race) return '';
+    const c = COURSES.find(c => c.id === race!.opts.course)?.name ?? 'Hill';
+    const w = WEATHERS.find(x => x.id === (setup?.weather ?? 'sun'))!.name;
+    const mode = game === 'daily' ? `Daily #${rollNumber(today())}` : game === 'cup' ? 'World Cup' : game === 'ko' ? 'Knockout' : 'Free roll';
+    return `${mode}, ${c}, ${race.opts.length} m at ${race.opts.slopeDeg}°, ${w.toLowerCase()}`;
+  }
+  $('podiumBtn').onclick = startCeremony;
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && scene.inCeremony) endCeremony(); });
+
   function startReplay() {
     if (!race || !rec.times.length) return;
+    endCeremony();
     const segs = highlightSegments();
     replay = { segs, i: -1, t: 0, cam: scene.cameraMode };
     const idx = idxOf();
@@ -584,13 +696,13 @@ async function main() {
     endReplay();
     startReplay();
     clip.start(scene.renderer.domElement);
-    $('clipBtn').textContent = '● Recording…';
+    $('clipBtn').innerHTML = `${ICON.rec}Recording…`;
     $('clipBtn').classList.add('rec');
   }
   async function finishClip() {
     clipOutro = 0;
     const blob = await clip.stop();
-    $('clipBtn').textContent = '🎬 Save clip';
+    $('clipBtn').innerHTML = `${ICON.clip}Save clip`;
     $('clipBtn').classList.remove('rec');
     if (!blob) return;
     const name = `roll-call-${today()}.${clip.ext}`;
@@ -646,6 +758,7 @@ async function main() {
         if (!first && now - mo.lastLeadBanner > 4000) {
           mo.lastLeadBanner = now;
           bc.show('New leader', lead.shape.name, lead.shape.id, 'gold');
+          music.sting('lead');
         }
       }
     }
@@ -680,20 +793,25 @@ async function main() {
     last = nowMs;
     const now = nowMs / 1000;
     if (countdown > 0) {
-      const before = Math.ceil(countdown / 0.5);
+      // Start lights: one pair on every half second, all five held for a moment nobody can guess, then out.
+      const litAt = (c: number) => Math.max(0, Math.min(5, Math.floor((lightsTotal - c - 0.25) / 0.5) + 1));
+      const before = litAt(countdown);
       countdown -= dt;
-      const after = Math.ceil(countdown / 0.5);
+      const after = litAt(countdown);
       if (countdown <= 0) {
         countdown = 0;
         running = true;
         sound.beep(true);
-        setCaption('<b>ROLL!</b>');
-        setTimeout(() => { if ($('caption').textContent === 'ROLL!') setCaption(''); }, 700);
+        music?.sting('go');
+        music?.setMode('race');
+        haptic(60);
+        paintLights(0, true);
         commentator.start(now);
         updatePlay();
       } else if (after !== before) {
         sound.beep();
-        setCaption(`<b>${after}</b>`);
+        haptic(12);
+        paintLights(after);
       }
     }
     if (replay) {
@@ -711,6 +829,7 @@ async function main() {
       }
       const events = race.drain();
       for (const e of events) {
+        if (attract) { if (e.kind === 'hit') scene.impact(e.runner, e.strength, e.other); continue; }
         if (e.kind === 'hit') {
           if (e.other && e.strength > 1) sound.crash(e.strength);
           else if (speed <= 1) sound.clack(e.strength, e.runner.scale);
@@ -718,8 +837,26 @@ async function main() {
         } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); }
         else if (e.kind === 'finish') { if (e.place === 1) sound.cheer(true); scene.env.cheer(e.place === 1 ? 1 : 0.6); }
       }
-      watchMoments(events);
-      commentator.update(events, now);
+      if (!attract) {
+        watchMoments(events);
+        commentator.update(events, now);
+        // The music follows the race: tighter at the front, hotter near the line.
+        const st = race.standings().filter(r => r.status === 'rolling' || r.status === 'finished');
+        const gap = st.length > 1 ? Math.abs(st[0].distance - st[1].distance) : 20;
+        const near = Math.max(0, Math.min(1, (st[0]?.distance ?? 0) / race.opts.length));
+        sound.intensity(Math.min(1, Math.max(0.15, 1 - gap / 8) * 0.7 + near * 0.35));
+      } else if (race.time > 45) attractRace();
+      if (attract && now * 1000 > attractCut) attractNextCam();
+    }
+    if (attract && running && race?.done && !ended) {
+      ended = true;
+      running = false;
+      const top = race.standings().slice(0, 3);
+      attractT = window.setTimeout(() => {
+        if (!attract || !race) return;
+        if (top.some(r => r.status === 'finished') && top.length >= 3) scene.startCeremony(top);
+        attractT = window.setTimeout(() => { if (attract) attractRace(); }, 8000);
+      }, 1800);
     }
     if (running && race?.done && !ended) {
       ended = true;
@@ -735,7 +872,7 @@ async function main() {
         if (news.record && race.runners.length > 1) {
           const { runner: rr, time, prev } = news.record;
           if (prev) {
-            setTimeout(() => bc.show('Hill record', `${rr.shape.name} · ${time.toFixed(2)} s`, rr.shape.id, 'green'), 1200);
+            setTimeout(() => { bc.show('Hill record', `${rr.shape.name} · ${time.toFixed(2)} s`, rr.shape.id, 'green'); music.sting('record'); }, 1200);
             commentator.extra(`And that's a new record on this hill! ${Name(rr.shape.id)}, ${time.toFixed(2)} seconds, beating ${prev.id === rr.shape.id ? 'its own' : nameOf(prev.id) + "'s"} ${prev.time.toFixed(2)}.`, 'hype', now, 9);
           }
         }
@@ -743,9 +880,14 @@ async function main() {
       }
       $('replayBtn').hidden = rec.times.length < 2;
       $('clipBtn').hidden = rec.times.length < 2 || !ClipRecorder.supported;
+      $('podiumBtn').hidden = !ceremonyWorthy();
       onEnd?.(race);
+      const won = race.runners.some(r => r.status === 'finished');
+      music.sting(won ? 'win' : 'fail');
+      music.setMode('finish');
+      if (ceremonyWorthy() && autoCeremony) ceremonyTimer = window.setTimeout(startCeremony, 4200);
     }
-    commentator.flush(now);
+    if (!attract) commentator.flush(now);
     scene.moverTime = replay ? replay.t : null;
     scene.sync();
     if (race) {
@@ -765,7 +907,7 @@ async function main() {
 
   function updatePlay() {
     const b = $('play');
-    b.textContent = running ? '❚❚' : '▶';
+    b.innerHTML = running ? ICON.pause : ICON.play;
     b.setAttribute('aria-label', running ? 'Pause' : 'Play');
     $('roll').textContent = race && race.time > 0 ? (race.done ? 'Roll again' : running ? 'Rolling…' : 'Keep rolling') : 'Roll!';
     paintPicks();
@@ -787,9 +929,11 @@ async function main() {
       const pre = preRaceLine(stats, race, hillKey(race, setup?.weather ?? 'sun'), nameOf);
       if (pre) commentator.extra(pre, 'info', performance.now() / 1000, 5);
       pickable = false;
-      countdown = 1.5;
-      sound.beep();
-      setCaption('<b>3</b>');
+      lightsTotal = 0.25 + 2.5 + 0.35 + Math.random() * 0.9;
+      countdown = lightsTotal;
+      music?.setMode('grid');
+      paintLights(0);
+      setCaption('');
       onGo?.();
       paintPicks();
       return;
@@ -799,6 +943,20 @@ async function main() {
     updatePlay();
   }
   let onGo: (() => void) | null = null;
+  let lightsTotal = 0;
+  let lightsOff = 0;
+  /** The start lights, on screen and on the gantry. */
+  function paintLights(n: number, out = false) {
+    const el = $('lights');
+    clearTimeout(lightsOff);
+    el.hidden = false;
+    el.classList.toggle('out', out);
+    el.querySelectorAll('i').forEach((l, i) => l.classList.toggle('on', i < n));
+    scene.setStartLights(n);
+    if (out) lightsOff = window.setTimeout(() => { el.hidden = true; }, 900);
+  }
+  function haptic(ms: number) { if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(ms); }
+  const music = { sting: (k: MusicSting) => { if (!attract) sound.sting(k); }, setMode: (m: MusicMode) => { if (!attract) sound.setMusic(m); } };
   let gameRefresh: (() => void) | null = null;
 
   function flashPickHint() {
@@ -989,12 +1147,19 @@ async function main() {
     rebuildForGame();
   });
   const paintCam = seg('camSeg', 'cam', () => scene.cameraMode, v => { endReplay(); scene.setCameraMode(v as CameraMode); });
-  // Graphics: full (glow, crowds, forests) or lite for slower machines.
-  let lite = store.get<boolean>('roll:lite', matchMedia('(pointer: coarse)').matches);
-  scene.setLite(lite);
-  const gfxHint = () => { $('gfxHint').textContent = lite ? 'Fewer trees and people, no glow. Smoother on slower machines.' : 'Everything on. Switch to Lite if it stutters.'; };
+  // Graphics: Ultra (adds ambient occlusion), High (glow, crowds, forests, grass) or Lite for slower machines.
+  type Gfx = 'ultra' | 'full' | 'lite';
+  let gfx = store.get<Gfx>('roll:gfx', store.get<boolean>('roll:lite', matchMedia('(pointer: coarse)').matches) ? 'lite' : 'full');
+  const applyGfx = () => { scene.ultra = gfx === 'ultra'; scene.setLite(gfx === 'lite'); };
+  applyGfx();
+  const GFX_HINT: Record<Gfx, string> = {
+    ultra: 'Adds soft contact shadows. For a strong graphics card.',
+    full: 'Glow, grass, crowds and forests. Switch to Lite if it stutters.',
+    lite: 'Fewer trees and people, no grass or glow. Smoother on slower machines.',
+  };
+  const gfxHint = () => { $('gfxHint').textContent = GFX_HINT[gfx]; };
   gfxHint();
-  seg('gfxSeg', 'gfx', () => (lite ? 'lite' : 'full'), v => { lite = v === 'lite'; store.set('roll:lite', lite); scene.setLite(lite); gfxHint(); });
+  seg('gfxSeg', 'gfx', () => gfx, v => { gfx = v as Gfx; store.set('roll:gfx', gfx); applyGfx(); gfxHint(); });
   hints();
   $('reroll').onclick = () => { state.seed = Math.floor(Math.random() * 1e6); build(); };
 
@@ -1013,6 +1178,9 @@ async function main() {
   toggle('labelsBtn', () => scene.showLabels, v => (scene.showLabels = v));
   toggle('xrayBtn', () => scene.xray, v => { scene.xray = v; $('xrayKey').hidden = !v; });
   toggle('sfxBtn', () => sound.sfx, v => { sound.sfx = v; sound.save(); sound.unlock(); });
+  const paintMusicBtn = () => $('musicBtn').classList.toggle('on', sound.musicOn);
+  $('musicBtn').onclick = () => { sound.setMusicOn(!sound.musicOn); paintMusicBtn(); };
+  paintMusicBtn();
   // Commentary voice: AI voices (downloaded once), the browser's own, or off.
   const paintVoiceBtn = () => $('voiceBtn').classList.toggle('on', sound.voice);
   const paintVoiceHint = () => {
@@ -1562,8 +1730,122 @@ async function main() {
     else { build(); paint(); }
   }
 
+  // ---------- title screen: the menu over a live race ----------
+  let attract = false;
+  let attractT = 0;
+  let attractCut = 0;
+  let attractCam = 0;
+  let userCam: CameraMode = 'chase';
+  const ATTRACT_POOL = [...new Set([...PRESETS.giants, ...PRESETS.g20, 'fr', 'es', 'it', 'jp', 'gb', 'mx', 'eg', 'ng', 'cl', 'no', 'se', 'ua', 'pl', 'tr', 'nz', 'pe'])].filter(id => byId.has(id));
+  function attractRace() {
+    clearTimeout(attractT);
+    const rng = Math.random;
+    const pickOne = <T,>(a: T[]) => a[Math.floor(rng() * a.length)];
+    const lineup = shuffle([...ATTRACT_POOL], rng).slice(0, 7 + Math.floor(rng() * 4));
+    const s: Setup = {
+      lineup, slopeDeg: 24 + Math.round(rng() * 16) / 2, length: pickOne([80, 80, 150]),
+      course: pickOne<CourseId>(['plain', 'bumps', 'hump', 'jump', 'gauntlet', 'paddles', 'popups', 'stairs']),
+      courseSeed: Math.floor(rng() * 1e6), arena: rng() < 0.4 ? 'shared' : 'lanes', realSize: false, mode: 'upright', push: 1.2,
+      thickness: DEFAULTS.thickness, friction: DEFAULTS.friction, restitution: DEFAULTS.restitution,
+      angles: lineup.map(() => rng() * Math.PI * 2),
+      weather: pickOne<Weather>(['sun', 'sunset', 'night', 'sun', 'sunset']),
+    };
+    load(s, { pickable: false, count: false });
+    running = true;
+    attractCam = 0;
+    scene.setCameraMode('heli');
+    scene.cutNext = true;
+    attractCut = performance.now() + 5500;
+  }
+  /** Cut between TV angles, like the coverage between events. */
+  function attractNextCam() {
+    if (!race) return;
+    attractCam++;
+    const cams: CameraMode[] = ['heli', 'chase', 'side', 'chase', 'side'];
+    const cam = cams[attractCam % cams.length];
+    scene.setCameraMode(cam);
+    if (cam === 'side') scene.follow = race.standings().find(r => r.status === 'rolling') ?? null;
+    if (cam === 'side' && !scene.follow) scene.setCameraMode('chase');
+    scene.cutNext = true;
+    attractCut = performance.now() + (cam === 'side' ? 3800 : 5200);
+  }
+  function paintTitle() {
+    const date = today();
+    const num = rollNumber(date);
+    const d = dailySetup(date);
+    const course = COURSES.find(c => c.id === d.setup.course)!;
+    const rec = store.get<DailyRecord | null>(`roll:daily:${date}`, null);
+    const dailyNote = rec
+      ? `Played. You backed ${byId.get(rec.pick)?.name ?? rec.pick}: ${ordinal(rec.place)}.`
+      : `${d.setup.lineup.length} countries on ${course.name.toLowerCase()}. Pick today's winner.`;
+    const nm = cup && !cup.done ? nextMatch(cup) : null;
+    const cupNote = nm ? `${ROUND_NAMES[nm.round]} next${cup!.backed ? `, backing ${byId.get(cup!.backed)?.name ?? ''}` : ''}.` : 'Sixteen nations, one bracket, a trophy.';
+    const p = stats.picks;
+    $('titleModes').innerHTML = `
+      <button data-mode="daily" class="m-daily"><span class="m-n">Daily #${num}</span><b>Today's race</b><small>${esc(dailyNote)}</small><kbd>1</kbd></button>
+      <button data-mode="cup"><span class="m-n">Tournament</span><b>World Cup</b><small>${esc(cupNote)}</small><kbd>2</kbd></button>
+      <button data-mode="ko"><span class="m-n">Survival</span><b>Knockout</b><small>The slowest go out each round. Last one rolling wins.</small><kbd>3</kbd></button>
+      <button data-mode="free"><span class="m-n">Sandbox</span><b>Free roll</b><small>Any countries, any hill, any weather. Or build your own course.</small><kbd>4</kbd></button>`;
+    $('titleModes').querySelectorAll<HTMLButtonElement>('button').forEach(b => {
+      b.onclick = () => leaveTitle(b.dataset.mode as Game);
+      b.onmouseenter = () => sound.tick();
+    });
+    $('titleStats').innerHTML = p.n
+      ? `<b>${esc(titleFor(p.points))}</b><span>${p.points} points</span><span>${p.right} of ${p.n} picks right</span>${p.streak > 1 ? `<span>${p.streak} in a row</span>` : ''}`
+      : `<b>Hill rookie</b><span>Back a country to start earning points</span>`;
+    $('titleSound').textContent = sound.musicOn ? 'Sound on' : 'Sound off';
+  }
+  function showTitle() {
+    endReplay();
+    endCeremony();
+    userCam = scene.cameraMode === 'heli' || scene.cameraMode === 'side' ? userCam : scene.cameraMode;
+    attract = true;
+    document.body.classList.add('title-mode');
+    $('panel').classList.remove('open');
+    paintTitle();
+    $('title').hidden = false;
+    sound.hush();
+    sound.setMusic('menu');
+    attractRace();
+  }
+  function leaveTitle(g: Game) {
+    sound.unlock();
+    sound.swish();
+    attract = false;
+    clearTimeout(attractT);
+    scene.endCeremony();
+    document.body.classList.remove('title-mode');
+    $('title').hidden = true;
+    scene.setCameraMode(userCam);
+    paintCam();
+    sound.setMusic('menu');
+    switchGame(g);
+  }
+  $('titleSound').onclick = () => { sound.setMusicOn(!sound.musicOn); sound.unlock(); paintTitle(); paintMusicBtn(); };
+  $('titleSeason').onclick = () => { sound.unlock(); $('openSeason').click(); };
+  $('homeBtn').onclick = e => { e.preventDefault(); showTitle(); };
+  window.addEventListener('keydown', e => {
+    if (!attract || e.target instanceof HTMLInputElement) return;
+    const g = ({ '1': 'daily', '2': 'cup', '3': 'ko', '4': 'free', Enter: 'daily' } as Record<string, Game>)[e.key];
+    if (g) { e.preventDefault(); leaveTitle(g); }
+  });
+  // The title's wordmark rolls in letter by letter.
+  $('titleWord').innerHTML = [...'Roll Call'].map((c, i) => c === ' ' ? '<span class="sp"> </span>' : `<span style="--i:${i}">${c}</span>`).join('');
+
+  // Icons on the controls.
+  $('sfxBtn').innerHTML = ICON.sfx;
+  $('voiceBtn').innerHTML = ICON.voice;
+  $('musicBtn').innerHTML = ICON.music;
+  $('boostBtn').innerHTML = `${ICON.boost}Boost`;
+  $('podiumBtn').innerHTML = `${ICON.podium}Podium`;
+  $('replayBtn').innerHTML = `${ICON.replay}Highlights`;
+  $('clipBtn').innerHTML = `${ICON.clip}Save clip`;
+  updatePlay();
+
   renderChips();
-  switchGame(game);
+  // Shared links go straight to the race they describe; everyone else gets the title.
+  if (location.hash.length > 1) switchGame(game);
+  else showTitle();
 }
 
 function methodHtml(rk: RankingFile | null): string {
