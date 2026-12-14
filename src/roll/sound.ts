@@ -85,9 +85,12 @@ export class RollSound {
     } catch { /* ignore */ }
   }
 
+  /** Has audio been started (by a click)? */
+  get started() { return !!this.ctx; }
   /** Call from a click the first time (autoplay rules). */
   unlock() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') void this.ctx.resume(); return; }
+    // Anything but running (suspended, or iOS's 'interrupted' after a call) gets a resume.
+    if (this.ctx) { if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => {}); return; }
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
@@ -138,10 +141,9 @@ export class RollSound {
     vg.gain.value = 1.5;
     hp.connect(pres).connect(vc).connect(vg).connect(this.ctx.destination);
     this.voiceOut = hp;
-    this.warmVoice();
   }
 
-  /** Start fetching the AI voices (once, after the first click). */
+  /** Start fetching the AI voices (once, when the first race starts: it's 160 MB). */
   warmVoice() {
     if (this.voice && this.voiceKind === 'ai' && this.ctx) this.neural.load();
   }

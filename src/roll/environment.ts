@@ -6,6 +6,7 @@
 // slope's normal, z across), so they tilt with the slope. The sky and the
 // falling rain or snow live in the world frame, around the camera.
 import * as THREE from 'three';
+import { disposeTree, shared } from './dispose.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createNoise2D } from 'simplex-noise';
 import type { Race } from '../physics/race.ts';
@@ -286,7 +287,7 @@ export class Environment {
   private crowd: { bodies: THREE.InstancedMesh; heads: THREE.InstancedMesh; base: Float32Array; phase: Float32Array } | null = null;
   private flags: THREE.Mesh[] = [];
   private lamps: THREE.Group | null = null;
-  private terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  private terrainMat = shared(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   private terrain: THREE.Mesh | null = null;
   private terrainShade: Float32Array | null = null;
   private terrainKind: Uint8Array | null = null;
@@ -368,7 +369,7 @@ export class Environment {
   build(race: Race, W: number, zMid: number) {
     for (const c of [...this.group.children]) {
       this.group.remove(c);
-      c.traverse(o => { if ((o as THREE.Mesh).geometry) (o as THREE.Mesh).geometry.dispose(); });
+      disposeTree(c);
     }
     this.flags = [];
     this.trees = [];
@@ -699,8 +700,8 @@ export class Environment {
 
   // -------------------------------------------------------------- weather particles
   private setPrecip() {
-    if (this.rain) { this.scene.remove(this.rain); this.rain.geometry.dispose(); this.rain = null; }
-    if (this.snow) { this.scene.remove(this.snow); this.snow.geometry.dispose(); this.snow = null; }
+    if (this.rain) { this.scene.remove(this.rain); disposeTree(this.rain); this.rain = null; }
+    if (this.snow) { this.scene.remove(this.snow); disposeTree(this.snow); this.snow = null; }
     const n = this.weather === 'rain' ? (this.lite ? 1500 : 4000) : this.weather === 'snow' ? (this.lite ? 1200 : 3000) : 0;
     if (!n) return;
     this.precip = new Float32Array(n * 3);
@@ -738,13 +739,18 @@ export class Environment {
       const arr = a.array as Float32Array;
       for (let i = 0; i < n; i++) {
         const x = wrap(p[i * 3] + cam.x, cam.x), y = p[i * 3 + 1] + cam.y, z = wrap(p[i * 3 + 2] + cam.z, cam.z);
-        arr.set([x, y, z, x - wind * 0.03, y + 0.55, z], i * 6);
+        // Written in place: an array per drop per frame made thousands of tiny garbage objects.
+        const k = i * 6;
+        arr[k] = x; arr[k + 1] = y; arr[k + 2] = z; arr[k + 3] = x - wind * 0.03; arr[k + 4] = y + 0.55; arr[k + 5] = z;
       }
       a.needsUpdate = true;
     } else {
       const a = (this.snow!.geometry.getAttribute('position') as THREE.BufferAttribute);
       const arr = a.array as Float32Array;
-      for (let i = 0; i < n; i++) arr.set([wrap(p[i * 3] + cam.x, cam.x), p[i * 3 + 1] + cam.y, wrap(p[i * 3 + 2] + cam.z, cam.z)], i * 3);
+      for (let i = 0; i < n; i++) {
+        const k = i * 3;
+        arr[k] = wrap(p[k] + cam.x, cam.x); arr[k + 1] = p[k + 1] + cam.y; arr[k + 2] = wrap(p[k + 2] + cam.z, cam.z);
+      }
       a.needsUpdate = true;
     }
   }

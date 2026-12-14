@@ -60,7 +60,8 @@ const FINAL = new THREE.RawShaderMaterial({
       vec2 c = vUv - 0.5;
       float r2 = dot(c, c);
       // Lens fringe, only towards the corners where it shows.
-      if (r2 > 0.1) { vec2 off = c * r2 * 0.006; col.r = px(vUv + off).r; col.b = px(vUv - off).b; }
+      // (Added as a difference, so the smoothed edge underneath survives.)
+      if (r2 > 0.1) { vec2 off = c * r2 * 0.006; vec3 m0 = px(vUv); col.r += px(vUv + off).r - m0.r; col.b += px(vUv - off).b - m0.b; }
       float l = luma(col);
       col = mix(vec3(l), col, sat);
       col *= vec3(1.0 + warmth * 0.06, 1.0, 1.0 - warmth * 0.06);
@@ -77,6 +78,7 @@ import type { Race, Runner } from '../physics/race.ts';
 import type { CountryShape } from '../physics/types.ts';
 import { restRanges, type Pt } from '../physics/geometry.ts';
 import { flagTexture } from './flags.ts';
+import { disposeTree, shared } from './dispose.ts';
 import { Confetti, Fireworks, buildPodium, flagColours } from './ceremony.ts';
 import { moverPose, type Mover } from '../physics/course.ts';
 
@@ -90,7 +92,7 @@ const LINE_PAD = 0.25;
 function paintLine(width: number, length: number, color: number, opacity: number, across: 'x' | 'y') {
   const half = width / 2;
   const geo = across === 'x' ? new THREE.PlaneGeometry(width + LINE_PAD * 2, length) : new THREE.PlaneGeometry(length, width + LINE_PAD * 2);
-  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false });
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   mat.onBeforeCompile = sh => {
     sh.uniforms.uHalf = { value: half };
     sh.uniforms.uAxis = { value: across === 'x' ? new THREE.Vector2(1, 0) : new THREE.Vector2(0, 1) };
@@ -135,7 +137,7 @@ function asphaltTexture(): THREE.CanvasTexture {
     img.data[k] = b; img.data[k + 1] = b; img.data[k + 2] = b * 1.01; img.data[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
-  asphalt = new THREE.CanvasTexture(c);
+  asphalt = shared(new THREE.CanvasTexture(c));
   asphalt.colorSpace = THREE.SRGBColorSpace;
   asphalt.wrapS = asphalt.wrapT = THREE.RepeatWrapping;
   asphalt.anisotropy = 8;
@@ -172,7 +174,7 @@ interface Piece {
 /** A pose from a recording, used for replays. */
 export interface Pose { p: [number, number, number]; q: [number, number, number, number] }
 
-const SIDE = new THREE.MeshStandardMaterial({ color: 0xe9dcc4, roughness: 0.62 });
+const SIDE = shared(new THREE.MeshStandardMaterial({ color: 0xe9dcc4, roughness: 0.62 }));
 
 /** What the countries are cut from: changes the look (the physics comes from grip and bounce). */
 export type Look = 'wood' | 'rubber' | 'steel' | 'ice';
@@ -187,7 +189,7 @@ function lookMaterials(look: Look, renderer: THREE.WebGLRenderer): { side: THREE
   if (look === 'steel' && !envMap) {
     // A simple studio reflection so the steel reads as metal.
     const pm = new THREE.PMREMGenerator(renderer);
-    envMap = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    envMap = shared(pm.fromScene(new RoomEnvironment(), 0.04).texture);
     pm.dispose();
   }
   switch (look) {
@@ -252,10 +254,10 @@ function countryGeometry(shape: CountryShape, thickness: number): THREE.ExtrudeG
   return geo;
 }
 
-const HULL_MAT = new THREE.LineBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.95, depthTest: false });
-const TRAP_MAT = new THREE.LineBasicMaterial({ color: 0xff4d3d, depthTest: false });
-const COM_MAT = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
-const COM_RING = new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false });
+const HULL_MAT = shared(new THREE.LineBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.95, depthTest: false }));
+const TRAP_MAT = shared(new THREE.LineBasicMaterial({ color: 0xff4d3d, depthTest: false }));
+const COM_MAT = shared(new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+const COM_RING = shared(new THREE.MeshBasicMaterial({ color: 0x111111, depthTest: false }));
 
 /**
  * The "why": the rubber band (convex hull) that actually touches the hill, the
@@ -360,8 +362,8 @@ export class HillScene {
   private bloom: UnrealBloomPass;
   private ao: GTAOPass;
   private grade: ShaderPass;
-  private groundMat = new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95, map: asphaltTexture(), bumpMap: asphaltTexture(), bumpScale: 0.6 });
-  private cliffMat = new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 });
+  private groundMat = shared(new THREE.MeshStandardMaterial({ color: 0x353b45, roughness: 0.95, map: asphaltTexture(), bumpMap: asphaltTexture(), bumpScale: 0.6 }));
+  private cliffMat = shared(new THREE.MeshStandardMaterial({ color: 0x2a2f37, roughness: 1 }));
   private lastFrame = performance.now();
   /** Low graphics: no glow, fewer trees and people, lower resolution. */
   lite = false;
@@ -385,6 +387,7 @@ export class HillScene {
   private lamps: THREE.MeshStandardMaterial[] = [];
   /** The podium ceremony, while it's on. */
   private podium: { group: THREE.Group; centre: THREE.Vector3; t: number; winners: THREE.Mesh[]; spot: THREE.SpotLight; colours: THREE.Color[]; nextBlast: number; nextRocket: number } | null = null;
+  private podSpot = new THREE.SpotLight(0xfff1dc, 0, 30, 0.5, 0.7, 1);
   readonly confetti = new Confetti();
   readonly fireworks = new Fireworks();
 
@@ -419,7 +422,7 @@ export class HillScene {
     this.scene.add(this.sun, this.sun.target);
 
     this.hill.add(this.track);
-    this.scene.add(this.hill, this.confetti.mesh, this.fireworks.points);
+    this.scene.add(this.hill, this.confetti.mesh, this.fireworks.points, this.podSpot, this.podSpot.target);
     // A touch of glow on the bright bits (floodlights, sparks, the sun).
     // Half-float, so the bright bits have room to bloom. Multisampled only on Ultra (FXAA otherwise).
     const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
@@ -447,6 +450,10 @@ export class HillScene {
     this.scene.environmentIntensity = 0.22;
     pm.dispose();
     new ResizeObserver(() => this.resize()).observe(host);
+    // Dragging the window to a screen with a different pixel density doesn't resize it: watch for that too.
+    const watchDpr = () => matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
+      .addEventListener('change', () => { this.resetScale(); this.resize(); watchDpr(); }, { once: true });
+    watchDpr();
     this.resize();
   }
 
@@ -462,7 +469,7 @@ export class HillScene {
     this.labels.setSize(w, h);
     this.camera.aspect = w / Math.max(1, h);
     // On wide screens the settings panel covers the left; centre the action in what's left.
-    if (w > 820) this.camera.setViewOffset(w, h, -150, 0, w, h);
+    if (w > 960 && h > 500) this.camera.setViewOffset(w, h, -150, 0, w, h);
     else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
   }
@@ -481,10 +488,11 @@ export class HillScene {
   private fails = 0;
   private climbed = false;
   private lastGood = 1;
+  private slowAtFloor = 0;
   get renderScale() { return this.dynScale; }
   /** Start over at full resolution (a new graphics setting deserves a fresh try). */
   resetScale() {
-    this.dynScale = 1; this.ceilingUntil = 0; this.goodWindows = 0; this.intervals = []; this.fails = 0; this.climbed = false; this.lastGood = 1; this.adaptAt = 0;
+    this.dynScale = 1; this.ceilingUntil = 0; this.goodWindows = 0; this.intervals = []; this.fails = 0; this.climbed = false; this.lastGood = 1; this.slowAtFloor = 0; this.adaptAt = 0;
     this.vsync = 1000 / 60;
   }
   get pixelRatio() { return this.renderer.getPixelRatio(); }
@@ -512,8 +520,17 @@ export class HillScene {
     const p10 = v[Math.floor(v.length * 0.1)];
     // The display's refresh: the fastest tenth of frames run at it. Only real rates count
     // (frames come from requestAnimationFrame, which never beats the display).
-    const hz = [165, 144, 120, 100, 90, 75, 60].find(h => Math.abs(1000 / h - p10) < 1000 / h * 0.06);
-    if (hz) this.vsync = Math.min(this.vsync, 1000 / hz);
+    const hz = [165, 144, 120, 100, 90, 75, 60, 50, 48, 30].find(h => Math.abs(1000 / h - p10) < 1000 / h * 0.06);
+    if (hz) {
+      const r = 1000 / hz;
+      if (r < this.vsync * 0.95) { this.vsync = r; this.slowAtFloor = 0; }
+      else if (r > this.vsync * 1.1) {
+        // Slower than we thought. A slow graphics card at full resolution looks the same as a slow screen,
+        // so only believe it once the lowest resolution can't beat it either (a 60 Hz monitor after a
+        // 120 Hz one, Low Power Mode, a 30 fps cap). Then start again from there.
+        if (this.dynScale <= this.minScale + 1e-3 && ++this.slowAtFloor >= 5) { this.vsync = r; this.slowAtFloor = 0; this.ceilingUntil = 0; this.fails = 0; }
+      } else this.slowAtFloor = 0;
+    }
     // A frame that misses a refresh shows as a stutter: what matters is how many do.
     const late = v.filter(x => x > this.vsync * 1.2).length / v.length;
     const prev = this.dynScale;
@@ -542,6 +559,7 @@ export class HillScene {
   }
 
   private buildTrack(race: Race) {
+    for (const c of [...this.track.children]) disposeTree(c);
     this.track.clear();
     const { length } = race.opts;
     const { zMid, width } = this.laneSpan(race);
@@ -626,10 +644,12 @@ export class HillScene {
       ctx.fillRect(i * 8, j * 8, 8, 8);
     }
     const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.NearestFilter;
     tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(1, W / 8);
-    const finish = new THREE.Mesh(new THREE.PlaneGeometry(0.8, W), new THREE.MeshBasicMaterial({ map: tex }));
+    // Painted on the road: pulled towards the camera in depth so it never flickers through the asphalt far away.
+    const finish = new THREE.Mesh(new THREE.PlaneGeometry(0.8, W), new THREE.MeshBasicMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     finish.rotation.x = -Math.PI / 2;
     finish.position.set(length, course.surfaceAt(length) + 0.003, zMid);
     this.track.add(finish);
@@ -668,7 +688,7 @@ export class HillScene {
         wall.receiveShadow = true;
         g.add(wall);
         // The slot it rises out of.
-        const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.42, W), new THREE.MeshBasicMaterial({ color: 0x0c0d10 }));
+        const slot = new THREE.Mesh(new THREE.PlaneGeometry(0.42, W), new THREE.MeshBasicMaterial({ color: 0x0c0d10, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
         slot.rotation.x = -Math.PI / 2;
         slot.position.set(m.x, m.y + 0.004, zMid);
         this.track.add(slot);
@@ -735,6 +755,7 @@ export class HillScene {
       this.hill.remove(p.mesh);
       this.hill.remove(p.label);
       p.tag.remove();
+      disposeTree(p.mesh);
     }
     this.pieces.clear();
     this.race = race;
@@ -748,7 +769,12 @@ export class HillScene {
     for (const r of race.runners) {
       const key = `${r.shape.id}:${race.opts.thickness}`;
       let geo = this.geoCache.get(key);
-      if (!geo) { geo = countryGeometry(r.shape, race.opts.thickness); this.geoCache.set(key, geo); }
+      if (!geo) {
+        // Each thickness makes new shapes: keep the cache from growing without end.
+        if (this.geoCache.size > 300) { for (const g of this.geoCache.values()) g.dispose(); this.geoCache.clear(); }
+        geo = shared(countryGeometry(r.shape, race.opts.thickness));
+        this.geoCache.set(key, geo);
+      }
       const face = mats.face();
       flagTexture(r.shape.id).then(t => { face.map = t; face.needsUpdate = true; });
       const mesh = new THREE.Mesh(geo, [face, mats.side]);
@@ -868,10 +894,13 @@ export class HillScene {
       const face = (Array.isArray(src.material) ? src.material[0] : src.material) as THREE.MeshStandardMaterial;
       colours.push(...flagColours(face.map));
     });
-    const spot = new THREE.SpotLight(0xfff1dc, this.env.weather === 'night' ? 9 : 4, 30, 0.5, 0.7, 1);
-    spot.position.set(-3, 9, 7);
-    spot.target.position.set(0, 1, 0);
-    group.add(spot, spot.target);
+    // The spotlight lives in the scene all the time (dark until now): adding a light would recompile every shader.
+    const spot = this.podSpot;
+    group.updateMatrixWorld(true);
+    spot.intensity = this.env.weather === 'night' ? 9 : 4;
+    spot.position.copy(group.localToWorld(new THREE.Vector3(-3, 9, 7)));
+    spot.target.position.copy(group.localToWorld(new THREE.Vector3(0, 1, 0)));
+    spot.target.updateMatrixWorld();
     const centre = group.localToWorld(new THREE.Vector3(0, 1.3, 0));
     this.podium = { group, centre, t: 0, winners, spot, colours, nextBlast: 0.6, nextRocket: 1.2 };
     for (const p of this.pieces.values()) p.label.visible = false;
@@ -893,6 +922,7 @@ export class HillScene {
       }
     });
     this.podium = null;
+    this.podSpot.intensity = 0;
     this.confetti.clear();
     this.fireworks.clear();
   }
@@ -1102,7 +1132,9 @@ export class HillScene {
     const dt = Math.min(0.1, (now - this.lastFrame) / 1000);
     this.lastFrame = now;
     this.grade.uniforms.toneMappingExposure.value = this.renderer.toneMappingExposure;
-    this.env.update(dt, this.camera, this.host.clientHeight);
+    // Point sizes are in drawing-buffer pixels, so they follow the pixel ratio.
+    const viewPx = this.host.clientHeight * this.renderer.getPixelRatio();
+    this.env.update(dt, this.camera, viewPx);
     this.grade.uniforms.time.value = now / 1000;
     if (this.podium) this.updateCeremony(dt);
     let shook: THREE.Vector3 | null = null;
@@ -1113,7 +1145,7 @@ export class HillScene {
       this.shakeAmt *= Math.exp(-dt * 9);
     }
     this.confetti.update(dt, now / 1000);
-    this.fireworks.scale = this.host.clientHeight * 0.9;
+    this.fireworks.scale = viewPx * 0.9;
     this.fireworks.update(dt);
     // Lite skips the glow and grass, but keeps the grade and the edge smoothing.
     this.bloom.enabled = !this.lite;

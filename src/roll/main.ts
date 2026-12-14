@@ -351,7 +351,16 @@ async function main() {
     return st;
   }
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  /** A timer that belongs to the current race: dropped if the race changes first. */
+  let laterIds: number[] = [];
+  function later(f: () => void, ms: number) {
+    const r0 = race;
+    laterIds.push(window.setTimeout(() => { if (race === r0 && !attract) f(); }, ms));
+  }
   function load(s: Setup, opts: { pickable?: boolean; pick?: string | null; onEnd?: (race: Race) => void; count?: boolean } = {}) {
+    laterIds.forEach(clearTimeout);
+    laterIds = [];
     race?.free();
     endReplay();
     setup = s;
@@ -364,6 +373,7 @@ async function main() {
     countdown = 0;
     scene.intro = 1;
     $('lights').hidden = true;
+    if (!attract) music.setMode('menu');
     lastPick = null;
     $('podiumBtn').hidden = true;
     acc = 0;
@@ -454,6 +464,8 @@ async function main() {
     const st = race.standings();
     const fin = st.filter(r => r.status === 'finished');
     const place = st.findIndex(r => r.shape.id === pick) + 1;
+    // Re-watches (Daily "Watch again") and two-horse races don't pay: no points for a sure thing.
+    if (!countRace || st.length < 3) { lastPick = { id: pick, place, pts: 0 }; return; }
     const p = stats.picks;
     const won = place === 1 && fin.length > 0;
     const pts = fin.length && st[place - 1].status === 'finished' ? pickPoints(chances.get(pick) ?? 0.1, place, st.length, boosted) : 0;
@@ -466,7 +478,7 @@ async function main() {
     lastPick = { id: pick, place, pts };
     if (pts) bc.show(won ? 'You called it' : 'Your pick', `+${pts} points${won && p.streak >= 2 ? ` · ${p.streak} in a row` : ''}`, pick, 'green');
     const after = titleFor(p.points);
-    if (after !== before) setTimeout(() => bc.show('Promoted', after, undefined, 'gold'), 2800);
+    if (after !== before) later(() => bc.show('Promoted', after, undefined, 'gold'), 2800);
   }
   /** The boost: once a race, a shove for your pick. Free roll and knockouts only; it halves your points. */
   function canBoost() {
@@ -513,6 +525,9 @@ async function main() {
       if (!row) {
         const li = document.createElement('li');
         li.style.transform = `translateY(${i * ROW_H}px)`;
+        li.tabIndex = 0;
+        li.setAttribute('role', 'button');
+        li.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); li.click(); } };
         li.onclick = () => {
           const canPick = pickable && race!.time === 0 && !running && countdown === 0;
           if (canPick) {
@@ -594,8 +609,12 @@ async function main() {
   /** Set by the game modes: a cup's early rounds don't get a podium (two countries, many matches). */
   let autoCeremony = true;
   function ceremonyWorthy() {
-    return !!race && race.done && race.runners.length >= 3 && race.runners.some(r => r.status === 'finished');
+    if (!race || !race.done || !race.runners.some(r => r.status === 'finished')) return false;
+    // Three or more on the hill, or a final: the World Cup's (two finalists, one trophy) or the knockout's last round.
+    return race.runners.length >= 3 || (game === 'cup' && !!cup?.done && race.runners.length === 2 && !replay) || (koFinal() && race.runners.length >= 2);
   }
+  /** The knockout round that just crowned the last country rolling. */
+  function koFinal() { return game === 'ko' && ko?.alive.length === 1 && !replay; }
   function startCeremony() {
     clearTimeout(ceremonyTimer);
     if (!race || !ceremonyWorthy() || replay) return;
@@ -616,7 +635,7 @@ async function main() {
       ? `<p class="you">You backed ${esc(byId.get(lastPick.id)!.name)}: ${ordinal(lastPick.place)}${lastPick.pts ? `, +${lastPick.pts} points` : ''}</p>` : '';
     $('podiumCard').innerHTML = `
       <p class="kicker">${esc(raceTitle())}</p>
-      <h2>${esc(win.shape.name)} wins</h2>
+      <h2>${game === 'cup' && cup?.done ? `${esc(win.shape.name)} win the World Cup` : koFinal() ? `${esc(win.shape.name)} wins the knockout` : `${esc(win.shape.name)} wins`}</h2>
       <ol>${st.slice(0, 3).map(row).join('')}</ol>
       ${you}
       <div class="acts">
@@ -885,10 +904,10 @@ async function main() {
       for (const e of events) {
         if (attract) { if (e.kind === 'hit') scene.impact(e.runner, e.strength, e.other); continue; }
         if (e.kind === 'hit') {
-          if (e.other && e.strength > 1) { sound.crash(e.strength); if (e.strength > 2.5) { scene.shake(Math.min(0.12, e.strength * 0.018)); haptic(20); } }
+          if (e.other && e.strength > 1) { sound.crash(e.strength); if (e.strength > 2.5) { if (!calm.matches) scene.shake(Math.min(0.12, e.strength * 0.018)); haptic(20); } }
           else if (speed <= 1) sound.clack(e.strength, e.runner.scale);
           scene.impact(e.runner, e.strength, e.other);
-        } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); scene.shake(0.05); }
+        } else if (e.kind === 'fall') { sound.whistle(); scene.fall(e.runner); scene.env.cheer(0.5); if (!calm.matches) scene.shake(0.05); }
         else if (e.kind === 'finish') { if (e.place === 1) sound.cheer(true); scene.env.cheer(e.place === 1 ? 1 : 0.6); }
       }
       if (!attract) {
@@ -926,7 +945,7 @@ async function main() {
         if (news.record && race.runners.length > 1) {
           const { runner: rr, time, prev } = news.record;
           if (prev) {
-            setTimeout(() => { bc.show('Hill record', `${rr.shape.name} · ${time.toFixed(2)} s`, rr.shape.id, 'green'); music.sting('record'); }, 1200);
+            later(() => { bc.show('Hill record', `${rr.shape.name} · ${time.toFixed(2)} s`, rr.shape.id, 'green'); music.sting('record'); }, 1200);
             commentator.extra(`And that's a new record on this hill! ${Name(rr.shape.id)}, ${time.toFixed(2)} seconds, beating ${prev.id === rr.shape.id ? 'its own' : nameOf(prev.id) + "'s"} ${prev.time.toFixed(2)}.`, 'hype', now, 9);
           }
         }
@@ -934,12 +953,12 @@ async function main() {
       }
       $('replayBtn').hidden = rec.times.length < 2;
       $('clipBtn').hidden = rec.times.length < 2 || !ClipRecorder.supported;
-      $('podiumBtn').hidden = !ceremonyWorthy();
       onEnd?.(race);
+      $('podiumBtn').hidden = !ceremonyWorthy();
       const won = race.runners.some(r => r.status === 'finished');
       music.sting(won ? 'win' : 'fail');
       music.setMode('finish');
-      if (ceremonyWorthy() && autoCeremony) ceremonyTimer = window.setTimeout(startCeremony, 4200);
+      if (ceremonyWorthy() && (autoCeremony || koFinal())) ceremonyTimer = window.setTimeout(startCeremony, 4200);
     }
     if (!attract) commentator.flush(now);
     sound.crowd(attract ? 0.15 : scene.env.excitement + (running ? 0.25 : 0.1));
@@ -973,6 +992,7 @@ async function main() {
   function go() {
     if (!race || race.runners.length === 0 || countdown > 0) return;
     sound.unlock();
+    sound.warmVoice();
     endReplay();
     if (race.done) {
       if (game === 'free') build();
@@ -992,6 +1012,7 @@ async function main() {
       setCaption('');
       onGo?.();
       paintPicks();
+      gameRefresh?.();
       return;
     }
     running = true;
@@ -1267,8 +1288,11 @@ async function main() {
   $('clipBtn').onclick = startClip;
   $('panelBtn').onclick = () => $('panel').classList.toggle('open');
   window.addEventListener('keydown', e => {
-    if (attract || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
-    if (e.code === 'Space') { e.preventDefault(); $('play').click(); }
+    if (attract || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement) return;
+    // Behind an open dialog, keys belong to the dialog.
+    if (document.querySelector('dialog[open]') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const onControl = e.target instanceof HTMLElement && !!e.target.closest('button, a, summary, [role="button"]');
+    if (e.code === 'Space' && !onControl) { e.preventDefault(); $('play').click(); }
     if (e.key === 'r' && game === 'free') build();
     if (e.key === 'x') $('xrayBtn').click();
     if (e.key === 'b') boost();
@@ -1545,6 +1569,8 @@ async function main() {
     };
   }
   function recordWinner(c: Cup, round: number, id: string) {
+    // Never more winners than matches in a round (a stale match finishing after "simulate").
+    if ((c.rounds[round]?.length ?? 0) >= roundTeams(c, round).length / 2) return;
     (c.rounds[round] ??= []).push(id);
     if (round === 3) c.done = true;
     saveCup();
@@ -1567,6 +1593,8 @@ async function main() {
   function enterCup() {
     const box = $('cupBox');
     if (!cup) {
+      // The last cup's repaint would draw the finished bracket straight back over this screen.
+      gameRefresh = null;
       box.innerHTML = `<h2>World Cup</h2>
         <p class="step">Sixteen countries, head-to-head races, random tilts so anything can happen. Back a champion and see if you're right.</p>
         <p class="hint">Rounds get harder: plain hill, speed bumps, the hump, then the gauntlet for the final.</p>
@@ -1584,7 +1612,7 @@ async function main() {
     const m = nextMatch(c);
     const paint = () => {
       const m = nextMatch(c);
-      const playingNow = race && race.time > 0 && !race.done;
+      const playingNow = !!race && !race.done && (race.time > 0 || running || countdown > 0);
       let html = `<h2>World Cup</h2>`;
       if (!c.backed && !c.rounds.length) {
         html += `<p class="step">Back a champion before kick-off (optional):</p>
@@ -1604,7 +1632,7 @@ async function main() {
       if (!c.done && race?.done && race.time > 0) html += `<button id="cupNext" class="primary">Next match →</button>`;
       else if (!c.done) html += `<button id="cupPlay" class="primary" ${playingNow ? 'disabled' : ''}>${playingNow ? 'Rolling…' : 'Kick off'}</button>`;
       html += `<button id="cupBracket" class="ghost">Bracket</button></div>`;
-      if (!c.done) html += `<button id="cupSim" class="link">Simulate the rest of the cup →</button>`;
+      if (!c.done && !playingNow && countdown === 0) html += `<button id="cupSim" class="link">Simulate the rest of the cup →</button>`;
       html += `<button id="cupNew" class="link danger">${c.done ? 'New World Cup' : 'Abandon and start a new cup'}</button>`;
       box.innerHTML = html;
       box.querySelectorAll<HTMLButtonElement>('[data-back]').forEach(b => (b.onclick = () => { c.backed = b.dataset.back!; saveCup(); paint(); }));
@@ -1620,6 +1648,9 @@ async function main() {
       load(matchSetup(m.round, m.a, m.b), {
         pickable: true,
         onEnd: r => {
+          // Only if this is still the match the bracket is waiting for.
+          const cur = nextMatch(c);
+          if (cup !== c || !cur || cur.round !== m.round || cur.index !== m.index) { paint(); return; }
           const st = r.standings();
           const w = st[0].shape.id, l = st[1].shape.id;
           recordWinner(c, m.round, w);
@@ -1649,6 +1680,7 @@ async function main() {
       return !res || res === id;
     };
     const simRest = () => {
+      if (race && !race.done && (race.time > 0 || running || countdown > 0)) return;
       const btn = $('cupSim');
       btn.textContent = 'Simulating the cup…';
       (btn as HTMLButtonElement).disabled = true;
@@ -1661,6 +1693,8 @@ async function main() {
         recordWinner(c, m2.round, st[0].shape.id);
       }
       const champ = c.rounds[3][0];
+      // Swap the stale match on the hill for the final's line-up, so it can't be rolled and counted.
+      load({ ...matchSetup(3, c.rounds[2][0], c.rounds[2][1]), lineup: [c.rounds[2][0], c.rounds[2][1]] }, { pickable: false, count: false });
       setCaption(`<b>${esc(byId.get(champ)!.name)}</b> win the World Cup!<small>${c.backed ? (c.backed === champ ? 'You called it 🏆' : `You backed ${esc(byId.get(c.backed)!.name)}`) : 'Simulated'}</small>`);
       sound.unlock();
       sound.cheer(true);
@@ -1736,7 +1770,7 @@ async function main() {
         return;
       }
       const k = ko;
-      const playingNow = race && race.time > 0 && !race.done;
+      const playingNow = !!race && !race.done && (race.time > 0 || running || countdown > 0);
       const roundOver = race?.done && race.time > 0;
       const champ = k.alive.length === 1 ? k.alive[0] : null;
       let html = `<h2>Knockout · round ${k.round}</h2>`;
@@ -1851,7 +1885,7 @@ async function main() {
     $('titleStats').innerHTML = p.n
       ? `<b>${esc(titleFor(p.points))}</b><span>${p.points} points</span><span>${p.right} of ${p.n} picks right</span>${p.streak > 1 ? `<span>${p.streak} in a row</span>` : ''}`
       : `<b>Hill rookie</b><span>Back a country to start earning points</span>`;
-    $('titleSound').textContent = sound.musicOn ? 'Sound on' : 'Sound off';
+    $('titleSound').textContent = sound.sfx || sound.musicOn ? 'Sound on' : 'Sound off';
   }
   function showTitle() {
     endReplay();
@@ -1879,12 +1913,23 @@ async function main() {
     sound.setMusic('menu');
     switchGame(g);
   }
-  $('titleSound').onclick = () => { sound.setMusicOn(!sound.musicOn); sound.unlock(); paintTitle(); paintMusicBtn(); };
+  // The title's pill mutes everything (effects, crowd, music, voices) or brings it all back.
+  $('titleSound').onclick = () => {
+    const on = !(sound.sfx || sound.musicOn);
+    sound.sfx = on;
+    sound.voice = on;
+    if (!on) sound.hush();
+    sound.setMusicOn(on);
+    sound.save();
+    sound.unlock();
+    paintTitle(); paintMusicBtn(); paintVoiceBtn(); paintVoiceSeg();
+    $('sfxBtn').classList.toggle('on', sound.sfx);
+  };
   $('titleSeason').onclick = () => { sound.unlock(); $('openSeason').click(); };
   $('homeBtn').onclick = e => { e.preventDefault(); showTitle(); };
   window.addEventListener('keydown', e => {
-    if (!attract || e.target instanceof HTMLInputElement) return;
-    if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return;
+    if (!attract || e.target instanceof HTMLInputElement || document.querySelector('dialog[open]')) return;
+    if (e.key === 'Enter' && (e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) return;
     const g = ({ '1': 'daily', '2': 'cup', '3': 'ko', '4': 'free', Enter: 'daily' } as Record<string, Game>)[e.key];
     if (g) { e.preventDefault(); leaveTitle(g); }
   });
@@ -1905,6 +1950,12 @@ async function main() {
   // Shared links go straight to the race they describe; everyone else gets the title.
   if (location.hash.length > 1) switchGame(game);
   else showTitle();
+  // A shared link pasted into a tab that's already open only changes the hash: start over from it.
+  // (The game's own URL updates use replaceState, which doesn't fire this.)
+  window.addEventListener('hashchange', () => location.reload());
+  // Audio can be suspended when the tab is hidden or the phone takes a call: wake it on the way back.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sound.started) sound.unlock(); });
+  window.addEventListener('pointerdown', () => { if (sound.started) sound.unlock(); }, { passive: true });
   const bootEl = document.getElementById('boot');
   if (bootEl) {
     requestAnimationFrame(() => bootEl.classList.add('done'));

@@ -29,6 +29,7 @@ export function flagTexture(id: string): Promise<THREE.Texture> {
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
+    tex.userData.shared = true; // cached for the whole session
     const url = flagUrl(id);
     if (!url) return resolve(tex);
     const img = new Image();
