@@ -12,6 +12,7 @@ import { flagUrl } from './flags.ts';
 import { KIND_LABEL, type Atlas } from './atlas.ts';
 import { introHome, startDemo, stopDemo, resumeDemo, revealOnScroll, scrollTop } from './home.ts';
 import { live } from './live.ts';
+import { drawPostcard, CARD_W, CARD_H } from './postcard.ts';
 import type { Prompt, Rarity, Theme } from './types.ts';
 
 // ------------------------------------------------------------------ setup
@@ -91,7 +92,8 @@ const SPRINT_SECONDS = 60;
 
 // ------------------------------------------------------------------ run state
 
-type Mode = 'daily' | 'free' | 'sprint';
+/** 'past' is an earlier day's climb: the same prompts, kept out of the streak. */
+type Mode = 'daily' | 'free' | 'sprint' | 'past';
 type Outcome = 'hit' | 'miss' | 'skip' | 'time';
 interface Answer { prompt: Prompt; outcome: Outcome; key?: string; rarity?: Rarity; typed?: string; wrong?: string }
 
@@ -117,7 +119,8 @@ function show(screen: 'home' | 'play' | 'done' | 'mapq') {
   document.body.dataset.screen = screen;
   window.scrollTo({ top: 0 });
   scrollTop();
-  scene.showRoute(screen === 'home');
+  scene.setView(screen === 'play' ? 'play' : screen === 'done' ? 'done' : 'home');
+  sound.place(screen);
   if (!reduced) gsap.fromTo(`#${screen}`, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' });
 }
 
@@ -132,7 +135,10 @@ interface DailyRecord { score: number; levels: (number | null)[]; detours?: bool
 const dailyKey = (date: string) => `rare-air:daily:${date}`;
 // A daily climb in progress, saved after every prompt, so leaving the tab and coming
 // back carries on from the next prompt instead of starting the climb again.
-interface DailyProgress { score: number; answers: { outcome: Outcome; key?: string; points?: number; level?: number; detour?: boolean; share?: number }[] }
+interface DailyProgress { score: number; prompts?: string[]; answers: { outcome: Outcome; key?: string; points?: number; level?: number; detour?: boolean; share?: number }[] }
+/** Best score on an earlier day's climb played late. */
+const pastKey = (date: string) => `rare-air:past:${date}`;
+const dayName = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const progressKey = (date: string) => `rare-air:daily-progress:${date}`;
 function dailyProgress(date: string): DailyProgress | null {
   try {
@@ -145,7 +151,7 @@ function saveProgress() {
     const a = run.answers[i];
     return a?.rarity ? { outcome: a.outcome, key: a.key, points: a.rarity.points, level: a.rarity.level, detour: a.rarity.detour, share: a.rarity.share } : { outcome: a?.outcome ?? 'skip' };
   });
-  store.set(progressKey(run.date), JSON.stringify({ score: run.score, answers } satisfies DailyProgress));
+  store.set(progressKey(run.date), JSON.stringify({ score: run.score, prompts: run.prompts.map(p => p.id), answers } satisfies DailyProgress));
 }
 function dailyRecord(date: string): DailyRecord | null {
   try { return JSON.parse(store.get(dailyKey(date)) ?? 'null'); } catch { return null; }
@@ -194,6 +200,7 @@ function renderHome() {
     return b;
   }));
 
+  renderPast();
   const hist = dailyHistory();
   const best = Math.max(0, ...hist.map(r => r.score));
   const avg = hist.length ? hist.reduce((a, r) => a + r.score, 0) / hist.length : 0;
@@ -209,8 +216,26 @@ function renderHome() {
   const sb = Number(store.get('rare-air:sprint-best') ?? 0);
   $('sprintBest').textContent = sb ? `Your best: ${fmt(sb * M_PER_POINT)} m` : '';
   const t = { easy: 0, medium: 0, hard: 0 };
-  for (const p of BANK) t[p.tier]++;
-  $('bankNote').textContent = `${fmt(BANK.length)} prompts (${fmt(t.easy)} easy, ${fmt(t.medium)} medium, ${fmt(t.hard)} hard) and ${fmt(atlas.entities.size)} places we know. You won't see a prompt twice until you've seen its whole pack.`;
+  const live = BANK.filter(p => !p.retired);
+  for (const p of live) t[p.tier]++;
+  $('bankNote').textContent = `${fmt(live.length)} prompts (${fmt(t.easy)} easy, ${fmt(t.medium)} medium, ${fmt(t.hard)} hard) and ${fmt(atlas.entities.size)} places we know. You won't see a prompt twice until you've seen its whole pack.`;
+}
+
+/** The last fortnight's daily climbs, to play late or look back at. */
+function renderPast() {
+  const d = new Date(`${today()}T12:00:00`), days: HTMLElement[] = [];
+  for (let i = 0; i < 14; i++) {
+    d.setDate(d.getDate() - 1);
+    const date = today(d), n = dailyNumber(date);
+    if (n < 1) break;
+    const rec = dailyRecord(date), late = store.get(pastKey(date));
+    const score = rec ? rec.score : late === null ? null : Number(late);
+    const b = h('button', { class: `day${score === null ? '' : ' done'}`, type: 'button', style: `--f:${(score ?? 0) / 700}` }, h('small', {}, dayName(date)), h('b', {}, `#${n}`), h('span', {}, score === null ? 'Not climbed' : `${fmt(score * M_PER_POINT)} m`));
+    b.onclick = () => start('past', 'all', undefined, date);
+    days.push(h('li', {}, b));
+  }
+  $('pastDays').replaceChildren(...days);
+  $('past').hidden = !days.length;
 }
 
 function untilMidnight() {
@@ -233,7 +258,7 @@ function segment<T extends string>(el: HTMLElement, opts: { id: T; label: string
 
 // ------------------------------------------------------------------ starting
 
-async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: TierChoice) {
+async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: TierChoice, date = '') {
   sound.unlock();
   if (!BANK.length) {
     document.body.classList.add('waiting');
@@ -247,6 +272,7 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
   run.score = 0;
   run.i = 0;
   scene.reset(0);
+  scene.setLanterns([]);
   document.body.dataset.mode = mode;
   if (mode === 'daily') {
     run.date = today();
@@ -256,6 +282,7 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
     if (rec) return replayDaily(rec);
     const prog = dailyProgress(run.date);
     if (prog && prog.answers.length) {
+      run.prompts = byIds(prog.prompts) ?? run.prompts;
       run.answers = prog.answers.slice(0, run.prompts.length).map((a, i) => {
         const p = run.prompts[i];
         const base = a.outcome === 'hit' && a.key ? rarities(p, fam).get(a.key) : undefined;
@@ -266,9 +293,16 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
       if (run.answers.length >= run.prompts.length) { run.i = run.prompts.length - 1; return finish(); }
       show('play');
       setAltitude(run.score * M_PER_POINT, 0);
+      lightRoute();
       toast(`Welcome back. Carrying on from prompt ${run.answers.length + 1} of ${run.prompts.length}.`);
       return ask(run.answers.length);
     }
+  } else if (mode === 'past') {
+    run.date = date;
+    run.prompts = drawDaily(BANK, date);
+    run.label = `Daily climb #${dailyNumber(date)}, ${dayName(date)}`;
+    const rec = dailyRecord(date);
+    if (rec) return replayDaily(rec);
   } else {
     const tier = mode === 'sprint' || theme === 'campus' ? 'mixed' : tierOverride ?? settings.tier;
     const r = rng(Date.now() ^ Math.floor(Math.random() * 1e9));
@@ -291,7 +325,14 @@ async function start(mode: Mode, theme: ThemeChoice = 'all', tierOverride?: Tier
   ask(0);
 }
 
+/** The prompts a saved climb was played on, if we still have them all. */
+function byIds(ids?: string[]): Prompt[] | null {
+  const ps = (ids ?? []).map(id => BANK.find(p => p.id === id)).filter((p): p is Prompt => !!p);
+  return ps.length && ps.length === ids!.length ? ps : null;
+}
+
 function replayDaily(rec: DailyRecord) {
+  run.prompts = byIds(rec.prompts) ?? run.prompts;
   run.answers = run.prompts.map((p, i) => {
     const key = rec.keys[i] ?? undefined;
     const valid = !!key && (p.valid.includes(key) || p.lenient.includes(key));
@@ -353,12 +394,14 @@ function startClock() {
   const st = { t: left };
   let lastTick = -1;
   $('clock').classList.remove('low');
+  scene.storm(0);
   run.timer = gsap.fromTo(st, { t: left }, {
     t: 0, duration: left, ease: 'none',
     onUpdate: () => {
       burn.style.transform = `scaleX(${st.t / total})`;
       const s = Math.ceil(st.t);
       secs.textContent = `${s}`;
+      if (run.mode !== 'sprint' && run.phase === 'ask') scene.storm(Math.max(0, Math.min(1, (8 - st.t) / 6)));
       if (st.t < 6) {
         $('clock').classList.add('low');
         if (s !== lastTick && run.phase === 'ask') { lastTick = s; sound.tick(s <= 3); }
@@ -462,6 +505,8 @@ function close(outcome: Outcome) {
   $<HTMLButtonElement>('goBtn').disabled = true;
   run.phase = 'result';
   const a = run.answers[run.i];
+  scene.storm(0);
+  if (a.outcome === 'miss') { scene.slip(); sound.rockfall(); }
 
   if (run.mode === 'sprint') {
     // The sprint clock keeps running between prompts.
@@ -470,6 +515,8 @@ function close(outcome: Outcome) {
       const lv = levelOf(a.rarity!);
       toast(`${atlas.name(a.key!)} · ${lv.name} · +${fmt(lv.points * M_PER_POINT)} m`, levelClass(a.rarity));
       setAltitude(run.score * M_PER_POINT, 0.9);
+      lightRoute();
+      scene.surge(a.rarity!.level * 0.5, levelColor(a.rarity!));
       const r = $('form').getBoundingClientRect();
       scene.burst(r.left + r.width / 2, r.top, levelColor(a.rarity!), 26 + a.rarity!.level * 10);
     }
@@ -524,14 +571,17 @@ function result(a: Answer) {
     if (p.note) notes.push(p.note);
     $('aside').textContent = notes.join(' ');
     sound.reveal(r.detour ? 0 : r.level);
-    setAltitude(run.score * M_PER_POINT, 1.4 + (r.detour ? 0 : r.level) * 0.15);
+    const lift = 2.2 + (r.detour ? 0 : r.level) * 0.3;
+    setAltitude(run.score * M_PER_POINT, lift);
+    lightRoute();
+    sound.climb(r.detour ? 0 : r.level, lift);
+    scene.surge(r.detour ? 0 : r.level, levelColor(r));
     if (!reduced) {
       gsap.fromTo(stamp, { scale: 1.9, rotate: -8, autoAlpha: 0, filter: 'blur(8px)' }, { scale: 1, rotate: -2, autoAlpha: 1, filter: 'blur(0px)', duration: 0.6, ease: 'back.out(2.2)', delay: 0.15 });
       setTimeout(() => {
         const b = stamp.getBoundingClientRect();
         const lvl = r.detour ? 0 : r.level;
         scene.burst(b.left + b.width / 2, b.top + b.height / 2, levelColor(r), 30 + lvl * 22, 1 + lvl * 0.2);
-        if (lvl === 4) scene.snow(140);
       }, 380);
     }
   } else {
@@ -568,7 +618,8 @@ function result(a: Answer) {
       const level = (e: Element) => Number([...e.classList].find(c => /^l\d$/.test(c))?.slice(1) ?? 0);
       hits.sort((x, y) => level(x) - level(y));
       gsap.from(hits, { opacity: 0, duration: 0.35, stagger: { amount: Math.min(1.2, hits.length * 0.05) }, delay: 0.5, ease: 'power1.out' });
-      gsap.from(svg.querySelectorAll('.m-you, .m-ping'), { opacity: 0, duration: 0.4, delay: 0.6 + Math.min(1.2, hits.length * 0.05) });
+      const mine = svg.querySelectorAll('.m-you, .m-ping');
+      if (mine.length) gsap.from(mine, { opacity: 0, duration: 0.4, delay: 0.6 + Math.min(1.2, hits.length * 0.05) });
     }).catch(() => { /* the map is optional */ });
   };
   mapbox.ontoggle = () => {
@@ -601,8 +652,14 @@ function setAltitude(m: number, seconds: number) {
   const from = Number(el.dataset.v ?? 0);
   el.dataset.v = String(m);
   const st = { v: from };
-  gsap.to(st, { v: m, duration: reduced ? 0 : seconds, ease: 'power3.inOut', onUpdate: () => { el.textContent = fmt(st.v); } });
+  gsap.to(st, { v: m, duration: reduced ? 0 : seconds, ease: 'power2.inOut', onUpdate: () => { el.textContent = fmt(st.v); } });
   void scene.climbTo(m, seconds);
+}
+
+/** A lantern on the ridge at the height each answer reached, in its rarity's colour. */
+function lightRoute() {
+  let m = 0;
+  scene.setLanterns(run.answers.filter(a => a?.rarity).map(a => { m += a.rarity!.points * M_PER_POINT; return { m, color: levelColor(a.rarity!) }; }));
 }
 
 // ------------------------------------------------------------------ the summit report
@@ -622,6 +679,7 @@ function finish(replay = false) {
     };
     store.set(dailyKey(run.date), JSON.stringify(rec));
   }
+  if (run.mode === 'past' && !replay && run.score > Number(store.get(pastKey(run.date)) ?? -1)) store.set(pastKey(run.date), String(run.score));
   if (run.mode === 'sprint') {
     const best = Number(store.get('rare-air:sprint-best') ?? 0);
     if (run.score > best) store.set('rare-air:sprint-best', String(run.score));
@@ -629,11 +687,12 @@ function finish(replay = false) {
 
   show('done');
   scene.reset(0);
-  void scene.climbTo(alt, reduced ? 0 : 2.2);
+  lightRoute();
+  void scene.climbTo(alt, reduced ? 0 : 3.4);
   $('doneKicker').textContent = run.label;
   const num = $('doneAlt');
   const st = { v: 0 };
-  gsap.to(st, { v: alt, duration: reduced ? 0 : 2.2, ease: 'power3.inOut', onUpdate: () => { num.textContent = fmt(st.v); } });
+  gsap.to(st, { v: alt, duration: reduced ? 0 : 3.4, ease: 'power2.inOut', onUpdate: () => { num.textContent = fmt(st.v); } });
   const topped = [...PEAKS].reverse().find(p => alt >= p.m);
   const nextPeak = PEAKS.find(p => alt < p.m);
   $('doneLine').textContent = topped
@@ -677,7 +736,7 @@ function finish(replay = false) {
     return li;
   }));
   if (!reduced) gsap.from('#finds li', { y: 12, autoAlpha: 0, duration: 0.5, ease: 'power3.out', stagger: 0.06, delay: 0.4 });
-  $('againBtn').textContent = run.mode === 'daily' ? 'Free climb' : 'Climb again';
+  $('againBtn').textContent = run.mode === 'daily' || run.mode === 'past' ? 'Free climb' : 'Climb again';
   $('shareMsg').textContent = '';
   $('nextClimb').textContent = run.mode === 'daily' ? `Next daily climb in ${untilMidnight()}.` : '';
   if (!replay) sound.finale(alt >= 3000);
@@ -701,8 +760,7 @@ function drawLog(played: Answer[]) {
     alt += gain;
     dots.push(`<circle cx="${x(i + 1)}" cy="${y(alt)}" r="5" class="dot ${levelClass(a.rarity)}" />`);
   });
-  const refs = PEAKS.filter(p => p.m <= max && ['Ben Nevis', 'Mount Fuji', 'Mont Blanc', 'Kilimanjaro', 'Aconcagua', 'Everest'].includes(p.name)).map(p => `<g class="ref"><line x1="${pad}" x2="${W - pad}" y1="${y(p.m)}" y2="${y(p.m)}" /><text x="${W - pad}" y="${y(p.m) - 4}">${p.name}</text></g>`).join('');
-  svg.innerHTML = `${refs}<path class="area" d="${d} L${x(n)},${y(0)} Z" /><path class="line" d="${d}" />${dots.join('')}`;
+  svg.innerHTML = `<path class="area" d="${d} L${x(n)},${y(0)} Z" /><path class="line" d="${d}" />${dots.join('')}`;
   if (!reduced) {
     const line = svg.querySelector('.line') as SVGPathElement;
     const len = line.getTotalLength();
@@ -714,7 +772,7 @@ function drawLog(played: Answer[]) {
 function shareText(): string {
   const sq = ['🟩', '🟦', '⬜', '🟪', '🟨'];
   const grid = run.answers.filter(Boolean).map(a => (a.outcome !== 'hit' ? '⬛' : a.rarity!.detour ? '🟫' : sq[a.rarity!.level])).join('');
-  const head = run.mode === 'daily' ? `Rare Air #${dailyNumber(run.date)}` : run.mode === 'sprint' ? 'Rare Air sprint' : `Rare Air, ${run.label}`;
+  const head = run.mode === 'daily' || run.mode === 'past' ? `Rare Air #${dailyNumber(run.date)}` : run.mode === 'sprint' ? 'Rare Air sprint' : `Rare Air, ${run.label}`;
   return `${head}: ${fmt(run.score * M_PER_POINT)} m\n${grid}\n${location.origin}${location.pathname}`;
 }
 
@@ -731,6 +789,29 @@ async function share() {
   }
 }
 
+/** Save (or, on a phone, share) a picture of the climb. */
+async function postcard() {
+  const btn = $<HTMLButtonElement>('cardBtn'), msg = $('shareMsg');
+  const view = scene.picture(CARD_W, CARD_H);
+  if (!view) { msg.textContent = "The mountain picture isn't available in this browser."; return; }
+  btn.disabled = true;
+  try {
+    const css = getComputedStyle(document.documentElement);
+    const blob = await drawPostcard(view, {
+      alt: run.score * M_PER_POINT, label: run.label, line: $('doneLine').textContent!.split('. ')[0].replace(/\.$/, ''),
+      stops: run.answers.filter(Boolean).slice(0, 20).map(a => (a.rarity ? css.getPropertyValue(`--${levelClass(a.rarity)}`).trim() : 'rgba(238,244,255,0.25)')),
+    });
+    const name = `rare-air-${Math.round(run.score * M_PER_POINT)}m.jpg`, file = new File([blob], name, { type: blob.type });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+    else {
+      const a = h('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      msg.textContent = 'Saved to your downloads.';
+    }
+  } catch (e) {
+    if ((e as Error).name !== 'AbortError') msg.textContent = "The picture didn't save. Try again.";
+  } finally { btn.disabled = false; }
+}
+
 // ------------------------------------------------------------------ little things
 
 let toastTimer = 0;
@@ -745,6 +826,7 @@ function toast(msg: string, cls = '') {
   toastTimer = window.setTimeout(() => gsap.to(t!, { autoAlpha: 0, y: 10, duration: 0.3 }), 2000);
 }
 
+scene.onAir = (m, storm, moving) => sound.air(m / 7000, storm, moving);
 scene.onPeak = p => {
   if (document.body.dataset.screen !== 'play') return;
   toast(`Passed ${p.name}, ${fmt(p.m)} m`, 'peak');
@@ -771,7 +853,7 @@ function toggleSound() {
 function toggleTheme() {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
   document.documentElement.dataset.theme = next;
-  store.set('rare-air:theme', next);
+  store.set('rare-air:climb', next);
   scene.refresh();
   renderTools();
 }
@@ -824,8 +906,9 @@ $('quitBtn').onclick = () => {
 };
 $('homeBtn').onclick = goHome;
 $('homeBtn2').onclick = goHome;
-$('againBtn').onclick = () => (run.mode === 'daily' ? start('free', 'all') : start(run.mode, run.theme));
+$('againBtn').onclick = () => (run.mode === 'daily' || run.mode === 'past' ? start('free', 'all') : start(run.mode, run.theme));
 $('shareBtn').onclick = share;
+$('cardBtn').onclick = postcard;
 $('soundBtn').onclick = toggleSound;
 $('themeBtn').onclick = toggleTheme;
 $('helpBtn').onclick = () => $<HTMLDialogElement>('help').showModal();
@@ -857,25 +940,29 @@ document.body.dataset.screen = 'home';
 void (async () => {
   const timeout = (ms: number) => new Promise(r => setTimeout(r, ms));
   const terrain = scene.attachTerrain();
-  await Promise.race([Promise.all([document.fonts.ready, terrain]), timeout(1600)]);
+  await Promise.race([Promise.all([document.fonts.ready, terrain]), timeout(1200)]);
   document.documentElement.classList.add('booted');
-  await Promise.all([introHome(reduced), terrain.then(() => scene.introTerrain())]);
+  terrain.then(() => scene.introTerrain());
+  await introHome(reduced);
   startDemo();
   const idle = (cb: () => void) => ('requestIdleCallback' in window ? (window as any).requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
   idle(() => {
     void loadData().then(() => revealOnScroll(reduced));
     void loadWorld().catch(() => { /* the map is optional */ });
+    setTimeout(() => scene.sharpen(), 1500);
   });
 })();
 // For tests, debugging and recording demos: rareAir.play(['nbr-de', …]) starts a free climb on those prompts.
 Object.assign(window as any, {
   rareAir: {
-    get bank() { return BANK; }, get matcher() { return matcher; }, get atlas() { return atlas; }, run, scene,
+    sound, get bank() { return BANK; }, get matcher() { return matcher; }, get atlas() { return atlas; }, run, scene,
     async play(ids: string[]) {
       await start('free');
       run.prompts = ids.map(id => BANK.find(p => p.id === id)).filter((p): p is Prompt => !!p);
       run.answers = [];
       ask(0);
     },
+    /** Answer the current prompt with a key from the bank (null passes). */
+    answer(key: string | null) { run.pending = null; if (key) handle(matcher.choose(key, run.prompts[run.i].kind), key); else close('miss'); },
   },
 });

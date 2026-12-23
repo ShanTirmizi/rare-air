@@ -48,7 +48,9 @@ export function introHome(reduced: boolean): Promise<void> {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => resolve() });
     tl.from('.title .ch', { yPercent: 115, rotate: 8, duration: 1.4, stagger: 0.06 }, 0.15)
       .from('.lede', { y: 22, autoAlpha: 0, duration: 1.2 }, 0.55)
-      .from('.today .go, .today-meta, .modes', { y: 18, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.75)
+      // The button has its own CSS transition on transform, so say where it ends up:
+      // read off the page, the end point comes back as the start point.
+      .fromTo('.today .go, .today-meta, .modes', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.1, clearProps: 'transform' }, 0.75)
       .from('.demo', { y: 36, autoAlpha: 0, scale: 0.97, duration: 1.3 }, 1.0)
       .from('.scroll-cue', { autoAlpha: 0, duration: 1 }, 1.6)
       .from('.bar', { autoAlpha: 0, y: -8, duration: 1 }, 0.3);

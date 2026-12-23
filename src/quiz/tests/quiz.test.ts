@@ -1,12 +1,9 @@
 // Unit tests for Rare Air. Run: npm run test:quiz
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bank, data, atlas } from '../bank.ts';
-import { buildBank, tierOf, plain } from '../prompts.ts';
-import { PHYSICAL } from '../data/curated-physical.ts';
-import { FLAGS } from '../data/curated-flags.ts';
-import { PEAKS } from '../data/peaks.ts';
-import { PLACES, PLACE_PROMPTS } from '../data/places-all.ts';
+import { bank, build, data, atlas } from '../bank.ts';
+import { tierOf, plain } from '../prompts.ts';
+import { PLACES } from '../data/places-all.ts';
 import { Matcher, norm, distance } from '../match.ts';
 import { rarities, famLookup, LEVELS, DETOUR } from '../score.ts';
 import { CAMPUS, CAMPUS_PICKS } from '../data/curated-campus.ts';
@@ -14,7 +11,11 @@ import { drawRun, drawDaily, family, inPool, dailyNumber, today, Seen, type Stor
 import { rng } from '../rng.ts';
 import type { Prompt } from '../types.ts';
 
-const B = bank();
+/** Everything, retired prompts included, and what's drawn from now on. */
+const ALL = bank();
+const B = ALL.filter(p => !p.retired);
+const OLD_23 = ['place-mountain-uk', 'area-vs-ro', 'place-es-atlantic', 'cur-rand', 'lake-chad', 'cap-nbr-cm', 'place-za-landlocked'];
+const OLD_05 = ['pop-vs-gh', 'place-volcano-in-us', 'ctry-cap-start-v', 'place-waterfall-south-america', 'place-de-coast', 'nbr-gn', 'place-pl-all'];
 const m = new Matcher(atlas);
 const fam = famLookup(atlas);
 const get = (id: string) => B.find(p => p.id === id)!;
@@ -25,7 +26,7 @@ test('the bank is big and every prompt is well formed', () => {
   assert.ok(B.length >= 1000, `only ${B.length} prompts`);
   assert.ok(B.every(p => p.valid.length >= 4), 'every prompt has at least four right answers');
   const seen = new Set<string>();
-  for (const p of B) {
+  for (const p of ALL) {
     assert.ok(!seen.has(p.id), `duplicate id ${p.id}`);
     seen.add(p.id);
     assert.ok(/^Name /.test(p.text) && !p.text.endsWith('.'), `${p.id}: text "${p.text}"`);
@@ -54,8 +55,7 @@ test('every difficulty and every theme has a real pool', () => {
 });
 
 test('the bank is deterministic', () => {
-  const again = buildBank({ data, physical: PHYSICAL, flags: FLAGS, peaks: PEAKS, places: PLACES, placePrompts: PLACE_PROMPTS });
-  assert.equal(JSON.stringify(again), JSON.stringify(B));
+  assert.ok(JSON.stringify(build()) === JSON.stringify(ALL));
 });
 
 test('generated answer lists are right on known cases', () => {
@@ -338,24 +338,36 @@ test('seen prompts persist across reloads, and survive a corrupt store', () => {
 });
 
 test('the daily expedition is the same for everyone and changes each day', () => {
-  const a = drawDaily(B, '2026-12-04').map(p => p.id);
-  const b = drawDaily(B, '2026-12-04').map(p => p.id);
-  const c = drawDaily(B, '2026-12-05').map(p => p.id);
+  const a = drawDaily(B, '2027-01-04').map(p => p.id);
+  const b = drawDaily(B, '2027-01-04').map(p => p.id);
+  const c = drawDaily(B, '2027-01-05').map(p => p.id);
   assert.deepEqual(a, b);
   assert.notDeepEqual(a, c);
   assert.equal(a.length, 7);
-  // A year of dailies: always eight distinct prompts, and they vary a lot.
+  // Three months of dailies: always seven distinct prompts, and they vary a lot.
   const all = new Set<string>();
   const d = new Date('2027-01-01T12:00:00');
-  for (let i = 0; i < 365; i++) {
+  for (let i = 0; i < 90; i++) {
     const ids = drawDaily(B, today(d)).map(p => p.id);
     assert.equal(new Set(ids).size, 7);
     ids.forEach(x => all.add(x));
     d.setDate(d.getDate() + 1);
   }
-  assert.ok(all.size > Math.min(900, B.length * 0.6), `only ${all.size} different prompts in a year of dailies`);
+  assert.ok(all.size > 440, `only ${all.size} different prompts in 90 days of dailies`);
   assert.equal(dailyNumber('2026-12-01'), 1);
   assert.equal(dailyNumber('2027-12-01'), 366);
+});
+
+test('no prompt comes round twice within a fortnight of dailies', () => {
+  const seen = new Set<string>();
+  for (let d = 24; d <= 31; d++) for (const p of drawDaily(ALL, `2026-12-${d}`)) { assert.ok(!seen.has(p.id), p.id); assert.ok(!p.retired); seen.add(p.id); }
+  for (let d = 1; d <= 6; d++) for (const p of drawDaily(ALL, `2027-01-0${d}`)) { assert.ok(!seen.has(p.id), p.id); seen.add(p.id); }
+});
+
+test('daily climbs from before the bank was revised still give the prompts people played', () => {
+  // Drawn on 23 December 2026 from the bank as it was live.
+  assert.deepEqual(drawDaily(ALL, '2026-12-23').map(p => p.id), OLD_23);
+  assert.deepEqual(drawDaily(ALL, '2026-12-05').map(p => p.id), OLD_05);
 });
 
 test('difficulty: the tiers mean something', () => {

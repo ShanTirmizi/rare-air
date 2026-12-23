@@ -58,7 +58,7 @@ export function rarities(p: Prompt, fam: FamLookup, live?: Record<string, number
   const keys = [...p.valid, ...p.lenient];
   // Fame-based weights: the fallback, and how the leftover share is spread.
   const fw = keys.map((k, i) => Math.exp(K * fam(k)) * (i < p.valid.length ? 1 : LENIENT_WEIGHT));
-  const survey = SURVEY[p.id];
+  const survey = p.share ?? SURVEY[p.id];
   let w: number[];
   if (survey) {
     const listed = keys.map(k => (survey[k] ?? 0) / 100);

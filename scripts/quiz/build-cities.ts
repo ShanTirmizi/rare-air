@@ -112,6 +112,7 @@ const BAD_ALT = new Set([
 
 /** English exonyms, short forms and former names players will type. country|English name → aliases. */
 const EXTRA_ALIASES: Record<string, string[]> = {
+  'za|East London': ['KuGompo City', 'KuGompo'], 'za|Graaff Reinet': ['Robert Sobukwe Town'],
   // (the other boroughs answer "a city in New York" the way Manhattan does)
   'us|New York': ['New York City', 'NYC', 'NY', 'Manhattan', 'Brooklyn', 'Queens', 'The Bronx', 'Bronx', 'Staten Island'], 'us|Los Angeles': ['LA', 'L.A.'],
   'us|San Francisco': ['SF', 'San Fran'], 'us|Las Vegas': ['Vegas'], 'us|Philadelphia': ['Philly'],

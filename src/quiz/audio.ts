@@ -1,6 +1,6 @@
-// Every sound is synthesised here with WebAudio: no audio files. A soft, airy
-// palette (sine and triangle tones through a small echo) so it suits a game you
-// play every day.
+// Every sound is synthesised here with WebAudio: no audio files. Over a bed of
+// mountain air (wind that thins and sharpens with height, cowbells in the valley, a
+// slow pad) sit soft tones with an alpine echo, so it suits a game you play every day.
 
 type Wave = OscillatorType;
 
@@ -10,10 +10,20 @@ const SCALE = [293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880,
 export class Sound {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
-  muted: boolean;
+  private _muted = false;
+  private master: GainNode | null = null;
+  private wind: { low: GainNode; lowF: BiquadFilterNode; high: GainNode; highF: BiquadFilterNode } | null = null;
+  private bed: GainNode | null = null;
+  private at = 'home';
+  private nextBell = 0; private nextPad = 0; private chord = 0; private nextBeat = 0;
+  get muted() { return this._muted; }
+  set muted(v: boolean) {
+    this._muted = v;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(v ? 0 : 0.5, this.ctx.currentTime, 0.08);
+  }
 
   constructor(muted = false) {
-    this.muted = muted;
+    this._muted = muted;
   }
 
   /** Must be called from a user gesture the first time (browser autoplay rules). */
@@ -26,10 +36,11 @@ export class Sound {
     if (!AC) return;
     this.ctx = new AC();
     const master = this.ctx.createGain();
-    master.gain.value = 0.5;
+    master.gain.value = this._muted ? 0 : 0.5;
+    this.master = master;
     // A short feedback echo gives the tones some space.
     const delay = this.ctx.createDelay(1);
-    delay.delayTime.value = 0.19;
+    delay.delayTime.value = 0.27;
     const fb = this.ctx.createGain();
     fb.gain.value = 0.22;
     const wet = this.ctx.createGain();
@@ -41,6 +52,58 @@ export class Sound {
     bus.connect(delay);
     master.connect(this.ctx.destination);
     this.out = bus;
+    this.startAir(master);
+  }
+
+  /** Two loops of filtered noise make the wind; everything else in the air is scheduled live. */
+  private startAir(master: GainNode) {
+    const c = this.ctx!, len = c.sampleRate * 5, buf = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let b = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b = (b + 0.035 * w) / 1.035; d[i] = b * 2.4 + w * 0.12; } for (let i = 0; i < 4000; i++) d[i] = d[i] * (i / 4000) + d[len - 4000 + i] * (1 - i / 4000); }
+    this.bed = c.createGain(); this.bed.gain.value = 0; this.bed.connect(master);
+    this.bed.gain.setTargetAtTime(1.7, c.currentTime, 1.6);
+    const layer = (type: BiquadFilterType, f: number, q: number, rate: number) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopEnd = (len - 4000) / c.sampleRate; s.playbackRate.value = rate; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(this.bed!); s.start(); return [g, fl] as const; };
+    const [low, lowF] = layer('lowpass', 320, 0.6, 1), [high, highF] = layer('bandpass', 900, 5, 1.3);
+    this.wind = { low, lowF, high, highF };
+  }
+
+  place(screen: string) { this.at = screen; }
+
+  /** Called every frame: t is the climb (0 the valley, 1 the summit), storm 0…1. */
+  air(t: number, storm: number, moving: boolean) {
+    const c = this.ctx, w = this.wind; if (!c || !w || !this.bed || this._muted) return;
+    const now = c.currentTime, gust = 0.6 + 0.4 * Math.sin(now * 0.37) * Math.sin(now * 0.23 + 1), hi = Math.min(1, t), quiet = this.at === 'mapq' ? 0.25 : 1, m = moving ? 1 : 0;
+    w.low.gain.setTargetAtTime((0.10 + hi * 0.20 + storm * 0.5 + m * 0.34) * gust * quiet, now, 0.25);
+    w.lowF.frequency.setTargetAtTime(260 + hi * 420 + storm * 700 + m * 900, now, 0.3);
+    w.high.gain.setTargetAtTime((hi * hi * 0.10 + storm * 0.20 + m * 0.05) * gust * quiet, now, 0.4);
+    w.highF.frequency.setTargetAtTime(620 + hi * 500 + gust * 260 + storm * 300, now, 0.5);
+    // Cowbells drift up from the meadows.
+    if (now > this.nextBell) { this.nextBell = now + 0.5 + Math.random() * 3.2; if (t < 0.22 && this.at !== 'mapq') this.bell(0.016 * (1 - t / 0.22)); }
+    // A slow pad, four chords round.
+    if (now > this.nextPad) { this.nextPad = now + 8; const C = [[146.83, 220, 293.66, 369.99], [123.47, 185, 246.94, 369.99], [98, 196, 293.66, 440], [110, 220, 329.63, 493.88]][this.chord++ % 4]; for (const f of C) this.pad(f * (hi > 0.6 && f > 250 ? 2 : 1), 0.020 * quiet); }
+    // Thin air: your own pulse.
+    if ((t > 0.78 || storm > 0.35) && this.at === 'play' && now > this.nextBeat) { const fast = storm > 0.35 ? 0.62 : 1.05; this.nextBeat = now + fast; for (const d of [0, 0.17]) this.thump(d, 0.10 + storm * 0.12); }
+  }
+  private bell(gain: number) {
+    const c = this.ctx!, f = 520 + Math.random() * 420, pan = c.createStereoPanner(); pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(this.out!); const n = 1 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < n; k++) for (const [r, g, d] of [[1, 1, 0.5], [2.71, 0.5, 0.28], [4.3, 0.3, 0.16]]) { const o = c.createOscillator(), a = c.createGain(), t = c.currentTime + k * (0.16 + Math.random() * 0.12); o.frequency.value = f * r; a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(gain * g, t + 0.004); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a).connect(pan); o.start(t); o.stop(t + d + 0.05); }
+  }
+  private pad(freq: number, gain: number) {
+    const c = this.ctx!, t = c.currentTime, f = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.setValueAtTime(300, t); f.frequency.linearRampToValueAtTime(900, t + 4); f.frequency.linearRampToValueAtTime(300, t + 11);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 3.5); g.gain.linearRampToValueAtTime(0, t + 11.5); f.connect(g).connect(this.bed!);
+    for (const d of [-4, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq; o.detune.value = d; o.connect(f); o.start(t); o.stop(t + 11.6); }
+  }
+  private thump(at: number, gain: number) { this.tone(62, at, 0.16, { gain, slide: 0.6 }); }
+
+  /** The climb itself: a rush of air and a rising chord, bigger for rarer answers. */
+  climb(level: number, seconds: number) {
+    this.noise(0, seconds, 0.05 + level * 0.022, 260, 1500 + level * 500);
+    const n = 2 + level; for (let i = 0; i < n; i++) this.tone(SCALE[i * 2 % SCALE.length] / 2, 0.15 + i * 0.12, seconds + 0.6, { wave: 'triangle', gain: 0.035 + level * 0.008, attack: seconds * 0.6 });
+    if (level >= 3) this.tone(73.4, seconds * 0.8, 1.8, { gain: 0.26, slide: 0.55 });
+  }
+  /** A slip: loose stone rattling away below. */
+  rockfall() {
+    for (let i = 0; i < 9; i++) this.noise(0.05 + i * 0.07 + Math.random() * 0.06, 0.09, 0.10 * (1 - i / 11), 500 + Math.random() * 500, 160);
+    this.noise(0, 1.1, 0.12, 180, 60);
   }
 
   private tone(freq: number, at: number, dur: number, opts: { wave?: Wave; gain?: number; slide?: number; attack?: number } = {}) {

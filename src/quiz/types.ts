@@ -80,6 +80,14 @@ export interface Prompt {
   tier: Tier;
   /** Shown after the answer. */
   note?: string;
+  /** How many of 100 players would give each answer, where a prompt brings its own estimate. */
+  share?: Record<string, number>;
+  /** No longer drawn, but kept so past climbs can still be opened. */
+  retired?: boolean;
+  /** Added after the first daily climbs (see NEW_BANK_FROM). */
+  added?: boolean;
+  /** The wording used before that date. */
+  was?: string;
 }
 
 /** How rare an answer was. */

@@ -2,21 +2,13 @@
    it (above it on a phone) in the same glass as the rest of Rare Air. Colours come
    from the climb: green for spot on, alpenglow for the place you were after. */
 
-:root, [data-theme='dark'] {
+:root {
   --mq-sea: #0a1530;
   --mq-sea-deep: #070f24;
   --mq-land: #2c3d68;
   --mq-border: rgba(214, 226, 250, 0.34);
   --mq-coast: rgba(190, 210, 245, 0.32);
   --mq-halo: rgba(10, 21, 48, 0.85);
-}
-[data-theme='light'] {
-  --mq-sea: #cddff0;
-  --mq-sea-deep: #bcd2e8;
-  --mq-land: #fbf8f1;
-  --mq-border: rgba(40, 70, 110, 0.38);
-  --mq-coast: rgba(40, 80, 130, 0.42);
-  --mq-halo: rgba(251, 248, 241, 0.92);
 }
 
 #mapq { max-width: 1280px; margin: 0 auto; }

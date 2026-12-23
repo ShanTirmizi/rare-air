@@ -3,7 +3,7 @@
    normal for reading), glass panels only where text sits on the sky, and a single
    warm accent, alpenglow. Rarity bands are named for the zones of a mountain. */
 
-:root, [data-theme='dark'] {
+:root {
   --ink: #eaf2fa;
   --mute: rgba(234, 242, 250, 0.66);
   --faint: rgba(234, 242, 250, 0.4);
@@ -24,48 +24,11 @@
   --l4: #ffd36b; /* Summit: first light */
   --detour: #d9a57e; /* Detour: a dirt track */
   --miss: rgba(234, 242, 250, 0.28);
-  /* Ridges, far to near */
-  --r1a: #8a9fcc; --r1b: #2d3d6c;
-  --r2a: #50669a; --r2b: #1e2c52;
-  --r3a: #26365f; --r3b: #111c38;
-  --r4a: #121c36; --r4b: #070d1d;
-  --cloud: rgba(220, 230, 250, 0.32);
   --sea: #0c1934;
   --land: #253459;
   --land-line: #0c1934;
   color-scheme: dark;
 }
-[data-theme='light'] {
-  --ink: #0e1b33;
-  --mute: rgba(14, 27, 51, 0.68);
-  --faint: rgba(14, 27, 51, 0.45);
-  --line: rgba(14, 27, 51, 0.14);
-  --line-strong: rgba(14, 27, 51, 0.3);
-  --glass: rgba(255, 255, 255, 0.55);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --accent: #e8643c;
-  --accent-ink: #fff7f2;
-  --warn: #8a5300;
-  --bad: #b8321f;
-  --shadow: 0 20px 50px rgba(20, 40, 80, 0.16);
-  --l0: #3f9a45;
-  --l1: #138c75;
-  --l2: #4f7fb5;
-  --l3: #7a4fe0;
-  --l4: #c98a00;
-  --detour: #a0643a;
-  --miss: rgba(14, 27, 51, 0.25);
-  --r1a: #e7eef8; --r1b: #a9bcd8;
-  --r2a: #b9cbe4; --r2b: #7f98bf;
-  --r3a: #7d97bf; --r3b: #4d668f;
-  --r4a: #3d5580; --r4b: #233859;
-  --cloud: rgba(255, 255, 255, 0.75);
-  --sea: #dbe8f3;
-  --land: #f7f4ec;
-  --land-line: #b9c7d8;
-  color-scheme: light;
-}
-
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
 body {
@@ -76,7 +39,6 @@ body {
   background: #0f1e3a;
   overflow-x: hidden;
 }
-[data-theme='light'] body { background: #cfe3f4; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
@@ -89,31 +51,34 @@ kbd {
 
 /* ------------------------------------------------------------------ the scene */
 .scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.sky { position: absolute; inset: 0; }
-.stars, .sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sparks { z-index: 3; }
-.ridges { position: absolute; inset: 0; }
-.ridge { position: absolute; left: -6%; width: 112%; bottom: -2vh; height: 46vh; will-change: transform; transition: opacity 1.4s ease; }
-.terrain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease; }
+.poster, .scrim, .sparks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.poster { background: #17244a url('/rare-air/alps/poster-dawn.webp') center / cover; }
+[data-theme='light'] .poster { background-image: url('/rare-air/alps/poster-day.webp'); }
+.terrain { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.4s ease; }
 .has-terrain .terrain { opacity: 1; }
-.has-terrain .ridge:not(.clouds) { opacity: 0; }
-.has-terrain .ridge.clouds { opacity: 0.75; }
-.ridge.r1 { height: 52vh; bottom: 4vh; opacity: calc(0.75 + 0.25 * (1 - var(--haze, 1))); }
-.ridge.r2 { height: 46vh; bottom: 0; }
-.ridge.r3 { height: 38vh; bottom: -3vh; }
-.ridge.r4 { height: 30vh; bottom: -6vh; }
-.ridge.clouds { height: 40vh; bottom: 10vh; fill: var(--cloud); }
-.ridge.clouds ellipse { transform: translateX(var(--drift, 0)); }
-.r1 .top { stop-color: var(--r1a); } .r1 .bottom { stop-color: var(--r1b); }
-.r2 .top { stop-color: var(--r2a); } .r2 .bottom { stop-color: var(--r2b); }
-.r3 .top { stop-color: var(--r3a); } .r3 .bottom { stop-color: var(--r3b); }
-.r4 .top { stop-color: var(--r4a); } .r4 .bottom { stop-color: var(--r4b); }
+/* The words sit on the left; the mountain has the right to itself. */
+.scrim { background: linear-gradient(90deg, rgba(5, 10, 28, 0.62), rgba(5, 10, 28, 0.38) 34%, transparent 66%), linear-gradient(0deg, rgba(5, 10, 28, 0.26), transparent 24%); transition: opacity 0.8s; }
+[data-theme='light'] .scrim { background: linear-gradient(90deg, rgba(5, 10, 28, 0.72), rgba(5, 10, 28, 0.56) 38%, transparent 68%), linear-gradient(0deg, rgba(5, 10, 28, 0.3), transparent 24%); }
+.sparks { z-index: 3; }
+/* Fades in as you read down the home page. */
+.shade { position: absolute; inset: 0; opacity: 0; background: rgba(7, 13, 34, 0.76); }
+/* What's really found at this height, noted as you pass. */
+.fieldnote {
+  position: absolute; z-index: 2; right: clamp(18px, 3.4vw, 52px); bottom: clamp(20px, 5vh, 52px); margin: 0; max-width: 300px; display: grid; gap: 2px; text-align: right;
+  padding-right: 16px; border-right: 2px solid var(--accent); opacity: 0; transform: translateX(14px); transition: opacity 0.8s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-shadow: 0 1px 14px rgba(3, 8, 24, 0.85), 0 0 3px rgba(3, 8, 24, 0.6);
+}
+.fieldnote.on { opacity: 1; transform: none; }
+.fieldnote b { font-size: 24px; line-height: 1; font-weight: 850; font-stretch: 118%; font-variant-numeric: tabular-nums; }
+.fieldnote span { font-size: 15.5px; font-weight: 600; line-height: 1.35; }
 
 /* ------------------------------------------------------------------ chrome */
 .bar {
   position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 14px;
   padding: 16px clamp(16px, 3vw, 36px);
 }
+.bar::before { content: ''; position: absolute; inset: 0 0 -18px; z-index: -1; opacity: 0; transition: opacity 0.3s; background: linear-gradient(rgba(7, 13, 34, 0.94), rgba(7, 13, 34, 0.86) 62%, transparent); pointer-events: none; }
+.scrolled .bar::before { opacity: 1; }
 .back { color: var(--mute); text-decoration: none; font-size: 13px; font-weight: 600; }
 .back:hover { color: var(--ink); }
 .brand { display: flex; align-items: center; gap: 9px; border: 0; background: none; padding: 4px; font-weight: 800; font-stretch: 118%; font-size: 17px; letter-spacing: -0.01em; }
@@ -138,16 +103,18 @@ body[data-screen='play'] .rail, body[data-screen='done'] .rail { opacity: 1; }
 .rail-track { position: absolute; inset: 0 auto 0 0; width: 2px; background: linear-gradient(var(--line), var(--line-strong)); }
 .tick { position: absolute; left: 0; width: 6px; height: 1px; background: var(--line-strong); }
 .tick.major { width: 12px; background: var(--mute); }
-.tick.major::after { content: attr(data-m); position: absolute; left: 16px; top: -7px; font-size: 10.5px; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
-.peak { position: absolute; left: 0; transform: translateY(50%); display: flex; flex-direction: column; white-space: nowrap; padding-left: 40px; line-height: 1.1; color: var(--faint); transition: color 0.5s; }
-.peak::before { content: ''; position: absolute; left: -4px; top: 50%; width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 50%; transform: translateY(-50%); background: transparent; transition: background 0.5s; }
-.peak span { font-size: 12px; font-weight: 700; }
-.peak small { font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.rail-fill { position: absolute; left: 0; bottom: 0; width: 2px; height: var(--at, 0%); background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+.peak { position: absolute; left: 0; transform: translateY(50%); display: flex; flex-direction: column; white-space: nowrap; padding-left: 22px; line-height: 1.15; color: var(--mute); transition: color 0.5s, opacity 0.3s; text-shadow: 0 1px 8px rgba(3, 8, 24, 0.7); }
+.peak::before { content: ''; position: absolute; left: -3.5px; top: 50%; width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 50%; transform: translateY(-50%); background: #0d1836; transition: background 0.5s; z-index: 1; }
+.peak span { font-size: 12.5px; font-weight: 700; }
+.peak small { font-size: 11px; font-variant-numeric: tabular-nums; }
 .peak.reached { color: var(--ink); }
-.peak.reached::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 12px var(--accent); }
-.climber { position: absolute; left: -9px; transform: translateY(50%); display: flex; align-items: center; gap: 6px; }
-.climber svg { width: 22px; height: 22px; fill: var(--accent); stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; filter: drop-shadow(0 0 8px var(--accent)); }
-.climber b { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--accent); color: var(--accent-ink); padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+.peak.reached::before { background: var(--accent); border-color: var(--accent); }
+.peak.under { opacity: 0; }
+.peak.crowded span, .peak.crowded small { display: none; }
+.climber { position: absolute; z-index: 2; left: -6px; transform: translateY(50%); display: flex; align-items: center; gap: 10px; }
+.climber i { width: 14px; height: 14px; border-radius: 50%; background: #fff2df; box-shadow: 0 0 0 3px var(--accent), 0 0 22px 4px var(--accent); }
+.climber b { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--accent); color: var(--accent-ink); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ buttons */
 .go {
@@ -165,7 +132,7 @@ body[data-screen='play'] .rail, body[data-screen='done'] .rail { opacity: 1; }
 .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 99px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(12px); }
 .seg button { border: 0; background: none; border-radius: 99px; padding: 6px 13px; font-size: 13.5px; font-weight: 650; color: var(--mute); }
 .seg button[aria-checked='true'] { background: var(--ink); color: var(--glass-strong); }
-[data-theme='dark'] .seg button[aria-checked='true'] { color: #0c1730; }
+.seg button[aria-checked='true'] { color: #0c1730; }
 
 /* ------------------------------------------------------------------ home */
 #home { max-width: 1240px; margin: 0 auto; overflow-x: clip; }
@@ -189,9 +156,8 @@ html:not(.booted) .hero > *, html:not(.booted) .bar { opacity: 0; }
   display: inline-block; will-change: transform;
   color: var(--ink);
 }
-.lede { max-width: 31em; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.55; color: var(--mute); margin-top: 26px; }
+.lede { max-width: 31em; font-size: clamp(17px, 1.55vw, 21px); line-height: 1.55; color: color-mix(in srgb, var(--ink) 88%, transparent); margin-top: 26px; }
 .lede, .today-meta { text-shadow: 0 0 8px rgba(7, 12, 32, 0.7), 0 0 2px rgba(7, 12, 32, 0.6); }
-[data-theme='light'] .lede, [data-theme='light'] .today-meta { color: color-mix(in srgb, var(--ink) 92%, transparent); text-shadow: 0 0 6px rgba(255, 255, 255, 0.55), 0 0 1px rgba(255, 255, 255, 0.6); }
 .today { margin-top: 34px; display: grid; gap: 24px; justify-items: start; container: today / inline-size; }
 .today-main { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
 /* The other games share one glass strip, quieter than today's climb. */
@@ -217,7 +183,7 @@ html:not(.booted) .hero > *, html:not(.booted) .bar { opacity: 0; }
 @container today (min-width: 420px) and (max-width: 640px) {
   .mode { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; }
 }
-.today-meta { color: var(--mute); font-size: 15px; font-weight: 550; line-height: 1.4; max-width: 20em; font-variant-numeric: tabular-nums; }
+.today-meta { color: color-mix(in srgb, var(--ink) 80%, transparent); font-size: 15px; font-weight: 550; line-height: 1.4; max-width: 20em; font-variant-numeric: tabular-nums; }
 body.waiting .go { cursor: progress; opacity: 0.85; }
 
 /* The demo card plays a prompt on its own. */
@@ -249,22 +215,6 @@ body.waiting .go { cursor: progress; opacity: 0.85; }
 .scroll-cue i { position: absolute; left: -1px; width: 3px; height: 12px; border-radius: 2px; background: var(--ink); animation: cue 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
 @keyframes cue { from { transform: translateY(-14px); } to { transform: translateY(48px); } }
 
-/* Route labels and the summit flag, pinned to the 3D mountain. */
-.route-overlay { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
-.route-overlay.on { opacity: 1; }
-body:not([data-screen='home']) .route-overlay { opacity: 0; }
-.route-mark { position: absolute; left: 0; top: 0; margin: -5px 0 0 -5px; display: flex; align-items: center; gap: 8px; white-space: nowrap; opacity: 0; transition: opacity 0.7s; will-change: transform; }
-.route-mark.shown { opacity: 1; }
-.route-mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 16px var(--accent); }
-.route-mark span { font-size: 12px; font-weight: 700; color: #fff; padding: 3px 8px; border-radius: 99px; background: rgba(8, 14, 34, 0.55); backdrop-filter: blur(6px); }
-.route-flag { position: absolute; left: 0; top: 0; margin: -30px 0 0 -3px; opacity: 0; transition: opacity 0.8s; will-change: transform; }
-.route-flag.shown { opacity: 1; }
-.route-flag { display: flex; align-items: flex-start; gap: 6px; }
-.route-flag span { margin-top: 2px; font-size: 12px; font-weight: 800; color: #fff; padding: 3px 8px; border-radius: 99px; background: rgba(8, 14, 34, 0.55); backdrop-filter: blur(6px); white-space: nowrap; }
-.route-flag svg { flex: none; width: 24px; height: 30px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; overflow: visible; }
-.route-flag .cloth { fill: var(--accent); stroke: none; transform-origin: 3px 8px; animation: wave 1.6s ease-in-out infinite; filter: drop-shadow(0 0 6px var(--accent)); }
-@keyframes wave { 50% { transform: skewY(-8deg) scaleX(0.88); } }
-
 /* How high you go: the five bands as a rising profile. */
 .bandstrip { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 64px); align-items: end; margin: clamp(40px, 8vh, 90px) 0 clamp(36px, 6vh, 70px); }
 .bandstrip h2 { font-size: clamp(30px, 3.4vw, 46px); line-height: 1; font-weight: 850; font-stretch: 118%; letter-spacing: -0.03em; text-wrap: balance; }
@@ -276,6 +226,19 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 .band b { font-size: 15px; font-weight: 800; font-stretch: 112%; color: var(--lc); margin-top: 8px; }
 .band span { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .band small { font-size: 12.5px; color: var(--mute); line-height: 1.3; }
+
+.past { margin: 0 0 clamp(36px, 6vh, 70px); }
+.past h2 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 850; font-stretch: 118%; letter-spacing: -0.02em; }
+.past p { color: var(--mute); margin-top: 8px; }
+.past-days { list-style: none; margin: 18px 0 0; padding: 0 0 8px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.day { position: relative; overflow: hidden; width: 100%; display: grid; gap: 2px; text-align: left; padding: 14px 16px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass-strong); transition: border-color 0.2s, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.day::before { content: ''; position: absolute; inset: auto 0 0; height: calc(var(--f) * 100%); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, transparent), color-mix(in srgb, var(--accent) 12%, transparent)); }
+.day > * { position: relative; }
+.day:hover { transform: translateY(-3px); border-color: var(--accent); }
+.day small { font-size: 12.5px; color: var(--mute); }
+.day b { font-size: 20px; font-weight: 850; font-stretch: 115%; }
+.day span { font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.day.done span { color: var(--ink); font-weight: 700; }
 
 .lower {
   display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start;
@@ -318,10 +281,9 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 .logbook dt { font-size: 12.5px; color: var(--mute); }
 .logbook dd { margin: 0; font-size: 22px; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
 .bank-note { margin-top: 18px; font-size: 13px; color: var(--mute); max-width: 60em; text-shadow: 0 1px 8px rgba(0,0,0,0.25); }
-[data-theme='light'] .bank-note { text-shadow: none; color: var(--accent-ink); }
 
 /* ------------------------------------------------------------------ play */
-#play { max-width: 860px; margin: 0 auto; padding-left: clamp(0px, 8vw, 110px); }
+#play { max-width: 620px; margin: 0 0 0 clamp(130px, 11vw, 220px); }
 .play-top { display: flex; align-items: center; gap: 18px; margin-bottom: clamp(28px, 7vh, 80px); }
 .pips { flex: 1; display: flex; gap: 8px; list-style: none; padding: 0; margin: 0; justify-content: center; }
 .pips li { width: 34px; height: 4px; border-radius: 99px; background: var(--line-strong); transition: background 0.4s, transform 0.4s; }
@@ -333,17 +295,14 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 .alt-read small { font-size: 14px; color: var(--mute); margin-left: 3px; font-stretch: 100%; }
 
 .ask { position: relative; }
-/* A soft shade behind the prompt and the answer, wherever the peaks are. */
-.ask::before { content: ''; position: absolute; inset: -14% -10% -10% -10%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(7, 12, 32, 0.5), transparent); }
-[data-theme='light'] .ask::before { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.6), transparent); }
 .ask-meta { display: flex; align-items: center; gap: 12px; color: var(--mute); font-size: 14px; font-weight: 600; }
 .tier { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; border: 1px solid currentColor; text-transform: capitalize; }
 .tier[data-tier='easy'] { color: var(--l0); }
 .tier[data-tier='medium'] { color: var(--l1); }
 .tier[data-tier='hard'] { color: var(--l3); }
 .prompt {
-  font-size: clamp(32px, 5vw, 62px); line-height: 1.02; font-weight: 850; font-stretch: 116%; letter-spacing: -0.03em;
-  margin: 18px 0 34px; text-wrap: balance; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.18);
+  font-size: clamp(32px, 4.4vw, 58px); line-height: 1.02; font-weight: 850; font-stretch: 116%; letter-spacing: -0.03em;
+  margin: 18px 0 34px; text-wrap: balance; text-shadow: 0 2px 30px rgba(3, 8, 24, 0.55);
 }
 .prompt .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.06em; }
 .prompt .w > span { display: inline-block; }
@@ -424,22 +383,22 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 .m-dot.m-you { stroke: var(--ink); stroke-width: 2.2; }
 .m-ping { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; animation: ping 1.8s ease-out infinite; }
 @keyframes ping { to { transform: scale(3.4); opacity: 0; } }
-.result .next { margin-top: 26px; }
+.result { position: relative; }
+/* Always in reach, however long the answer map and lists run. */
+#nextBtn { position: absolute; z-index: 3; top: clamp(22px, 3.4vw, 38px); right: clamp(22px, 3.4vw, 38px); }
 
 /* Shared rarity colour. */
 .l0 { --lc: var(--l0); } .l1 { --lc: var(--l1); } .l2 { --lc: var(--l2); } .l3 { --lc: var(--l3); } .l4 { --lc: var(--l4); }
 .detour { --lc: var(--detour); } .miss { --lc: var(--miss); }
 
 /* ------------------------------------------------------------------ the summit report */
-#done { max-width: 880px; margin: 0 auto; padding-left: clamp(0px, 8vw, 110px); }
+#done { max-width: 700px; margin: 0 0 0 clamp(130px, 11vw, 220px); }
 .done-kicker { color: var(--mute); font-weight: 650; }
-.done-alt { font-size: clamp(76px, 15vw, 190px); line-height: 0.9; font-weight: 900; font-stretch: 125%; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; margin-top: 8px; }
+.done-alt { font-size: clamp(76px, 10.5vw, 150px); line-height: 0.9; font-weight: 900; font-stretch: 125%; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; margin-top: 8px; }
 .done-alt small { font-size: 0.3em; letter-spacing: 0; margin-left: 6px; color: var(--mute); }
 .done-line { font-size: clamp(18px, 2.2vw, 23px); margin-top: 16px; font-weight: 550; }
 .done-pct { color: var(--mute); margin-top: 6px; }
 .log { display: block; width: 100%; height: auto; margin: 30px 0 18px; overflow: visible; }
-.log .ref line { stroke: var(--line); stroke-dasharray: 2 5; }
-.log .ref text { fill: var(--faint); font-size: 11px; text-anchor: end; font-weight: 600; }
 .log .area { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
 .log .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
 .log .dot { fill: var(--lc); stroke: var(--sea); stroke-width: 2; }
@@ -463,6 +422,7 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
   background: var(--glass-strong); color: var(--ink); backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px); box-shadow: var(--shadow);
 }
 .help::backdrop { background: rgba(4, 8, 20, 0.45); backdrop-filter: blur(4px); }
+.help h2:focus { outline: none; }
 .help h2 { font-size: 28px; font-weight: 850; font-stretch: 118%; letter-spacing: -0.02em; }
 .help p { margin-top: 12px; color: var(--mute); }
 .bands { list-style: none; padding: 0; margin: 16px 0 4px; display: grid; gap: 8px; }
@@ -482,16 +442,27 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 }
 .toast.peak { --lc: var(--accent); }
 
+/* Beside the climb, not on top of the answer. */
+@media (min-width: 961px) { body[data-screen='play'] .toast { left: auto; right: clamp(18px, 3.4vw, 52px); bottom: auto; top: 84px; transform: none; } }
+
 /* ------------------------------------------------------------------ smaller screens */
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; align-items: start; min-height: auto; padding-top: 6vh; }
   .hero-copy { padding-bottom: 0; }
   .demo { max-width: 440px; }
   .bandstrip { grid-template-columns: 1fr; }
+  .past-days { grid-template-columns: repeat(14, 118px); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * clamp(16px, 4vw, 48px)); padding-inline: clamp(16px, 4vw, 48px); }
+  .past-days li { scroll-snap-align: center; }
   .lower { grid-template-columns: 1fr; }
   .side { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 700px) {
+  body[data-screen='play'] .toast { bottom: 88px; }
+  .poster { background-image: url('/rare-air/alps/poster-dawn-tall.webp'); }
+  [data-theme='light'] .poster { background-image: url('/rare-air/alps/poster-day-tall.webp'); }
+  [data-theme='light'] .scrim { background: linear-gradient(180deg, rgba(5, 10, 28, 0.62), rgba(5, 10, 28, 0.45) 60%, rgba(5, 10, 28, 0.6)); }
+  #nextBtn { position: sticky; inset: auto 0 14px; width: 100%; margin-top: 18px; }
+  #nextBtn kbd { display: none; }
   /* Today's climb across the top, the other games listed beneath it. */
   .today { justify-items: stretch; gap: 18px; }
   .today-main { display: grid; gap: 10px; }
@@ -508,18 +479,20 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
   .band small { display: none; }
   .band b { font-size: 12.5px; }
   .band span { font-size: 12px; }
-  .route-mark { display: none; }
-  .route-flag span { display: none; }
   .lede { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }
   .pack-grid { grid-template-columns: 1fr; }
   .pack:nth-child(odd) { margin-right: 0; }
   .side { grid-template-columns: 1fr; }
   /* The altimeter becomes a slim gauge with only the next peak named. */
   .rail { width: 18px; left: 8px; top: 80px; bottom: 24px; }
-  .tick.major::after, .peak span, .peak small { display: none; }
+  .peak span, .peak small { display: none; }
   .peak { padding-left: 0; }
   .climber b { display: none; }
-  #play, #done { padding-left: 22px; }
+  #play, #done { padding-left: 22px; margin: 0 auto; }
+  .scrim { background: linear-gradient(180deg, rgba(5, 10, 28, 0.55), rgba(5, 10, 28, 0.25) 55%, rgba(5, 10, 28, 0.6)); }
+  .fieldnote { right: 14px; bottom: 16px; max-width: 230px; }
+  .fieldnote b { font-size: 19px; }
+  .fieldnote span { font-size: 13.5px; }
   .play-top { margin-bottom: 26px; gap: 10px; }
   .pips li { width: 20px; }
   .alt-read { font-size: 20px; min-width: 70px; }
@@ -536,3 +509,5 @@ body:not([data-screen='home']) .route-overlay { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@media (pointer: coarse) { #play kbd { display: none; } }

@@ -6,7 +6,9 @@
 
 **Play it:** https://rareair.shantirmizi.com
 
-![Rare Air: home](docs/media/home.png)
+![Rare Air: home, the Matterhorn at dawn](docs/media/home.png)
+
+The mountain is the real Matterhorn, rebuilt from Swiss laser surveys and aerial photographs and drawn live in the browser. You start among the lights of Zermatt before dawn and climb through the cloud into full sun. Each answer leaves a lantern on the ridge.
 
 ![A climb: two answers, the stamp, the altimeter rising](docs/media/climb.gif)
 
@@ -24,8 +26,9 @@
   | Summit | +1,000 m | almost nobody else will say it |
   | Detour | +150 m | right on a technicality (France for the Amazon, via French Guiana) |
 
+- **On the way up** a note tells you what's really found at that height: the top of the Burj Khalifa, Machu Picchu, the highest town on Earth. As the clock runs down, a storm closes in.
 - **After every prompt** you see how many people said what you said, the most common and the rarest answers, and a map of every answer that fits.
-- **The summit report** shows your altitude, the real mountain you climbed past, how you compare with today's climbers, a climb chart, a logbook (streak, average, best) and a share line:
+- **The summit report** shows your altitude, the real mountain you climbed past, how you compare with today's climbers, a climb chart, a logbook (streak, average, best), a postcard of your climb to save, and a share line:
 
   ```
   Rare Air #4: 3,950 m
@@ -33,6 +36,7 @@
   ```
 
 - **Free climb** by pack (Everything, Name games, Regions, Neighbours, Capitals, Cities, States & provinces, Rivers peaks & isles, Size & people, Language & money, Flags) at Mixed, Easy, Medium or Hard, and a **60-second Sprint**. You never see a prompt twice until you've played its whole pack.
+- **Missed a day?** The last two weeks of daily climbs stay open. Playing one late doesn't change your streak.
 
 ![The summit report](docs/media/summit.png)
 
@@ -42,20 +46,20 @@ Bad spellers welcome. Case, accents, punctuation, "the", St/Saint, Mt/Mount and 
 
 ![Spelling: Kanchenjunga and Clevland](docs/media/spelling.gif)
 
-## On your phone, light or dark
+## On your phone, at dawn or by day
 
 <p>
   <img src="docs/media/phone.gif" width="260" alt="Playing on a phone" />
   <img src="docs/media/phone-result.png" width="260" alt="A result on a phone" />
 </p>
 
-![Light theme](docs/media/home-light.png)
+![The day climb](docs/media/home-light.png)
 
 ## How rarity works
 
 There's no list of "right" rare answers. For each prompt:
 
-1. **A survey estimate.** For every one of the 1,144 prompts, a panel of model raters estimated how many of 100 typical UK players would give each answer, in context. North Dakota is obscure in general but it's what half of people say to "borders South Dakota"; Brazil dominates "the Amazon". Answers the panel didn't list share what's left by how well known they are.
+1. **A survey estimate.** For each prompt, model raters estimated how many of 100 typical UK players would give each answer, in context. North Dakota is obscure in general but it's what half of people say to "borders South Dakota"; Brazil dominates "the Amazon". Answers the panel didn't list share what's left by how well known they are.
 2. **Real players.** Every answer is counted (anonymously) in [Convex](https://convex.dev). As a prompt collects answers, the real counts take over from the estimate (the estimate counts as 40 players), and once 20 people have played a prompt the result says "212 of 1,048 players said that". The daily percentile switches to real scores once 20 people have climbed that day.
 
 Difficulty tiers come from a model fitted to blind judgements, and every answer list was written by one agent and fact-checked by another. Details: [`src/quiz/DIFFICULTY.md`](src/quiz/DIFFICULTY.md).
@@ -104,8 +108,11 @@ Deploys to Vercel (`vercel.json`; `/` redirects to the game); the Convex functio
 ```
 quiz/index.html          the page
 src/quiz/main.ts         screens and game flow
-src/quiz/scene.ts        the sky, clouds, stars and altimeter (GSAP)
-src/quiz/terrain.ts      the 3D mountain range (three.js), loaded after first paint
+src/quiz/scene.ts        the climb: altimeter, field notes, sparks, and the mountain behind them
+src/quiz/alps/           the 3D Matterhorn (three.js, GLSL), loaded after first paint
+src/quiz/audio.ts        every sound, synthesised: wind, cowbells, pad, stamps
+src/quiz/postcard.ts     the picture of your climb
+src/quiz/facts.ts        what's found at each height
 src/quiz/home.ts         home intro, live demo card, scroll reveals (GSAP, Lenis)
 src/quiz/match.ts        forgiving answer matching
 src/quiz/prompts.ts      prompt generators and the difficulty model
@@ -115,11 +122,20 @@ src/quiz/pool.ts         run drawing, no-repeat memory, the daily seed
 src/quiz/data/           countries, cities, states, physical features, survey
 convex/                  database schema and functions
 scripts/quiz/            data builds and curation tables
+scripts/quiz/alps/       builds the mountain from the survey data (Python)
+public/rare-air/alps/    the built mountain: heights, photos, trees, houses
 ```
+
+## How the mountain works
+
+- **The land** is five nested squares, from 2.5 km across at 1.25 m per pixel to 164 km across, drawn as a level-of-detail grid of a few hundred patches. Heights and photos near the peak are swisstopo's; further out they're Terrain Tiles and Sentinel-2. The shading baked into the photos is taken out so the game's own sun can light them.
+- **The light** comes from a physical model of the atmosphere, so dawn, the thinning blue and the near-black sky at the top aren't painted. Shadows are traced across the real terrain.
+- **The clouds** are volumetric. 46,000 trees and 1,876 buildings stand in the valley around Zermatt.
+- **It adapts.** Phones get lighter maps and fewer steps, resolution drops when frames run late, reduced-motion settings are respected, and a still picture stands in where WebGL 2 isn't available.
 
 ## Data and credits
 
-mledoze/countries (ODbL 1.0) · World Bank population (CC BY 4.0) · Natural Earth (public domain) · GeoNames (CC BY 4.0) · Wikipedia pageviews (CC0) · flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT) · type: Archivo · 3D: three.js · animation: GSAP, Lenis. Facts as of December 2026. Rare Air is an original game in the open-answer, rarity-scored genre.
+Terrain and aerial photos © [swisstopo](https://www.swisstopo.admin.ch/) (swissALTI3D, SWISSIMAGE) · satellite images: [EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016), CC BY 4.0 · wider terrain: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) · buildings © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL) · mledoze/countries (ODbL 1.0) · World Bank population (CC BY 4.0) · Natural Earth (public domain) · GeoNames (CC BY 4.0) · Wikipedia pageviews (CC0) · flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT) · type: Archivo · 3D: three.js · animation: GSAP, Lenis. Facts as of December 2026. Rare Air is an original game in the open-answer, rarity-scored genre.
 
 ---
 

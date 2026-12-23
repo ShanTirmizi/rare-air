@@ -21,7 +21,7 @@ async function open(width: number, height: number, theme: 'dark' | 'light', mobi
   // A clean player each time: no history, no seen prompts, sound off.
   await page.evaluateOnNewDocument((t: string) => {
     localStorage.clear();
-    localStorage.setItem('rare-air:theme', t);
+    localStorage.setItem('rare-air:climb', t);
     localStorage.setItem('rare-air:settings', JSON.stringify({ muted: true, tier: 'mixed' }));
   }, theme);
   await page.goto(`${BASE}/quiz/`, { waitUntil: 'networkidle0' });

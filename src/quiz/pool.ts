@@ -15,7 +15,7 @@ const MIXED: Tier[] = ['easy', 'easy', 'medium', 'medium', 'medium', 'hard', 'ha
 
 export function inPool(p: Prompt, theme: ThemeChoice, tier: TierChoice): boolean {
   const inTheme = theme === 'all' || (theme === 'campus' ? CAMPUS_IDS.has(p.id) : p.theme === theme);
-  return inTheme && (tier === 'mixed' || p.tier === tier);
+  return !p.retired && inTheme && (tier === 'mixed' || p.tier === tier);
 }
 
 export interface Draw {
@@ -68,7 +68,9 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
     // hand-written prompt, not 300 times as often.
     const size = new Map<string, number>();
     for (const p of cands) size.set(family(p.id), (size.get(family(p.id)) ?? 0) + 1);
-    const w = cands.map(p => size.get(family(p.id))! ** -0.7);
+    // The hand-written topics (food, sport, film…) are all different questions, so they
+    // keep more of their weight.
+    const w = cands.map(p => size.get(family(p.id))! ** (p.added ? -0.25 : -0.7));
     let x = r() * w.reduce((a, b) => a + b, 0);
     let pick = cands[cands.length - 1];
     for (let i = 0; i < cands.length; i++) {
@@ -107,6 +109,7 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
 /** A prompt's family: prompts built from one template ("cap-fr", "cap-de", ...) share one. */
 export function family(id: string): string {
   const t = id.split('-');
+  if (t[0] === 'mc' || t[0] === 'mp') return `${t[0]}-${t[1]}`; // by topic: food, sport, animals…
   return t[0] === 'place' ? `${t[0]}-${t[1]}` : t[0];
 }
 
@@ -145,10 +148,28 @@ export function dailyNumber(date: string): number {
   return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 1)) / 86400000) + 1;
 }
 
+/** The first daily climb drawn from the revised bank. */
+export const NEW_BANK_FROM = '2026-12-24';
+
 /** The same seven prompts for everyone on a given date (independent of what they've seen). */
 export function drawDaily(bank: Prompt[], date: string): Prompt[] {
-  return drawRun(bank, 'all', 'mixed', new Set(), rng(`rare-air/daily/${date}`)).prompts;
+  // Climbs from before the bank was revised keep the prompts people played that day.
+  if (date < NEW_BANK_FROM) bank = bank.filter(p => !p.added).map(p => ({ ...p, retired: false, text: p.was ?? p.text }));
+  if (date < NEW_BANK_FROM) return drawRun(bank, 'all', 'mixed', new Set(), rng(`rare-air/daily/${date}`)).prompts;
+  // From then on days are drawn in blocks, each day leaving out what the block has already
+  // used, so a prompt can't come round again the same week.
+  const day = Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${NEW_BANK_FROM}T00:00:00Z`)) / 86400000);
+  const used = new Set<string>();
+  let prompts: Prompt[] = [];
+  for (let d = day - (day % DAILY_BLOCK); d <= day; d++) {
+    const on = new Date(Date.parse(`${NEW_BANK_FROM}T00:00:00Z`) + d * 86400000).toISOString().slice(0, 10);
+    prompts = drawRun(bank, 'all', 'mixed', used, rng(`rare-air/daily/${on}`)).prompts;
+    for (const p of prompts) used.add(p.id);
+  }
+  return prompts;
 }
+/** Days that share one "already used" list. Kept short: each draw replays the block so far. */
+const DAILY_BLOCK = 60;
 
 // ------------------------------------------------------------------ memory
 
