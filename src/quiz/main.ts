@@ -67,7 +67,7 @@ const PACKS: { id: ThemeChoice; label: string; blurb: string }[] = [
   { id: 'states', label: 'States & provinces', blurb: 'Inside the borders' },
   { id: 'physical', label: 'Rivers, peaks & isles', blurb: 'The lie of the land' },
   { id: 'numbers', label: 'Size & people', blurb: 'Bigger, smaller, busier' },
-  { id: 'culture', label: 'Language & money', blurb: 'Tongues and tender' },
+  { id: 'culture', label: 'Culture', blurb: 'Food, sport, film, language, money' },
   { id: 'flags', label: 'Flags', blurb: 'Stars, stripes, crescents' },
 ];
 const THEME_LABEL = Object.fromEntries(PACKS.map(p => [p.id, p.label])) as Record<Theme, string>;

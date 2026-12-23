@@ -29,11 +29,12 @@ export const build = (): Prompt[] => edit(buildBank({ data, physical: PHYSICAL, 
 function edit(all: Prompt[]): Prompt[] {
   const drop = new Set([...DROP, ...DROP_NEXT]);
   const more = [
-    ...MORE_COUNTRIES.map(p => ({ ...p, kind: 'country' as const })),
-    ...MORE_PLACE_PROMPTS.map(p => ({ ...p, theme: p.kind === 'landmark' ? 'landmarks' as const : p.theme === 'regions' ? 'states' as const : p.theme })),
+    ...MORE_COUNTRIES.map(p => ({ ...p, judged: p.theme, kind: 'country' as const })),
+    ...MORE_PLACE_PROMPTS.map(p => ({ ...p, judged: p.theme, theme: p.kind === 'landmark' ? 'landmarks' as const : p.theme === 'regions' ? 'states' as const : p.theme })),
   ];
   const added = more.map((p): Prompt => {
-    const lenient = p.lenient ?? [], d = difficulty(p.theme, p.c, [...p.valid, ...lenient].map(k => atlas.fam(k)), false);
+    const lenient = p.lenient ?? [], d = difficulty(p.judged, // each c was set with the theme its author filed it under
+       p.c, [...p.valid, ...lenient].map(k => atlas.fam(k)), false);
     return { id: p.id, theme: p.theme, kind: p.kind, text: nameIt(p.text), valid: p.valid, lenient, c: p.c, d, tier: tierOf(d), note: p.note, share: p.share, added: true };
   });
   const kept = all.map(p => {

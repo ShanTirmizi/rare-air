@@ -69,8 +69,8 @@ export function drawRun(bank: Prompt[], theme: ThemeChoice, tier: TierChoice, se
     const size = new Map<string, number>();
     for (const p of cands) size.set(family(p.id), (size.get(family(p.id)) ?? 0) + 1);
     // The hand-written topics (food, sport, film…) are all different questions, so they
-    // keep more of their weight.
-    const w = cands.map(p => size.get(family(p.id))! ** (p.added ? -0.25 : -0.7));
+    // keep more of their weight (all but food: two dozen "top ten growers").
+    const w = cands.map(p => size.get(family(p.id))! ** (p.added && family(p.id) !== 'mc-food' ? -0.25 : -0.7));
     let x = r() * w.reduce((a, b) => a + b, 0);
     let pick = cands[cands.length - 1];
     for (let i = 0; i < cands.length; i++) {

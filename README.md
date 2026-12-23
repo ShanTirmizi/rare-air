@@ -35,7 +35,7 @@ The mountain is the real Matterhorn, rebuilt from Swiss laser surveys and aerial
   🟪🟨🟪🟩🟩🟦⬜
   ```
 
-- **Free climb** by pack (Everything, Name games, Regions, Neighbours, Capitals, Cities, States & provinces, Rivers peaks & isles, Size & people, Language & money, Flags) at Mixed, Easy, Medium or Hard, and a **60-second Sprint**. You never see a prompt twice until you've played its whole pack.
+- **Free climb** by pack (Everything, Name games, Regions, Neighbours, Capitals, Landmarks, Cities, States & provinces, Rivers peaks & isles, Size & people, Culture, Flags) at Mixed, Easy, Medium or Hard, and a **60-second Sprint**. You never see a prompt twice until you've played its whole pack.
 - **Missed a day?** The last two weeks of daily climbs stay open. Playing one late doesn't change your streak.
 
 ![The summit report](docs/media/summit.png)
@@ -66,20 +66,21 @@ Difficulty tiers come from a model fitted to blind judgements, and every answer 
 
 ## The bank
 
-1,144 prompts over 8,744 places: 197 countries and their capitals, 6,306 cities, 582 states, provinces and counties, and 1,449 rivers, peaks, volcanoes, ranges, islands, lakes, seas, deserts and waterfalls. Every prompt has at least six right answers (four for hand-written lists).
+1,211 prompts over 11,719 places: 197 countries and their capitals, 6,434 cities and towns, 2,647 landmarks, 707 states, provinces and counties, and 1,524 rivers, peaks, volcanoes, ranges, islands, lakes, seas, deserts and waterfalls. Every prompt has at least four right answers. What makes a good prompt, and what the December 2026 edit changed: [`docs/questions-research.md`](docs/questions-research.md).
 
 | Pack | Easy | Medium | Hard |
 |---|---|---|---|
-| Cities | 201 | 40 | 65 |
-| Rivers, peaks & isles | 169 | 69 | 52 |
-| States & provinces | 53 | 37 | 58 |
-| Capitals | 87 | 21 | 6 |
-| Name games | 58 | 3 | 0 |
-| Size & people | 69 | 6 | 0 |
-| Language & money | 44 | 4 | 2 |
-| Regions | 36 | 1 | 0 |
+| Cities | 185 | 52 | 47 |
+| Rivers, peaks & isles | 156 | 72 | 42 |
+| States & provinces | 53 | 46 | 48 |
+| Culture | 79 | 38 | 14 |
+| Capitals | 69 | 17 | 7 |
+| Landmarks | 57 | 18 | 2 |
+| Size & people | 35 | 11 | 5 |
+| Regions | 40 | 8 | 2 |
+| Name games | 42 | 5 | 1 |
+| Neighbours | 25 | 6 | 0 |
 | Flags | 19 | 6 | 4 |
-| Neighbours | 25 | 8 | 1 |
 
 ## Run it yourself
 
