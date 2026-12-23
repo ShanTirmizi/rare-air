@@ -422,7 +422,7 @@ export function buildBank(src: Sources): Prompt[] {
  */
 export const DIFFICULTY_MODEL = {
   intercept: -0.4, c: 1.78, unfam: 1.19, give: -0.22,
-  theme: { regions: 0, borders: 0.09, capitals: 0.03, cities: -0.29, culture: -0.27, flags: 0.19, numbers: -0.31, physical: -0.03, spelling: 0.1, states: -0.15 } as Record<Theme, number>,
+  theme: { regions: 0, borders: 0.09, capitals: 0.03, cities: -0.29, culture: -0.27, flags: 0.19, numbers: -0.31, physical: -0.03, spelling: 0.1, states: -0.15, landmarks: 0 } as Record<Theme, number>,
 };
 
 export function difficulty(theme: Theme, c: number, fams: number[], give: boolean): number {

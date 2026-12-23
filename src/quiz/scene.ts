@@ -136,6 +136,7 @@ export class Scene {
   private render() {
     const m = this.state.alt;
     if (this.world) this.world.t = m / TOP;
+    this.root.classList.toggle('bright', m > 5200); // snow and cloud below: more shade behind the words
     const pct = Math.min(1, m / this.max) * 100;
     this.marker.style.bottom = `${pct}%`;
     this.rail.style.setProperty('--at', `${pct}%`);

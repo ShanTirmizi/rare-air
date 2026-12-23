@@ -13,7 +13,8 @@ export type PlaceKind =
   | 'sea' // seas, gulfs, bays, straits and oceans
   | 'desert'
   | 'volcano'
-  | 'waterfall';
+  | 'waterfall'
+  | 'landmark'; // a famous building, ruin, bridge, museum, stadium, park or natural wonder
 
 export interface Place {
   /**

@@ -59,6 +59,8 @@ kbd {
 /* The words sit on the left; the mountain has the right to itself. */
 .scrim { background: linear-gradient(90deg, rgba(5, 10, 28, 0.62), rgba(5, 10, 28, 0.38) 34%, transparent 66%), linear-gradient(0deg, rgba(5, 10, 28, 0.26), transparent 24%); transition: opacity 0.8s; }
 [data-theme='light'] .scrim { background: linear-gradient(90deg, rgba(5, 10, 28, 0.72), rgba(5, 10, 28, 0.56) 38%, transparent 68%), linear-gradient(0deg, rgba(5, 10, 28, 0.3), transparent 24%); }
+.scrim::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s; background: linear-gradient(90deg, rgba(5, 10, 28, 0.5), rgba(5, 10, 28, 0.36) 40%, transparent 68%); }
+.bright .scrim::after { opacity: 1; }
 .sparks { z-index: 3; }
 /* Fades in as you read down the home page. */
 .shade { position: absolute; inset: 0; opacity: 0; background: rgba(7, 13, 34, 0.76); }

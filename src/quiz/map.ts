@@ -58,16 +58,17 @@ export async function drawMap(svg: SVGSVGElement, marks: MapMark[]) {
   const you = g.querySelector('.m-you');
   if (you) g.append(you);
 
-  // Zoom to the answers (with room around them), never closer than a fifth of the world.
+  // Zoom to the answers (with room around them), never closer than a fifth of the world
+  // (closer for pins alone: every answer may be in one city).
   // Dots keep the same on-screen size at any zoom (strokes use non-scaling-stroke).
   let k = 1;
   const pts = (marks.some(m => !m.noZoom) ? marks.filter(m => !m.noZoom) : marks).map(m => m.xy);
   if (pts.length) {
     let x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
     let y0 = Math.min(...pts.map(p => p[1])), y1 = Math.max(...pts.map(p => p[1]));
-    const pad = 40;
+    const near = marks.some(m => m.id) ? 5 : 12, pad = near === 5 ? 40 : 14;
     x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
-    let vw = Math.max(x1 - x0, MAP_W / 5), vh = Math.max(y1 - y0, MAP_H / 5);
+    let vw = Math.max(x1 - x0, MAP_W / near), vh = Math.max(y1 - y0, MAP_H / near);
     // Keep the map's shape.
     const aspect = MAP_W / MAP_H;
     if (vw / vh > aspect) vh = vw / aspect;

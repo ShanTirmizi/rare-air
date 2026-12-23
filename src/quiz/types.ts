@@ -53,7 +53,7 @@ export interface DataFile {
   cities: [string, string][];
 }
 
-export type Theme = 'spelling' | 'regions' | 'borders' | 'capitals' | 'numbers' | 'culture' | 'physical' | 'flags' | 'cities' | 'states';
+export type Theme = 'spelling' | 'regions' | 'borders' | 'capitals' | 'numbers' | 'culture' | 'physical' | 'flags' | 'cities' | 'states' | 'landmarks';
 export type Tier = 'easy' | 'medium' | 'hard';
 
 /** What a prompt asks for. */

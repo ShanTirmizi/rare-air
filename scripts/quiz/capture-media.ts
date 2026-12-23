@@ -24,6 +24,9 @@ async function open(width: number, height: number, theme: 'dark' | 'light', mobi
     localStorage.setItem('rare-air:climb', t);
     localStorage.setItem('rare-air:settings', JSON.stringify({ muted: true, tier: 'mixed' }));
   }, theme);
+  // Keep these answers out of the players' counts.
+  await page.setRequestInterception(true);
+  page.on('request', r => (/convex\.cloud/.test(r.url()) ? r.abort() : r.continue()));
   await page.goto(`${BASE}/quiz/`, { waitUntil: 'networkidle0' });
   await sleep(5200); // the intro: title, camera glide, route
   return page;
@@ -59,14 +62,14 @@ async function gif(page: Page, name: string, act: () => Promise<void>, width = 7
 {
   const page = await open(1440, 900, 'dark');
   await shot(page, 'home');
-  await play(page, ['place-us-borders-south-dakota', 'nbr-de', 'place-mountain-8000', 'place-cities-in-us-ohio', 'forest-amazon', 'start-b', 'place-island-greek']);
+  await play(page, ['mp-lm-london', 'nbr-de', 'place-mountain-8000', 'place-cities-in-us-ohio', 'forest-amazon', 'mc-screen-eurovision-winners', 'mp-football-england']);
   await sleep(1200);
-  await page.type('#answer', 'Wyomin', { delay: 0 });
+  await page.type('#answer', 'Battersea Power Statio', { delay: 0 });
   await sleep(300);
   await shot(page, 'prompt');
   await page.$eval('#answer', el => { (el as HTMLInputElement).value = ''; });
   await gif(page, 'climb', async () => {
-    await answer(page, 'Wyoming');
+    await answer(page, 'Battersea Power Station');
     await sleep(4200);
     await page.keyboard.press('Enter');
     await sleep(1500);
@@ -86,7 +89,7 @@ async function gif(page: Page, name: string, act: () => Promise<void>, width = 7
     await sleep(3600);
   });
   // Finish the run for the summit report.
-  for (const a of ['Brazil', 'Bhutan', 'Kefalonia']) {
+  for (const a of ['Brazil', 'Azerbaijan', 'Craven Cottage']) {
     await page.keyboard.press('Enter');
     await sleep(1200);
     await answer(page, a, 0);

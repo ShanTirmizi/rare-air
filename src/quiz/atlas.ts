@@ -41,6 +41,7 @@ export const KIND_LABEL: Record<Kind, { one: string; a: string }> = {
   desert: { one: 'desert', a: 'a desert' },
   volcano: { one: 'volcano', a: 'a volcano' },
   waterfall: { one: 'waterfall', a: 'a waterfall' },
+  landmark: { one: 'landmark', a: 'a place or landmark' },
 };
 
 export class Atlas {

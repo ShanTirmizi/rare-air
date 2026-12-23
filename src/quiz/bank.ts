@@ -8,10 +8,11 @@ import { buildBank, difficulty, nameIt, tierOf } from './prompts.ts';
 import { Atlas } from './atlas.ts';
 import { DROP, DROP_NEXT, REWORD, FIX } from './data/bank-edits.ts';
 import { MORE_COUNTRIES } from './data/more-countries.ts';
+import { MORE_PLACES, MORE_PLACE_PROMPTS, MORE_PLACES_JOIN } from './data/more-places.ts';
 import type { DataFile, Prompt } from './types.ts';
 
 export const data = rawData as unknown as DataFile;
-export const atlas = new Atlas(data, PLACES);
+export const atlas = new Atlas(data, [...PLACES, ...MORE_PLACES]);
 
 let cached: Prompt[] | null = null;
 export function bank(): Prompt[] {
@@ -27,9 +28,13 @@ export const build = (): Prompt[] => edit(buildBank({ data, physical: PHYSICAL, 
  */
 function edit(all: Prompt[]): Prompt[] {
   const drop = new Set([...DROP, ...DROP_NEXT]);
-  const added = MORE_COUNTRIES.map((p): Prompt => {
+  const more = [
+    ...MORE_COUNTRIES.map(p => ({ ...p, kind: 'country' as const })),
+    ...MORE_PLACE_PROMPTS.map(p => ({ ...p, theme: p.kind === 'landmark' ? 'landmarks' as const : p.theme === 'regions' ? 'states' as const : p.theme })),
+  ];
+  const added = more.map((p): Prompt => {
     const lenient = p.lenient ?? [], d = difficulty(p.theme, p.c, [...p.valid, ...lenient].map(k => atlas.fam(k)), false);
-    return { id: p.id, theme: p.theme, kind: 'country', text: nameIt(p.text), valid: p.valid, lenient, c: p.c, d, tier: tierOf(d), note: p.note, share: p.share, added: true };
+    return { id: p.id, theme: p.theme, kind: p.kind, text: nameIt(p.text), valid: p.valid, lenient, c: p.c, d, tier: tierOf(d), note: p.note, share: p.share, added: true };
   });
   const kept = all.map(p => {
     const f = FIX[p.id], q = { ...p };
@@ -39,6 +44,9 @@ function edit(all: Prompt[]): Prompt[] {
       q.lenient = [...p.lenient.filter(k => !q.valid.includes(k)), ...(f.lenient ?? [])];
       if (f.note) q.note = f.note;
     }
+    // Towns and islands added since also answer the older prompts they fit.
+    const join = p.id.startsWith('place-') ? MORE_PLACES_JOIN[p.id.slice(6)] : undefined;
+    if (join) q.valid = [...q.valid, ...join.filter(k => !q.valid.includes(k) && !q.lenient.includes(k))];
     if (REWORD[p.id]) { q.was = p.text; q.text = REWORD[p.id]; }
     return q;
   });

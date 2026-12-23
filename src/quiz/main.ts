@@ -62,6 +62,7 @@ const PACKS: { id: ThemeChoice; label: string; blurb: string }[] = [
   { id: 'regions', label: 'Regions', blurb: 'Continents and corners' },
   { id: 'borders', label: 'Neighbours', blurb: 'Who borders whom' },
   { id: 'capitals', label: 'Capitals', blurb: 'Seats of power' },
+  { id: 'landmarks', label: 'Landmarks', blurb: 'Towers, ruins, stadiums, wonders' },
   { id: 'cities', label: 'Cities', blurb: 'Big lights, small towns' },
   { id: 'states', label: 'States & provinces', blurb: 'Inside the borders' },
   { id: 'physical', label: 'Rivers, peaks & isles', blurb: 'The lie of the land' },
@@ -600,7 +601,7 @@ function result(a: Answer) {
   $('common').replaceChildren(...common.map(([k, r]) => chip(k, r, k === a.key)));
   $('rarest').replaceChildren(...rare.map(([k, r]) => chip(k, r, k === a.key)));
   $('rarest').parentElement!.hidden = !rare.length;
-  $('fitCount').textContent = `Where all ${p.valid.length + p.lenient.length} answers are`;
+  $('fitCount').textContent = `Where all ${fmt(p.valid.length + p.lenient.length)} answers are`;
   // The answer map, open unless the player has closed it: shades play in from the
   // most common answers to the rarest, then your own answer pings.
   const mapbox = $<HTMLDetailsElement>('mapbox');
