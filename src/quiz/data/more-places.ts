@@ -33,7 +33,7 @@ const list = (s: string | undefined, by: string): string[] => (s ?? '').split(by
 // '-tag' takes away a tag it would otherwise be given by IMPLIES.
 const LANDMARK_TABLE = `
 # gb|london
-Big Ben|51.5,-0.12|1|unescouk|Elizabeth Tower;Clock Tower;Queen Elizabeth Tower
+Big Ben|51.5,-0.12|1|unescouk ~statue|Elizabeth Tower;Clock Tower;Queen Elizabeth Tower
 Houses of Parliament|51.5,-0.12|0.8|unescouk ~castle|Palace of Westminster;Parliament;House of Commons;House of Lords;Westminster Palace;British Parliament
 Buckingham Palace|51.5,-0.14|0.95|castle|Buck House;Buck Palace;The Queen's Palace;The King's Palace
 Tower of London|51.51,-0.08|0.9|castle unescouk|The Tower;White Tower;London Tower
@@ -98,10 +98,10 @@ Old Royal Naval College|51.48,-0.01|0.12|unescouk|Painted Hall;Royal Naval Colle
 Shakespeare's Globe|51.51,-0.1|0.42||Globe Theatre;The Globe;Shakespeare Globe
 Royal Albert Hall|51.5,-0.18|0.5||Albert Hall;RAH
 Royal Opera House|51.51,-0.12|0.25||Covent Garden Opera House
-Southbank Centre|51.51,-0.12|0.15||Royal Festival Hall;South Bank;Festival Hall;Southbank
+Southbank Centre|51.51,-0.12|0.15|~museum|Royal Festival Hall;South Bank;Festival Hall;Southbank
 National Theatre|51.51,-0.11|0.15||Royal National Theatre
 London Palladium|51.51,-0.14|0.2||The Palladium;Palladium
-Barbican|51.52,-0.1|0.18||Barbican Centre;Barbican Estate
+Barbican|51.52,-0.1|0.18|~museum|Barbican Centre;Barbican Estate
 The Gherkin|51.51,-0.08|0.55|sky|Gherkin;30 St Mary Axe;Gerkin;Swiss Re Building
 Walkie Talkie|51.51,-0.08|0.3|sky|20 Fenchurch Street;Sky Garden;Walkie Talkie Building
 Cheesegrater|51.51,-0.08|0.2|sky|Leadenhall Building;122 Leadenhall Street;Cheese Grater
@@ -142,8 +142,8 @@ Lord's|51.53,-0.17|0.35||Lords Cricket Ground;Lord's Cricket Ground;Lords
 The Oval|51.48,-0.12|0.25||Kia Oval;Oval;Oval Cricket Ground
 Twickenham Stadium|51.46,-0.34|0.35||Twickenham;Allianz Stadium Twickenham;Allianz Stadium London
 Wimbledon|51.43,-0.21|0.4||Centre Court;All England Club;All England Lawn Tennis Club;Wimbledon Centre Court
-Crystal Palace Park|51.42,-0.07|0.15||Crystal Palace;Crystal Palace Dinosaurs
-Alexandra Palace|51.59,-0.13|0.22||Ally Pally
+Crystal Palace Park|51.42,-0.07|0.15|~castle|Crystal Palace;Crystal Palace Dinosaurs
+Alexandra Palace|51.59,-0.13|0.22|~castle|Ally Pally
 Kew Gardens|51.48,-0.29|0.4|unescouk|Royal Botanic Gardens Kew;Kew;Palm House
 Hampton Court Palace|51.4,-0.34|0.45|castle|Hampton Court;Hampton Court Maze
 Kensington Palace|51.51,-0.19|0.4|castle
@@ -158,10 +158,10 @@ Jewel Tower|51.5,-0.13|0.04|~castle
 Somerset House|51.51,-0.12|0.18|~castle ~museum
 Apsley House|51.5,-0.15|0.06|~museum|Number One London;Wellington Museum
 10 Downing Street|51.5,-0.13|0.55||Downing Street;Number 10;No 10;Number Ten;Ten Downing Street
-The Cenotaph|51.5,-0.13|0.25||Cenotaph;Whitehall Cenotaph
+The Cenotaph|51.5,-0.13|0.25|statue|Cenotaph;Whitehall Cenotaph
 Horse Guards Parade|51.5,-0.13|0.2|square|Horse Guards
-Marble Arch|51.51,-0.16|0.35
-Wellington Arch|51.5,-0.15|0.12||Constitution Arch;Hyde Park Corner
+Marble Arch|51.51,-0.16|0.35|statue
+Wellington Arch|51.5,-0.15|0.12|statue|Constitution Arch;Hyde Park Corner
 Admiralty Arch|51.51,-0.13|0.08
 Albert Memorial|51.5,-0.18|0.18|statue
 Eros|51.51,-0.13|0.2|statue|Statue of Eros;Shaftesbury Memorial;Anteros
@@ -212,7 +212,7 @@ Coal Drops Yard|51.54,-0.13|0.03
 Smithfield Market|51.52,-0.1|0.06||Smithfield
 Leadenhall Market|51.51,-0.08|0.08
 London Wall|51.51,-0.08|0.05|roman ruin|Roman London Wall
-London Mithraeum|51.51,-0.09|0.02|roman ruin|Temple of Mithras
+London Mithraeum|51.51,-0.09|0.02|roman ruin temple|Temple of Mithras
 Kenwood House|51.57,-0.17|0.06|~museum|Kenwood
 Ham House|51.44,-0.31|0.03
 Syon House|51.48,-0.31|0.03||Syon Park
@@ -222,7 +222,7 @@ Strawberry Hill House|51.44,-0.33|0.02|~castle|Strawberry Hill
 Trellick Tower|51.52,-0.21|0.05|sky
 The Mall|51.5,-0.14|0.15
 Whitehall|51.5,-0.13|0.12|monopoly
-Soho|51.52,-0.13|0.1||Soho Square
+Soho|51.52,-0.13|0.1|~square|Soho Square
 Speakers' Corner|51.51,-0.16|0.1||Speakers Corner
 Little Venice|51.52,-0.18|0.06
 Gunnersbury Park|51.5,-0.29|0.02
@@ -287,7 +287,7 @@ Oxford Street|51.52,-0.14|0.35|monopoly
 Bond Street|51.51,-0.14|0.15|monopoly|New Bond Street;Old Bond Street
 Park Lane|51.51,-0.16|0.15|monopoly
 Mayfair|51.51,-0.15|0.2|monopoly
-Primrose Hill|51.54,-0.16|0.12
+Primrose Hill|51.54,-0.16|0.12|~royalpark
 Oxo Tower|51.51,-0.11|0.1||OXO Tower Wharf
 Wembley Arena|51.56,-0.28|0.12||OVO Arena Wembley
 ExCeL London|51.51,0.03|0.08||Excel;Excel Centre;ExCeL
@@ -298,26 +298,26 @@ Tower Hill|51.51,-0.08|0.06
 Electric Cinema|51.52,-0.2|0.02
 Maritime Greenwich|51.48,0|0.12|unescouk|Greenwich
 # gb|england
-Fenchurch Street Station|51.51,-0.08|0.08|monopoly terminus ~london|Fenchurch Street;London Fenchurch Street
-Cannon Street Station|51.51,-0.09|0.06|terminus ~london|Cannon Street;London Cannon Street
-Blackfriars Station|51.51,-0.1|0.06|terminus ~london|Blackfriars;London Blackfriars
-Moorgate Station|51.52,-0.09|0.05|terminus ~london|Moorgate
-Whitechapel Road|51.52,-0.06|0.08|monopoly ~london|Whitechapel
-The Angel, Islington|51.53,-0.11|0.08|monopoly ~london|Angel;Angel Islington;The Angel
-Euston Road|51.53,-0.13|0.06|monopoly ~london
-Pentonville Road|51.53,-0.12|0.05|monopoly ~london
-Northumberland Avenue|51.51,-0.12|0.04|monopoly ~london
-Bow Street|51.51,-0.12|0.05|monopoly ~london
-Marlborough Street|51.51,-0.14|0.04|monopoly ~london|Great Marlborough Street
-Vine Street|51.51,-0.14|0.04|monopoly ~london
-Coventry Street|51.51,-0.13|0.04|monopoly ~london
-Heathrow Airport|51.48,-0.46|0.12|~london|Heathrow
-Stonehenge|51.18,-1.83|0.95|ruin unescouk|Stone Henge
+Fenchurch Street Station|51.51,-0.08|0.08|monopoly terminus london|Fenchurch Street;London Fenchurch Street
+Cannon Street Station|51.51,-0.09|0.06|terminus london|Cannon Street;London Cannon Street
+Blackfriars Station|51.51,-0.1|0.06|terminus london|Blackfriars;London Blackfriars
+Moorgate Station|51.52,-0.09|0.05|terminus london|Moorgate
+Whitechapel Road|51.52,-0.06|0.08|monopoly london|Whitechapel
+The Angel, Islington|51.53,-0.11|0.08|monopoly london|Angel;Angel Islington;The Angel
+Euston Road|51.53,-0.13|0.06|monopoly london
+Pentonville Road|51.53,-0.12|0.05|monopoly london
+Northumberland Avenue|51.51,-0.12|0.04|monopoly london
+Bow Street|51.51,-0.12|0.05|monopoly london
+Marlborough Street|51.51,-0.14|0.04|monopoly london|Great Marlborough Street
+Vine Street|51.51,-0.14|0.04|monopoly london
+Coventry Street|51.51,-0.13|0.04|monopoly london
+Heathrow Airport|51.48,-0.46|0.12|london|Heathrow
+Stonehenge|51.18,-1.83|0.95|ruin unescouk ~statue|Stone Henge
 Windsor Castle|51.48,-0.6|0.75|castle|Windsor
 Angel of the North|54.91,-1.59|0.6|statue|Angel Gateshead
 Hadrian's Wall|55.02,-2.28|0.6|roman ruin unescouk|Hadrians Wall;Roman Wall;Frontiers of the Roman Empire
 White Cliffs of Dover|51.11,1.28|0.6|natural|White Cliffs;Cliffs of Dover;Dover Cliffs
-Blackpool Tower|53.82,-3.06|0.6
+Blackpool Tower|53.82,-3.06|0.6|~sky
 Blackpool Pleasure Beach|53.79,-3.06|0.35|themeuk|Pleasure Beach;Pleasure Beach Resort;Blackpool Pleasure Beach Resort
 Alton Towers|52.99,-1.89|0.5|themeuk
 Thorpe Park|51.4,-0.51|0.4|themeuk
@@ -381,7 +381,7 @@ Castle Howard|54.12,-0.91|0.15|castle
 Highclere Castle|51.33,-1.36|0.18|castle|Downton Abbey
 Warwick Castle|52.28,-1.58|0.35|castle
 Leeds Castle|51.25,0.63|0.28|castle
-Dover Castle|51.13,1.32|0.28|castle
+Dover Castle|51.13,1.32|0.28|castle ~roman
 Bamburgh Castle|55.61,-1.71|0.22|castle|Bamborough Castle
 Alnwick Castle|55.42,-1.71|0.22|castle
 Lindisfarne Castle|55.67,-1.78|0.1|castle
@@ -393,12 +393,12 @@ Lincoln Castle|53.24,-0.54|0.1|castle
 Arundel Castle|50.86,-0.55|0.18|castle
 Bodiam Castle|51,0.54|0.12|castle
 Hever Castle|51.19,0.11|0.12|castle
-Corfe Castle|50.64,-2.06|0.14|castle
-Tintagel Castle|50.67,-4.76|0.14|castle|Tintagel
-Kenilworth Castle|52.35,-1.59|0.12|castle
+Corfe Castle|50.64,-2.06|0.14|castle ~ancient
+Tintagel Castle|50.67,-4.76|0.14|castle ~ancient|Tintagel
+Kenilworth Castle|52.35,-1.59|0.12|castle ~ancient
 Tattershall Castle|53.1,-0.19|0.04|castle
 Rochester Castle|51.39,0.5|0.08|castle
-Colchester Castle|51.89,0.9|0.07|castle
+Colchester Castle|51.89,0.9|0.07|castle ~roman
 Norwich Castle|52.63,1.3|0.07|castle
 Lancaster Castle|54.05,-2.81|0.06|castle
 Carlisle Castle|54.9,-2.94|0.08|castle
@@ -410,7 +410,7 @@ Scarborough Castle|54.29,-0.39|0.06|castle
 Pontefract Castle|53.7,-1.3|0.04|castle
 Raby Castle|54.59,-1.8|0.03|castle
 Tynemouth Castle|55.02,-1.42|0.04|castle|Tynemouth Priory
-Muncaster Castle|54.35,-3.38|0.03|castle
+Muncaster Castle|54.35,-3.38|0.03|castle ~unescouk
 Belvoir Castle|52.89,-0.78|0.06|castle
 Rockingham Castle|52.51,-0.72|0.03|castle
 Framlingham Castle|52.22,1.35|0.05|castle|Castle on the Hill
@@ -427,8 +427,8 @@ Deal Castle|51.22,1.4|0.04|castle
 Walmer Castle|51.2,1.4|0.03|castle
 Herstmonceux Castle|50.87,0.34|0.03|castle
 Lewes Castle|50.87,0.01|0.03|castle
-Pevensey Castle|50.82,0.33|0.03|castle
-Portchester Castle|50.84,-1.11|0.04|castle
+Pevensey Castle|50.82,0.33|0.03|castle ~roman
+Portchester Castle|50.84,-1.11|0.04|castle ~roman
 Southsea Castle|50.78,-1.09|0.03|castle
 Carisbrooke Castle|50.69,-1.31|0.05|castle
 Hurst Castle|50.71,-1.55|0.02|castle
@@ -457,9 +457,9 @@ Sandringham House|52.83,0.51|0.25|castle|Sandringham
 Royal Pavilion|50.82,-0.14|0.35|castle ~museum|Brighton Pavilion;Royal Pavilion Brighton;Brighton Royal Pavilion
 Bishop's Palace, Wells|51.21,-2.64|0.02|castle|Bishops Palace
 Burghley House|52.64,-0.45|0.06|~castle
-Longleat|51.19,-2.27|0.2|~castle|Longleat House;Longleat Safari Park
+Longleat|51.19,-2.27|0.2|~castle ~themeuk|Longleat House;Longleat Safari Park
 Hampton Court Castle|52.17,-2.7|0.01|castle
-Brighton Pier|50.81,-0.14|0.25||Brighton Palace Pier;Palace Pier
+Brighton Pier|50.81,-0.14|0.25|~themeuk|Brighton Palace Pier;Palace Pier
 Canterbury Cathedral|51.28,1.08|0.45|cathedral church unescouk
 York Minster|53.96,-1.08|0.45|cathedral church|York Cathedral
 Durham Cathedral|54.77,-1.58|0.35|cathedral church unescouk
@@ -526,7 +526,7 @@ Tyne Bridge|54.97,-1.61|0.32|bridge
 Gateshead Millennium Bridge|54.97,-1.6|0.2|bridge|Blinking Eye Bridge;Millennium Bridge Gateshead
 Severn Bridge|51.61,-2.64|0.25|bridge ~wales|Old Severn Bridge
 Prince of Wales Bridge|51.57,-2.7|0.15|bridge ~wales|Second Severn Crossing;New Severn Bridge
-Ironbridge|52.63,-2.49|0.22|bridge unescouk|The Iron Bridge;Iron Bridge;Ironbridge Gorge
+Ironbridge|52.63,-2.49|0.22|bridge unescouk ~museum|The Iron Bridge;Iron Bridge;Ironbridge Gorge
 Queen Elizabeth II Bridge|51.46,0.26|0.18|bridge ~thames|Dartford Crossing;Dartford Bridge;QE2 Bridge
 Mersey Gateway Bridge|53.35,-2.71|0.05|bridge|Mersey Gateway
 Silver Jubilee Bridge|53.35,-2.74|0.04|bridge|Runcorn Bridge;Runcorn-Widnes Bridge
@@ -657,7 +657,7 @@ Silverstone|52.07,-1.02|0.3||Silverstone Circuit;Silverstone Race Track
 Brands Hatch|51.36,0.26|0.12
 Edgbaston|52.46,-1.9|0.12||Edgbaston Cricket Ground
 Headingley|53.82,-1.58|0.12||Headingley Stadium;Headingley Cricket Ground
-Trent Bridge|52.94,-1.13|0.12||Trent Bridge Cricket Ground
+Trent Bridge|52.94,-1.13|0.12|~bridge|Trent Bridge Cricket Ground
 The Crucible|53.38,-1.47|0.1||Crucible Theatre
 Shakespeare's Birthplace|52.19,-1.71|0.18|~museum|Shakespeare's House;Shakespeare Birthplace
 Anne Hathaway's Cottage|52.19,-1.73|0.1
@@ -670,8 +670,8 @@ Cerne Abbas Giant|50.81,-2.47|0.14|~ancient ~ruin|The Rude Man
 Uffington White Horse|51.58,-1.57|0.08|~ancient ~ruin|White Horse;Uffington Horse
 Sutton Hoo|52.09,1.34|0.1|ruin
 Fishbourne Roman Palace|50.84,-0.81|0.04|roman ruin ~castle|Fishbourne
-Vindolanda|54.99,-2.36|0.06|roman ruin
-Housesteads Roman Fort|55.01,-2.33|0.04|roman ruin|Housesteads
+Vindolanda|54.99,-2.36|0.06|roman ruin unescouk
+Housesteads Roman Fort|55.01,-2.33|0.04|roman ruin unescouk|Housesteads
 Chedworth Roman Villa|51.82,-1.92|0.02|roman ruin
 Wroxeter Roman City|52.67,-2.64|0.02|roman ruin|Wroxeter;Viroconium
 Chester Roman Amphitheatre|53.19,-2.89|0.04|roman ruin|Chester Amphitheatre
@@ -696,7 +696,7 @@ Radcliffe Camera|51.75,-1.25|0.1
 Bodleian Library|51.75,-1.25|0.12||Bodleian;The Bodleian
 Christ Church|51.75,-1.26|0.08||Christ Church College
 The Shambles|53.96,-1.08|0.15||Shambles
-York City Walls|53.96,-1.08|0.08|~ancient ~ruin|York Walls
+York City Walls|53.96,-1.08|0.08|~ancient ~ruin ~roman|York Walls
 Clifford's Tower|53.96,-1.08|0.06|castle|York Castle
 Boston Stump|52.98,-0.03|0.04|church|Boston Stump
 Jodrell Bank|53.24,-2.31|0.1|unescouk|Jodrell Bank Observatory;Lovell Telescope
@@ -706,7 +706,7 @@ Cornwall and West Devon Mining Landscape|50.14,-5.38|0.03|unescouk|Cornish Minin
 Minack Theatre|50.04,-5.65|0.1||Minack
 Bullring|52.48,-1.89|0.18||Bull Ring;The Bull;Bullring Shopping Centre;Selfridges Building Birmingham
 Library of Birmingham|52.48,-1.91|0.08||Birmingham Library
-Cadbury World|52.43,-1.93|0.18
+Cadbury World|52.43,-1.93|0.18|~themeuk
 Beetham Tower|53.48,-2.25|0.07|sky|Hilton Tower Manchester
 Deansgate Square|53.47,-2.25|0.04|sky|Deansgate Square South Tower
 Grey's Monument|54.97,-1.61|0.05|statue
@@ -718,7 +718,7 @@ Royal Lytham & St Annes|53.75,-3.02|0.1|openg|Royal Lytham;Lytham St Annes;Royal
 Royal St George's|51.27,1.37|0.08|openg|Sandwich;St George's;Royal St Georges Sandwich
 Royal Cinque Ports|51.24,1.4|0.02|openg|Deal;Royal Cinque Ports Golf Club
 Prince's|51.29,1.37|0.02|openg|Prince's Golf Club;Princes Sandwich
-Aintree Racecourse|53.48,-2.94|0.6|race|Aintree;The Grand National;Grand National
+Aintree Racecourse|53.48,-2.94|0.6|race ~liverpool|Aintree;The Grand National;Grand National
 Ascot Racecourse|51.42,-0.68|0.55|race|Ascot;Royal Ascot
 Bath Racecourse|51.42,-2.42|0.05|race|Bath
 Beverley Racecourse|53.84,-0.46|0.05|race|Beverley
@@ -769,14 +769,14 @@ Windsor Racecourse|51.49,-0.63|0.12|race|Windsor
 Wolverhampton Racecourse|52.6,-2.15|0.05|race|Wolverhampton
 Worcester Racecourse|52.2,-2.23|0.05|race|Worcester
 York Racecourse|53.94,-1.1|0.22|race|York;Knavesmire
-Scafell Pike|54.45,-3.21|0.25|natural
-Windermere|54.36,-2.94|0.2|natural|Lake Windermere
+Scafell Pike|54.45,-3.21|0.25|natural unescouk
+Windermere|54.36,-2.94|0.2|natural unescouk|Lake Windermere
 High Force|54.65,-2.19|0.05|natural
 City of Bath|51.38,-2.36|0.2|unescouk|Bath
 # gb|liverpool
 Liverpool Cathedral|53.4,-2.97|0.28|cathedral church|Liverpool Anglican Cathedral;Anglican Cathedral
 Liverpool Metropolitan Cathedral|53.4,-2.97|0.2|cathedral church|Metropolitan Cathedral;Paddy's Wigwam;Liverpool Catholic Cathedral;Metropolitan Cathedral of Christ the King
-Royal Liver Building|53.41,-3|0.3|~unescouk|Liver Building;Liver Birds;The Liver Building
+Royal Liver Building|53.41,-3|0.3|~unescouk ~sky|Liver Building;Liver Birds;The Liver Building
 Royal Albert Dock|53.4,-2.99|0.28|~unescouk|Albert Dock;Albert Docks
 Cavern Club|53.41,-2.99|0.28||The Cavern
 The Beatles Story|53.4,-2.99|0.15|museum|Beatles Museum;Beatles Story
@@ -812,28 +812,28 @@ Royal Mile|55.95,-3.19|0.4|unescouk|The Royal Mile
 Holyrood Palace|55.95,-3.17|0.38|castle unescouk|Palace of Holyroodhouse;Holyrood;Holyroodhouse;Holyrood House
 Scott Monument|55.95,-3.19|0.22|statue unescouk|Sir Walter Scott Monument;Walter Scott Monument
 Scottish Parliament Building|55.95,-3.17|0.2||Scottish Parliament;Scottish Parliament House
-Greyfriars Bobby|55.95,-3.19|0.22|statue
-Greyfriars Kirkyard|55.95,-3.19|0.08||Greyfriars Kirk;Greyfriars
+Greyfriars Bobby|55.95,-3.19|0.22|statue ~unescouk
+Greyfriars Kirkyard|55.95,-3.19|0.08|~unescouk|Greyfriars Kirk;Greyfriars
 Calton Hill|55.96,-3.18|0.15|unescouk
-Nelson Monument|55.95,-3.18|0.04|statue
-National Monument of Scotland|55.95,-3.18|0.05|statue|National Monument;Edinburgh's Folly;Edinburgh's Disgrace
+Nelson Monument|55.95,-3.18|0.04|statue ~unescouk
+National Monument of Scotland|55.95,-3.18|0.05|statue ~unescouk|National Monument;Edinburgh's Folly;Edinburgh's Disgrace
 Dugald Stewart Monument|55.96,-3.18|0.02|statue
 Princes Street|55.95,-3.2|0.22|unescouk
 Princes Street Gardens|55.95,-3.2|0.12|unescouk
 National Museum of Scotland|55.95,-3.19|0.15|museum|Museum of Scotland;Royal Scottish Museum
-Scottish National Gallery|55.95,-3.2|0.08|museum|National Gallery of Scotland;National Galleries of Scotland
+Scottish National Gallery|55.95,-3.2|0.08|museum ~unescouk|National Gallery of Scotland;National Galleries of Scotland
 Royal Yacht Britannia|55.98,-3.18|0.22|~museum|HMY Britannia;The Royal Yacht Britannia;Britannia
 Edinburgh Zoo|55.94,-3.27|0.18
-Murrayfield Stadium|55.94,-3.24|0.25||Murrayfield
+Murrayfield Stadium|55.94,-3.24|0.25|~ftsc|Murrayfield
 St Giles' Cathedral|55.95,-3.19|0.18|cathedral church unescouk|St Giles
 Mary King's Close|55.95,-3.19|0.1||The Real Mary King's Close
 Camera Obscura|55.95,-3.2|0.08|~museum|Camera Obscura and World of Illusions
-Grassmarket|55.95,-3.2|0.08
-Victoria Street|55.95,-3.19|0.05
-Dean Village|55.95,-3.22|0.06
+Grassmarket|55.95,-3.2|0.08|~unescouk
+Victoria Street|55.95,-3.19|0.05|~unescouk
+Dean Village|55.95,-3.22|0.06|~unescouk
 Royal Botanic Garden Edinburgh|55.97,-3.21|0.06||Edinburgh Botanic Gardens
-The Balmoral|55.95,-3.19|0.06||Balmoral Hotel
-Edinburgh Waverley|55.95,-3.19|0.08||Waverley Station
+The Balmoral|55.95,-3.19|0.06|~unescouk|Balmoral Hotel
+Edinburgh Waverley|55.95,-3.19|0.08|~unescouk|Waverley Station
 Usher Hall|55.95,-3.2|0.03
 Surgeons' Hall|55.95,-3.19|0.03|museum|Surgeons Hall Museum
 Dynamic Earth|55.95,-3.17|0.05|~museum|Our Dynamic Earth
@@ -879,13 +879,13 @@ Forthbank Stadium|56.12,-3.91|0.02|ftsc
 Balmoral Castle|57.04,-3.23|0.5|castle|Balmoral
 Stirling Castle|56.12,-3.95|0.4|castle
 Eilean Donan Castle|57.27,-5.52|0.25|castle|Eilean Donan
-Urquhart Castle|57.32,-4.44|0.18|castle|Loch Ness Castle
+Urquhart Castle|57.32,-4.44|0.18|castle ~ancient|Loch Ness Castle
 Glamis Castle|56.62,-3|0.15|castle
 Inverness Castle|57.48,-4.23|0.1|castle
 Inveraray Castle|56.24,-5.07|0.1|castle
 Culzean Castle|55.35,-4.79|0.12|castle
 Dunrobin Castle|57.98,-3.95|0.08|castle
-Dunnottar Castle|56.95,-2.2|0.12|castle
+Dunnottar Castle|56.95,-2.2|0.12|castle ~ancient
 Cawdor Castle|57.52,-3.93|0.1|castle
 Blair Castle|56.77,-3.86|0.08|castle
 Braemar Castle|57.01,-3.39|0.05|castle
@@ -1026,11 +1026,11 @@ Borough Briggs|57.65,-3.32|0.01|ftsc
 # gb|nireland
 Royal Portrush|55.2,-6.63|0.12|openg|Portrush;Dunluce Links
 Giant's Causeway|55.24,-6.51|0.7|natural unescouk|Giants Causeway;The Causeway
-Carrick-a-Rede Rope Bridge|55.24,-6.33|0.16|bridge|Carrick a Rede;Carrick-a-Rede
+Carrick-a-Rede Rope Bridge|55.24,-6.33|0.16|bridge ~unescouk|Carrick a Rede;Carrick-a-Rede
 Titanic Belfast|54.61,-5.91|0.25|museum|Titanic Museum;Titanic Quarter
 Dark Hedges|55.13,-6.38|0.12|natural|The Dark Hedges
-Stormont|54.6,-5.83|0.15||Parliament Buildings;Stormont Castle;Stormont Estate
-Dunluce Castle|55.21,-6.58|0.1|castle
+Stormont|54.6,-5.83|0.15|~castle|Parliament Buildings;Stormont Castle;Stormont Estate
+Dunluce Castle|55.21,-6.58|0.1|castle ~ancient
 Carrickfergus Castle|54.71,-5.81|0.08|castle
 Belfast Castle|54.64,-5.94|0.07|castle
 Hillsborough Castle|54.46,-6.09|0.08|castle
@@ -1045,7 +1045,7 @@ Windsor Park|54.58,-5.96|0.07
 Crumlin Road Gaol|54.61,-5.94|0.05|~museum|Crumlin Road Jail
 Ulster Museum|54.58,-5.93|0.06|museum
 Ulster Folk Museum|54.65,-5.8|0.03|museum|Ulster Folk and Transport Museum
-Mussenden Temple|55.17,-6.81|0.05||Downhill
+Mussenden Temple|55.17,-6.81|0.05|~temple|Downhill
 Marble Arch Caves|54.26,-7.81|0.04|natural
 Mourne Wall|54.14,-6|0.02
 Navan Fort|54.35,-6.7|0.02|ruin
@@ -1118,9 +1118,9 @@ Pembrokeshire Coast National Park|51.83,-5.08|0.28|natural npuk|Pembrokeshire Co
 Gower Peninsula|51.6,-4.1|0.14|natural|The Gower;Gower;Three Cliffs Bay
 Rhossili Bay|51.57,-4.29|0.1|natural|Rhossili;Worm's Head
 Pen y Fan|51.88,-3.44|0.15|natural
-Snowdon|53.07,-4.08|0.4|natural|Yr Wyddfa;Mount Snowdon
+Snowdon|53.07,-4.08|0.4|natural ~npuk|Yr Wyddfa;Mount Snowdon
 Snowdon Mountain Railway|53.1,-4.1|0.1
-Zip World|53.17,-4.07|0.1||Zip World Velocity
+Zip World|53.17,-4.07|0.1|~themeuk|Zip World Velocity
 Portmeirion|52.91,-4.1|0.28||The Village
 Pontcysyllte Aqueduct|52.97,-3.09|0.2|bridge unescouk|Pontcysyllte
 Menai Suspension Bridge|53.22,-4.16|0.14|bridge|Menai Bridge
@@ -1159,22 +1159,22 @@ Bangor-on-Dee Racecourse|53,-2.93|0.05|race|Bangor-on-Dee
 Chepstow Racecourse|51.66,-2.69|0.12|race|Chepstow
 Ffos Las Racecourse|51.73,-4.24|0.05|race|Ffos Las
 # fr|paris
-Eiffel Tower|48.86,2.29|1||Tour Eiffel;La Tour Eiffel;Eifel Tower;Eiffle Tower
+Eiffel Tower|48.86,2.29|1|~sky ~statue|Tour Eiffel;La Tour Eiffel;Eifel Tower;Eiffle Tower
 The Louvre|48.86,2.34|0.88|museum ~castle|Louvre;Louvre Museum;Louvre Pyramid;Louvre Palace;Musee du Louvre;Glass Pyramid
 Notre-Dame|48.85,2.35|0.82|church|Notre Dame Cathedral;Notre Dame de Paris;Notre Dame
-Arc de Triomphe|48.87,2.3|0.85||Triumphal Arch;Arc de Triumph;Arch de Triomphe
+Arc de Triomphe|48.87,2.3|0.85|statue|Triumphal Arch;Arc de Triumph;Arch de Triomphe
 Champs-Élysées|48.87,2.31|0.6||Champs Elysees;Avenue des Champs Elysees;The Champs Elysee
 Sacré-Cœur|48.89,2.34|0.6|church|Sacre Coeur;Basilica of the Sacred Heart;Sacre Coeur Basilica
 Moulin Rouge|48.88,2.33|0.55
-Montmartre|48.89,2.34|0.35||Place du Tertre
+Montmartre|48.89,2.34|0.35|~square|Place du Tertre
 Musée d'Orsay|48.86,2.33|0.35|museum|Orsay;Orsay Museum
 Pompidou Centre|48.86,2.35|0.35|museum|Centre Pompidou;The Pompidou;Beaubourg
-Paris Catacombs|48.83,2.33|0.3||Catacombs of Paris;Catacombs;The Catacombs
-Panthéon, Paris|48.85,2.35|0.15||Pantheon;Pantheon Paris
-Les Invalides|48.85,2.31|0.2|~museum|Napoleon's Tomb;Hotel des Invalides;Invalides
-Palais Garnier|48.87,2.33|0.2||Paris Opera House;Opera Garnier;Paris Opera
+Paris Catacombs|48.83,2.33|0.3|~museum|Catacombs of Paris;Catacombs;The Catacombs
+Panthéon, Paris|48.85,2.35|0.15|~church|Pantheon;Pantheon Paris
+Les Invalides|48.85,2.31|0.2|~museum ~church|Napoleon's Tomb;Hotel des Invalides;Invalides
+Palais Garnier|48.87,2.33|0.2|~castle|Paris Opera House;Opera Garnier;Paris Opera
 Opéra Bastille|48.85,2.37|0.08||Bastille Opera
-Place de la Bastille|48.85,2.37|0.2|square|Bastille;The Bastille;July Column
+Place de la Bastille|48.85,2.37|0.2|square ~castle|Bastille;The Bastille;July Column
 Place de la Concorde|48.87,2.32|0.2|square|Concorde;Luxor Obelisk Paris;Concorde Square
 Place Vendôme|48.87,2.33|0.08|square|Vendome Column
 Place des Vosges|48.86,2.37|0.06|square
@@ -1194,10 +1194,10 @@ Conciergerie|48.86,2.35|0.05|~castle
 Père Lachaise Cemetery|48.86,2.4|0.2||Pere Lachaise;Jim Morrison's Grave
 Montparnasse Tower|48.84,2.32|0.12|sky|Tour Montparnasse
 La Défense|48.89,2.24|0.12||Grande Arche;La Grande Arche;Grande Arche de la Defense
-Trocadéro|48.86,2.29|0.12||Trocadero;Palais de Chaillot
+Trocadéro|48.86,2.29|0.12|~square|Trocadero;Palais de Chaillot
 Champ de Mars|48.86,2.3|0.08
-Grand Palais|48.87,2.31|0.12|museum
-Petit Palais|48.87,2.31|0.06|museum
+Grand Palais|48.87,2.31|0.12|museum ~castle
+Petit Palais|48.87,2.31|0.06|museum ~castle
 Musée Rodin|48.86,2.32|0.1|museum|Rodin Museum
 Musée Picasso|48.86,2.36|0.08|museum|Picasso Museum Paris
 Musée de l'Orangerie|48.86,2.32|0.1|museum|Orangerie
@@ -1230,9 +1230,9 @@ Pigalle|48.88,2.34|0.04
 Arènes de Lutèce|48.84,2.35|0.02|roman ruin
 # fr|france
 Stade de France|48.92,2.36|0.25|fteur ~paris
-Palace of Versailles|48.8,2.12|0.62|castle ~paris|Versailles;Chateau de Versailles;Hall of Mirrors
+Palace of Versailles|48.8,2.12|0.62|castle ~paris ~museum|Versailles;Chateau de Versailles;Hall of Mirrors
 Disneyland Paris|48.87,2.78|0.45|theme ~paris|Euro Disney;Eurodisney;Disneyland
-Mont-Saint-Michel|48.64,-1.51|0.4|church|Mont St Michel;Mont Saint Michel
+Mont-Saint-Michel|48.64,-1.51|0.4|church ~castle|Mont St Michel;Mont Saint Michel
 Pont du Gard|43.95,4.54|0.25|bridge roman ruin
 Millau Viaduct|44.08,3.02|0.22|bridge|Millau Bridge
 Carcassonne|43.21,2.36|0.2|castle|Cite de Carcassonne;Carcassonne Castle
@@ -1245,11 +1245,11 @@ Rouen Cathedral|49.44,1.09|0.08|church
 Amiens Cathedral|49.9,2.3|0.05|church
 Château de Chambord|47.62,1.52|0.14|castle|Chambord
 Château de Chenonceau|47.32,1.07|0.12|castle|Chenonceau
-Château de Fontainebleau|48.4,2.7|0.08|castle|Fontainebleau;Palace of Fontainebleau
+Château de Fontainebleau|48.4,2.7|0.08|castle ~museum|Fontainebleau;Palace of Fontainebleau
 Château d'If|43.28,5.33|0.06|castle
-Bayeux Tapestry|49.27,-0.7|0.18||Bayeux Tapestry Museum
+Bayeux Tapestry|49.27,-0.7|0.18|museum|Bayeux Tapestry Museum
 Omaha Beach|49.37,-0.87|0.18||D-Day Beaches;Normandy Beaches;Normandy Landings Beaches
-Thiepval Memorial|50.05,2.69|0.12
+Thiepval Memorial|50.05,2.69|0.12|statue
 Vimy Ridge Memorial|50.38,2.77|0.07|statue|Vimy Ridge
 Lascaux Caves|45.05,1.17|0.12|natural ruin|Lascaux
 Verdon Gorge|43.74,6.36|0.06|natural|Gorges du Verdon
@@ -1266,18 +1266,18 @@ Stade Vélodrome|43.27,5.4|0.14|fteur|Velodrome;Marseille Stadium
 Parc Olympique Lyonnais|45.77,4.98|0.04|fteur|Groupama Stadium;Lyon Stadium
 Allianz Riviera|43.71,7.19|0.03|fteur|Nice Stadium
 Promenade des Anglais|43.69,7.25|0.1
-Lourdes|43.1,-0.06|0.14|church|Lourdes Grotto
+Lourdes|43.1,-0.06|0.14|church ~temple|Lourdes Grotto
 Notre-Dame de la Garde|43.28,5.37|0.05|church
 Le Mans|47.93,0.23|0.12||Circuit de la Sarthe
 # it|rome
-Colosseum|41.89,12.49|0.98|roman ruin wonder7n|The Coliseum;Colloseum;Flavian Amphitheatre;Coliseum
+Colosseum|41.89,12.49|0.98|roman ruin wonder7n ~statue|The Coliseum;Colloseum;Flavian Amphitheatre;Coliseum
 Trevi Fountain|41.9,12.48|0.8||Trevi;Fontana di Trevi
 Pantheon|41.9,12.48|0.55|church roman temple ~ancient ~ruin|The Pantheon
-Spanish Steps|41.91,12.48|0.55
+Spanish Steps|41.91,12.48|0.55|~square
 Roman Forum|41.89,12.49|0.38|roman ruin|The Forum;Forum
 Palatine Hill|41.89,12.49|0.12|roman ruin ~castle|Palatine
 Circus Maximus|41.89,12.49|0.18|roman ruin
-Castel Sant'Angelo|41.9,12.47|0.2|castle ~roman|Castel St Angelo;Hadrian's Mausoleum;Mausoleum of Hadrian
+Castel Sant'Angelo|41.9,12.47|0.2|castle ~roman ~ancient|Castel St Angelo;Hadrian's Mausoleum;Mausoleum of Hadrian
 Piazza Navona|41.9,12.47|0.18|square
 Fountain of the Four Rivers|41.9,12.47|0.04||Four Rivers Fountain
 Villa Borghese|41.91,12.49|0.14||Borghese Gardens;Villa Borghese Gardens
@@ -1319,7 +1319,7 @@ St Peter's Basilica|41.9,12.45|0.5|church ~italy -italy|St Peter's;St Peters Cat
 St Peter's Square|41.9,12.46|0.3|square ~italy -italy
 # it|italy
 Ostia Antica|41.76,12.29|0.06|roman ruin ~rome
-Leaning Tower of Pisa|43.72,10.4|0.95||Tower of Pisa;Leaning Tower;Pisa Tower
+Leaning Tower of Pisa|43.72,10.4|0.95|~statue|Tower of Pisa;Leaning Tower;Pisa Tower
 Pompeii|40.75,14.49|0.75|roman ruin|Pompei;Pompeii Ruins
 Herculaneum|40.81,14.35|0.18|roman ruin
 Mount Vesuvius|40.82,14.43|0.4|natural|Vesuvius
@@ -1330,7 +1330,7 @@ Ponte Vecchio|43.77,11.25|0.35|bridge
 Uffizi Gallery|43.77,11.26|0.35|museum|Uffizi;The Uffizi
 Galleria dell'Accademia|43.78,11.26|0.12|museum|Accademia Gallery
 Michelangelo's David|43.78,11.26|0.25|statue|Statue of David;David
-Palazzo Vecchio|43.77,11.26|0.06|castle
+Palazzo Vecchio|43.77,11.26|0.06|castle ~museum
 Pitti Palace|43.77,11.25|0.07|castle museum|Palazzo Pitti
 Boboli Gardens|43.76,11.25|0.05
 Piazza della Signoria|43.77,11.26|0.05|square
@@ -1346,7 +1346,7 @@ Stadio Artemio Franchi|43.78,11.28|0.03|fteur
 Monza Circuit|45.62,9.29|0.14||Monza;Autodromo Nazionale Monza
 Imola Circuit|44.34,11.71|0.05||Imola
 Verona Arena|45.44,10.99|0.16|roman ruin|Arena di Verona
-Juliet's Balcony|45.44,11|0.16||Juliet's House;Casa di Giulietta
+Juliet's Balcony|45.44,11|0.16|~museum|Juliet's House;Casa di Giulietta
 Siena Cathedral|43.32,11.33|0.06|church
 Piazza del Campo|43.32,11.33|0.07|square
 Basilica of St Francis of Assisi|43.07,12.61|0.06|church|Assisi
@@ -1363,7 +1363,7 @@ Mole Antonelliana|45.07,7.69|0.04
 Turin Cathedral|45.07,7.69|0.06|church|Turin Cathedral;Turin Shroud
 Hadrian's Villa|41.95,12.77|0.05|roman ruin ~castle
 Villa d'Este|41.96,12.8|0.04|~castle
-Greek Theatre of Taormina|37.85,15.29|0.05|ruin|Taormina Theatre
+Greek Theatre of Taormina|37.85,15.29|0.05|ruin ~roman|Taormina Theatre
 Monreale Cathedral|38.08,13.29|0.02|church
 Palermo Cathedral|38.11,13.36|0.02|church
 Teatro Massimo|38.12,13.36|0.03
@@ -1374,7 +1374,7 @@ Rialto Bridge|45.44,12.34|0.4|bridge|The Rialto;Rialto
 Bridge of Sighs|45.43,12.34|0.38|bridge
 St Mark's Square|45.43,12.34|0.42|square|Piazza San Marco;St Marks
 St Mark's Basilica|45.43,12.34|0.3|church|Basilica San Marco;St Mark's Cathedral
-Doge's Palace|45.43,12.34|0.28|castle|Doges Palace;Palazzo Ducale
+Doge's Palace|45.43,12.34|0.28|castle ~museum|Doges Palace;Palazzo Ducale
 Grand Canal|45.43,12.33|0.3||Canal Grande
 St Mark's Campanile|45.43,12.34|0.1||Campanile di San Marco;Campanile
 La Fenice|45.43,12.33|0.07||Teatro La Fenice
@@ -1393,7 +1393,7 @@ Sagrada Família|41.4,2.17|0.88|church|La Sagrada Familia;Sagrada Familia;Gaudi'
 Camp Nou|41.38,2.12|0.6|fteur|Nou Camp;Spotify Camp Nou;Barcelona Stadium
 La Rambla|41.38,2.17|0.5||Las Ramblas;Ramblas;The Ramblas
 Park Güell|41.41,2.15|0.45||Parc Guell;Guell Park
-Casa Batlló|41.39,2.16|0.22||Casa Batllo
+Casa Batlló|41.39,2.16|0.22|~museum|Casa Batllo
 Casa Milà|41.4,2.16|0.18||La Pedrera
 Gothic Quarter|41.38,2.18|0.18||Barri Gotic;Gothic Quarter Barcelona
 Barcelona Cathedral|41.38,2.18|0.1|church
@@ -1409,7 +1409,7 @@ Picasso Museum|41.39,2.18|0.08|museum|Museu Picasso;Picasso Museum Barcelona
 Joan Miró Foundation|41.37,2.16|0.04|museum|Fundacio Joan Miro
 Museu Nacional d'Art de Catalunya|41.37,2.15|0.04|museum|MNAC;National Art Museum of Catalonia
 Torre Glòries|41.4,2.19|0.05|sky|Torre Agbar;Agbar Tower
-Tibidabo|41.42,2.12|0.08||Tibidabo Amusement Park
+Tibidabo|41.42,2.12|0.08|theme|Tibidabo Amusement Park
 Palau de la Música Catalana|41.39,2.18|0.05||Palace of Catalan Music
 Gran Teatre del Liceu|41.38,2.17|0.03||Liceu
 Plaça de Catalunya|41.39,2.17|0.07|square|Placa Catalunya;Plaza Catalunya
@@ -1418,7 +1418,7 @@ Casa Vicens|41.4,2.15|0.02
 Palau Güell|41.38,2.17|0.02|~castle|Guell Palace
 Camp Nou Museum|41.38,2.12|0.02|museum|Barca Museum
 Barcelona Zoo|41.39,2.19|0.03
-W Barcelona|41.37,2.19|0.02||W Hotel Barcelona
+W Barcelona|41.37,2.19|0.02|~sky|W Hotel Barcelona
 Passeig de Gràcia|41.39,2.16|0.04
 Santa Maria del Mar|41.38,2.18|0.03|church
 # es|spain
@@ -1465,7 +1465,7 @@ Siam Park|28.07,-16.73|0.12|theme
 Teide National Park|28.26,-16.62|0.14|natural|Mount Teide;Teide
 Timanfaya National Park|28.99,-13.79|0.06|natural|Fire Mountains
 Caves of Drach|39.54,3.33|0.04|natural|Dragon Caves;Cuevas del Drach
-Loro Parque|28.41,-16.56|0.06
+Loro Parque|28.41,-16.56|0.06|~theme
 Dalí Theatre and Museum|42.27,2.96|0.05|museum|Dali Museum;Salvador Dali Museum;Dali Theatre-Museum
 # pt|
 Belém Tower|38.69,-9.22|0.25|~castle|Torre de Belem;Tower of Belem
@@ -1478,10 +1478,10 @@ Dom Luís I Bridge|41.14,-8.61|0.08|bridge|Porto Bridge;Luis I Bridge;Ponte Luis
 Estádio da Luz|38.75,-9.18|0.18|fteur|Stadium of Light Lisbon;Benfica Stadium
 Estádio José Alvalade|38.76,-9.16|0.04|fteur|Sporting Lisbon Stadium
 Estádio do Dragão|41.16,-8.58|0.07|fteur|Dragon Stadium;Porto Stadium
-Sanctuary of Fátima|39.63,-8.67|0.07|church|Fatima
+Sanctuary of Fátima|39.63,-8.67|0.07|church ~temple|Fatima
 # gr|athens
-The Acropolis|37.97,23.73|0.85|ruin|Acropolis;Acropolis of Athens
-The Parthenon|37.97,23.73|0.75|ruin temple|Parthenon
+The Acropolis|37.97,23.73|0.85|ruin ~temple ~statue|Acropolis;Acropolis of Athens
+The Parthenon|37.97,23.73|0.75|ruin temple ~statue|Parthenon
 Temple of Olympian Zeus|37.97,23.73|0.12|ruin temple|Temple of Zeus Athens;Olympieion
 Erechtheion|37.97,23.73|0.06|ruin temple
 Temple of Athena Nike|37.97,23.72|0.05|ruin temple
@@ -1498,7 +1498,7 @@ Panathenaic Stadium|37.97,23.74|0.08||Kallimarmaro
 Olympic Stadium, Athens|38.04,23.79|0.08|fteur|Athens Olympic Stadium;OAKA
 Syntagma Square|37.98,23.73|0.06|square
 Plaka|37.97,23.73|0.07
-Monastiraki|37.98,23.72|0.05
+Monastiraki|37.98,23.72|0.05|~square
 Mount Lycabettus|37.98,23.74|0.04||Lycabettus Hill
 Philopappos Monument|37.97,23.72|0.01|statue|Filopappou Hill
 Tower of the Winds|37.97,23.73|0.02|roman ruin
@@ -1507,12 +1507,12 @@ Hellenic Parliament|37.98,23.74|0.03|~castle|Greek Parliament
 # gr|greece
 Temple of Poseidon, Sounion|37.65,24.03|0.05|ruin temple ~athens|Temple of Poseidon;Cape Sounion
 Knossos|35.3,25.16|0.28|castle ruin|Palace of Knossos;Minoan Palace
-Delphi|38.48,22.5|0.3|ruin|Temple of Apollo Delphi;Oracle of Delphi
-Olympia|37.64,21.63|0.25|ruin|Ancient Olympia
+Delphi|38.48,22.5|0.3|ruin ~temple|Temple of Apollo Delphi;Oracle of Delphi
+Olympia|37.64,21.63|0.25|ruin ~temple|Ancient Olympia
 Meteora|39.71,21.63|0.18|church|Meteora Monasteries
 Mycenae|37.73,22.76|0.1|ruin|Lion Gate
 Epidaurus|37.6,23.07|0.08|ruin|Epidaurus Theatre
-Ancient Corinth|37.91,22.88|0.06|ruin|Corinth;Temple of Apollo Corinth
+Ancient Corinth|37.91,22.88|0.06|ruin ~temple ~roman|Corinth;Temple of Apollo Corinth
 Corinth Canal|37.93,22.98|0.14
 Delos|37.39,25.27|0.05|ruin
 Mystras|37.07,22.38|0.02|ruin
@@ -1530,12 +1530,12 @@ Colossus of Rhodes|36.45,28.23|0.35|statue wonder7a ~ancient|The Colossus
 Karaiskakis Stadium|37.95,23.66|0.03|fteur
 Toumba Stadium|40.61,22.97|0.02|fteur
 # de|berlin
-Brandenburg Gate|52.52,13.38|0.75
+Brandenburg Gate|52.52,13.38|0.75|statue
 Berlin Wall|52.5,13.44|0.75||East Side Gallery;The Wall;Berlin Wall Memorial
 Reichstag|52.52,13.38|0.5||Reichstag Building;Bundestag;German Parliament
 Checkpoint Charlie|52.51,13.39|0.4|~museum
 Fernsehturm|52.52,13.41|0.25|~sky|Berlin TV Tower;TV Tower
-Holocaust Memorial|52.51,13.38|0.25||Memorial to the Murdered Jews of Europe
+Holocaust Memorial|52.51,13.38|0.25|statue|Memorial to the Murdered Jews of Europe
 Alexanderplatz|52.52,13.41|0.15|square
 Potsdamer Platz|52.51,13.38|0.12|square
 Berlin Cathedral|52.52,13.4|0.12|church|Berliner Dom
@@ -1590,7 +1590,7 @@ Marienplatz|48.14,11.58|0.07|square|Glockenspiel;New Town Hall Munich
 Hofbräuhaus|48.14,11.58|0.08||Hofbrauhaus
 Oktoberfest Grounds|48.13,11.55|0.06||Theresienwiese
 BMW Welt|48.18,11.56|0.03|~museum|BMW Museum
-Dachau|48.27,11.47|0.12||Dachau Concentration Camp
+Dachau|48.27,11.47|0.12|~museum|Dachau Concentration Camp
 Elbphilharmonie|53.54,9.98|0.06
 Miniatur Wunderland|53.54,9.99|0.05
 Reeperbahn|53.55,9.96|0.08
@@ -1614,8 +1614,8 @@ Times Square|40.76,-73.99|0.75|square
 Central Park|40.78,-73.97|0.7
 Brooklyn Bridge|40.71,-74|0.6|bridge
 One World Trade Center|40.71,-74.01|0.35|sky|Freedom Tower;World Trade Center;One World Observatory
-9/11 Memorial|40.71,-74.01|0.35|museum|Ground Zero;September 11 Memorial;911 Memorial;Twin Towers Memorial
-Rockefeller Center|40.76,-73.98|0.4|sky|Rockefeller;Rockerfeller Centre;Top of the Rock;30 Rock;Rockefeller Centre
+9/11 Memorial|40.71,-74.01|0.35|museum statue|Ground Zero;September 11 Memorial;911 Memorial;Twin Towers Memorial
+Rockefeller Center|40.76,-73.98|0.4|sky ~square|Rockefeller;Rockerfeller Centre;Top of the Rock;30 Rock;Rockefeller Centre
 Chrysler Building|40.75,-73.98|0.45|sky
 Grand Central Terminal|40.75,-73.98|0.35||Grand Central Station;Grand Central
 Flatiron Building|40.74,-73.99|0.25|~sky|Flat Iron Building
@@ -1634,9 +1634,9 @@ New York Stock Exchange|40.71,-74.01|0.12||NYSE
 High Line|40.75,-74|0.14
 Broadway|40.76,-73.98|0.3
 Fifth Avenue|40.77,-73.97|0.15||5th Avenue
-Coney Island|40.58,-73.98|0.18
+Coney Island|40.58,-73.98|0.18|~theme
 St Patrick's Cathedral|40.76,-73.98|0.12|church|St Patrick's Cathedral New York
-Headquarters of the United Nations|40.75,-73.97|0.12||UN Headquarters;United Nations Building;UN Building
+Headquarters of the United Nations|40.75,-73.97|0.12|sky|UN Headquarters;United Nations Building;UN Building
 New York Public Library|40.75,-73.98|0.12
 Carnegie Hall|40.77,-73.98|0.1
 Radio City Music Hall|40.76,-73.98|0.12
@@ -1680,13 +1680,13 @@ Mount Rushmore|43.88,-103.46|0.8|statue|Mount Rushmore National Memorial;Preside
 Hollywood Sign|34.13,-118.32|0.65||Hollywood
 Hollywood Walk of Fame|34.1,-118.33|0.3||Walk of Fame;Hollywood Boulevard;Grauman's Chinese Theatre
 Hoover Dam|36.02,-114.74|0.4
-Space Needle|47.62,-122.35|0.3||Seattle Space Needle
-Gateway Arch National Park|38.62,-90.19|0.28|npus|Gateway Arch;St Louis Arch;The Arch
+Space Needle|47.62,-122.35|0.3|~sky|Seattle Space Needle
+Gateway Arch National Park|38.62,-90.19|0.28|npus statue|Gateway Arch;St Louis Arch;The Arch
 Willis Tower|41.88,-87.64|0.25|sky|Sears Tower
 Cloud Gate|41.88,-87.62|0.2|statue|The Bean;Chicago Bean
 Las Vegas Strip|36.12,-115.17|0.35||The Strip;Vegas Strip
 Bellagio|36.11,-115.18|0.14||Bellagio Fountains;Fountains of Bellagio
-Caesars Palace|36.12,-115.17|0.12
+Caesars Palace|36.12,-115.17|0.12|~castle
 Sphere|36.12,-115.16|0.14||Las Vegas Sphere;The Sphere;MSG Sphere
 Walt Disney World|28.36,-81.53|0.4|theme|Disney World;Walt Disney World Florida;Magic Kingdom;Epcot;Disneyworld
 Disneyland|33.81,-117.92|0.45|theme|Disneyland California;Disneyland Park
@@ -1706,14 +1706,14 @@ Philadelphia Museum of Art|39.97,-75.18|0.08|museum|Rocky Steps
 Rocky Statue|39.97,-75.18|0.06|statue
 Fenway Park|42.35,-71.1|0.08
 The Alamo|29.43,-98.49|0.18|church|Alamo;The Alamo Mission
-Sixth Floor Museum|32.78,-96.81|0.05|museum|Dealey Plaza;Grassy Knoll;Texas School Book Depository
+Sixth Floor Museum|32.78,-96.81|0.05|museum ~square|Dealey Plaza;Grassy Knoll;Texas School Book Depository
 Pearl Harbor|21.37,-157.98|0.2||Pearl Harbour;USS Arizona Memorial
 Area 51|37.23,-115.81|0.12
 Bourbon Street|29.96,-90.06|0.1
 Winchester Mystery House|37.32,-121.95|0.03||Winchester Mystery House
 Getty Center|34.08,-118.47|0.06|museum|Getty Museum
 Griffith Observatory|34.12,-118.3|0.08
-Santa Monica Pier|34.01,-118.5|0.12
+Santa Monica Pier|34.01,-118.5|0.12|~theme
 Venice Beach|33.99,-118.46|0.08
 Crazy Horse Memorial|43.84,-103.62|0.04|statue|Crazy Horse
 Hearst Castle|35.69,-121.17|0.04|castle
@@ -1791,7 +1791,7 @@ Great Smoky Mountains National Park|35.61,-83.42|0.16|natural npus|Great Smoky M
 Guadalupe Mountains National Park|31.92,-104.87|0.02|natural npus|Guadalupe Mountains
 Haleakalā National Park|20.72,-156.17|0.04|natural npus|Haleakala
 Hawaiʻi Volcanoes National Park|19.38,-155.2|0.1|natural npus|Hawaii Volcanoes;Volcanoes National Park Hawaii;Kilauea
-Hot Springs National Park|34.51,-93.05|0.02|npus|Hot Springs
+Hot Springs National Park|34.51,-93.05|0.02|npus ~natural|Hot Springs
 Indiana Dunes National Park|41.65,-87.11|0.02|natural npus|Indiana Dunes
 Isle Royale National Park|48.01,-88.85|0.02|natural npus|Isle Royale
 Joshua Tree National Park|34.1,-116.27|0.2|natural npus|Joshua Tree
@@ -1833,8 +1833,8 @@ US Capitol|38.89,-77.01|0.55||Capitol Building;The Capitol;Capitol Hill;United S
 Smithsonian Institution|38.89,-77.03|0.3|museum|The Smithsonian;Smithsonian;Smithsonian Museum
 National Mall|38.89,-77.02|0.2||The Mall Washington
 Jefferson Memorial|38.88,-77.04|0.18|statue
-Vietnam Veterans Memorial|38.89,-77.05|0.16||Vietnam Memorial;Vietnam War Memorial;Vietnam Wall
-World War II Memorial|38.89,-77.04|0.06
+Vietnam Veterans Memorial|38.89,-77.05|0.16|statue|Vietnam Memorial;Vietnam War Memorial;Vietnam Wall
+World War II Memorial|38.89,-77.04|0.06|statue
 Korean War Veterans Memorial|38.89,-77.05|0.05|statue|Korean War Memorial
 Martin Luther King Jr. Memorial|38.89,-77.04|0.12|statue|MLK Memorial;Martin Luther King Memorial
 Franklin Delano Roosevelt Memorial|38.88,-77.04|0.03|statue|FDR Memorial
@@ -1860,7 +1860,7 @@ National Zoo|38.93,-77.05|0.03
 J. Edgar Hoover Building|38.9,-77.03|0.03||FBI Building;FBI Headquarters
 Willard Hotel|38.9,-77.03|0.01
 Blair House|38.9,-77.04|0.02
-Basilica of the National Shrine|38.93,-77|0.01|church
+Basilica of the National Shrine|38.93,-77|0.01|church ~temple
 # us|sf
 Golden Gate Bridge|37.82,-122.48|0.92|bridge|Golden Gate
 Alcatraz|37.83,-122.42|0.55||Alcatraz Prison;The Rock;Alcatraz Island
@@ -1870,7 +1870,7 @@ San Francisco–Oakland Bay Bridge|37.82,-122.35|0.1|bridge|Bay Bridge
 Transamerica Pyramid|37.8,-122.4|0.05|sky
 Salesforce Tower|37.79,-122.4|0.03|sky
 Coit Tower|37.8,-122.41|0.03
-Painted Ladies|37.78,-122.43|0.05||Alamo Square
+Painted Ladies|37.78,-122.43|0.05|~square|Alamo Square
 Golden Gate Park|37.77,-122.48|0.05
 # ie|ireland
 Cliffs of Moher|52.97,-9.43|0.5|natural
@@ -1882,7 +1882,7 @@ Ha'penny Bridge|53.35,-6.26|0.12|bridge|Hapenny Bridge
 Spire of Dublin|53.35,-6.26|0.12|statue|The Spire;Dublin Spire
 Temple Bar|53.35,-6.26|0.25
 Trinity College Dublin|53.34,-6.26|0.18||Book of Kells;Trinity College;Long Room
-Croke Park|53.36,-6.25|0.22
+Croke Park|53.36,-6.25|0.22|~fteur
 Aviva Stadium|53.34,-6.23|0.15|fteur|Lansdowne Road
 Molly Malone Statue|53.34,-6.26|0.1|statue|Molly Malone
 Kilmainham Gaol|53.34,-6.31|0.1|museum|Kilmainham Jail
@@ -1891,7 +1891,7 @@ O'Connell Street|53.35,-6.26|0.08||O'Connell Bridge
 St Patrick's Cathedral, Dublin|53.34,-6.27|0.1|church
 Christ Church Cathedral, Dublin|53.34,-6.27|0.05|church
 Phoenix Park|53.36,-6.33|0.08
-St Stephen's Green|53.34,-6.26|0.06
+St Stephen's Green|53.34,-6.26|0.06|~square
 Grafton Street|53.34,-6.26|0.05
 Jameson Distillery|53.35,-6.28|0.06||Old Jameson Distillery
 EPIC The Irish Emigration Museum|53.35,-6.25|0.03|museum|EPIC Museum
@@ -1920,7 +1920,7 @@ Muckross House|52.02,-9.5|0.02
 Fota Wildlife Park|51.89,-8.31|0.02
 St Colman's Cathedral|51.85,-8.29|0.02|church|Cobh Cathedral
 # eg|egypt
-Great Pyramid of Giza|29.98,31.13|0.95|ruin wonder7a ~wonder7n|Pyramids of Giza;The Pyramids;Pyramids;Giza Pyramids;Great Pyramid;Pyramid of Khufu;Pyramid of Cheops;The Great Pyramids;Pyramid
+Great Pyramid of Giza|29.98,31.13|0.95|ruin wonder7a ~wonder7n ~statue|Pyramids of Giza;The Pyramids;Pyramids;Giza Pyramids;Great Pyramid;Pyramid of Khufu;Pyramid of Cheops;The Great Pyramids;Pyramid
 Great Sphinx of Giza|29.98,31.14|0.8|ruin statue|Sphinx;The Sphinx;Great Sphinx
 Valley of the Kings|25.74,32.6|0.45|ruin|Tutankhamun's Tomb;Tomb of Tutankhamun;KV62
 Valley of the Queens|25.73,32.59|0.05|ruin|Tomb of Nefertari
@@ -1940,7 +1940,7 @@ Red Pyramid|29.81,31.21|0.03|ruin
 Aswan High Dam|23.97,32.88|0.2||Aswan Dam;High Dam
 Suez Canal|30.7,32.34|0.3
 Lighthouse of Alexandria|31.21,29.89|0.35|wonder7a ~ancient|Pharos of Alexandria;Pharos;Pharos Lighthouse
-Library of Alexandria|31.21,29.91|0.2||Bibliotheca Alexandrina
+Library of Alexandria|31.21,29.91|0.2|~ancient|Bibliotheca Alexandrina
 Citadel of Qaitbay|31.21,29.89|0.02|castle
 Egyptian Museum|30.05,31.23|0.12|museum|Cairo Museum;Museum of Cairo
 Grand Egyptian Museum|30,31.12|0.12|museum|GEM
@@ -1951,14 +1951,14 @@ Khan el-Khalili|30.05,31.26|0.06
 Cairo Tower|30.05,31.22|0.03
 Hanging Church|30.01,31.23|0.02|church
 Saint Catherine's Monastery|28.56,33.98|0.06|church ~asia|St Catherine's Monastery
-Mount Sinai|28.54,33.98|0.12|~asia
+Mount Sinai|28.54,33.98|0.12|~asia natural
 Tahrir Square|30.04,31.24|0.08|square
 Ramesseum|25.73,32.61|0.02|ruin temple
-White Desert|27.28,28.2|0.01
+White Desert|27.28,28.2|0.01|npaf natural
 Ras Muhammad National Park|27.77,34.21|0.02|npaf
 Blue Hole|28.57,34.54|0.03|~natural
 # tr|istanbul
-Hagia Sophia|41.01,28.98|0.5|mosque ~church ~europe|Aya Sofya;Ayasofya;Saint Sophia;Haga Sofia
+Hagia Sophia|41.01,28.98|0.5|mosque ~church ~europe ~museum ~roman|Aya Sofya;Ayasofya;Saint Sophia;Haga Sofia
 Blue Mosque|41.01,28.98|0.45|mosque ~europe|Sultan Ahmed Mosque;Sultanahmet Mosque
 Topkapı Palace|41.01,28.98|0.25|castle ~europe ~museum|Topkapi
 Grand Bazaar|41.01,28.97|0.28|~europe
@@ -1974,7 +1974,7 @@ Hippodrome of Constantinople|41.01,28.98|0.03|roman ruin ~europe
 Chora Church|41.03,28.94|0.02|church ~europe ~mosque
 Taksim Square|41.04,28.99|0.06|square ~europe
 Çamlıca Mosque|41.03,29.07|0.02|mosque ~europe
-Walls of Constantinople|41.01,28.98|0.03|ruin ~europe|Theodosian Walls
+Walls of Constantinople|41.01,28.98|0.03|ruin ~europe ~roman|Theodosian Walls
 Atatürk Olympic Stadium|41.07,28.77|0.05|fteur ~europe
 Rams Park|41.1,28.99|0.05|fteur ~europe|Ali Sami Yen;Galatasaray Stadium
 Şükrü Saracoğlu Stadium|40.99,29.04|0.03|fteur ~europe|Fenerbahce Stadium
@@ -1991,7 +1991,7 @@ Göbekli Tepe|37.22,38.92|0.12|ruin temple ~europe
 Mount Nemrut|37.98,38.74|0.04|ruin statue ~europe|Nemrut Dag
 Aspendos|36.94,31.17|0.03|roman ruin ~europe
 Perge|36.96,30.85|0.02|roman ruin ~europe|Perga
-Pergamon|39.13,27.18|0.04|ruin ~europe
+Pergamon|39.13,27.18|0.04|ruin ~europe ~roman
 Bodrum Castle|37.03,27.43|0.03|castle ~europe
 Anıtkabir|39.93,32.84|0.03|~europe|Ataturk Mausoleum
 Gallipoli|40.17,26.37|0.12|~europe|Anzac Cove;Gallipoli Battlefield
@@ -2002,19 +2002,19 @@ Butterfly Valley|36.5,29.13|0.02|natural ~europe
 Sümela Monastery|40.69,39.66|0.02|church ~europe
 1915 Çanakkale Bridge|40.34,26.64|0.02|bridge ~europe
 # in|india
-Taj Mahal|27.18,78.04|0.97|wonder7n ~castle ~mosque|The Taj
+Taj Mahal|27.18,78.04|0.97|wonder7n ~castle ~mosque ~statue|The Taj
 Golden Temple|31.62,74.88|0.45|temple|Harmandir Sahib;Amritsar Golden Temple
 Red Fort|28.66,77.24|0.25|castle|Lal Qila
-India Gate|28.61,77.23|0.22
-Gateway of India|18.92,72.83|0.2||Gateway to India
-Qutb Minar|28.52,77.19|0.12|~ancient ~ruin|Qutub Minar
+India Gate|28.61,77.23|0.22|statue
+Gateway of India|18.92,72.83|0.2|statue|Gateway to India
+Qutb Minar|28.52,77.19|0.12|~ancient ~ruin ~mosque|Qutub Minar
 Lotus Temple|28.55,77.26|0.12|temple
 Hawa Mahal|26.92,75.83|0.12|castle|Palace of the Winds
 Amber Fort|26.99,75.85|0.1|castle|Amer Fort;Amber Palace
 Agra Fort|27.18,78.02|0.08|castle
 Humayun's Tomb|28.59,77.25|0.06
 Jama Masjid|28.65,77.23|0.06|mosque
-Victoria Memorial|22.54,88.34|0.06|museum
+Victoria Memorial|22.54,88.34|0.06|museum statue
 Akshardham|28.61,77.28|0.05|temple
 Rashtrapati Bhavan|28.61,77.2|0.04|castle
 Charminar|17.36,78.47|0.06|mosque
@@ -2088,7 +2088,7 @@ Karst Mountains of Guilin|25.27,110.3|0.04|natural|Guilin;Li River
 Rainbow Mountains|38.92,100.13|0.03|natural
 Giant Panda Base|30.74,104.14|0.05||Chengdu Panda Base
 Ruins of St Paul's|22.2,113.54|0.03|church ruin ~ancient -ancient
-Grand Lisboa|22.19,113.54|0.02
+Grand Lisboa|22.19,113.54|0.02|sky
 Grand Canal, China|30.26,120.22|0.04||Grand Canal
 Hong Kong–Zhuhai–Macau Bridge|22.28,113.78|0.04|bridge
 Zhangjiajie Glass Bridge|29.4,110.7|0.03|bridge
@@ -2137,12 +2137,12 @@ Shirakawa-go|36.26,136.91|0.02
 # au|sydney
 Sydney Opera House|-33.86,151.22|0.96||Opera House
 Sydney Harbour Bridge|-33.85,151.21|0.8|bridge|Harbour Bridge;The Coathanger
-Bondi Beach|-33.89,151.27|0.5||Bondi
+Bondi Beach|-33.89,151.27|0.5|~natural|Bondi
 Circular Quay|-33.86,151.21|0.1
 Darling Harbour|-33.87,151.2|0.14
 The Rocks|-33.86,151.21|0.07
 Taronga Zoo|-33.84,151.24|0.12||Taronga Park Zoo
-Manly Beach|-33.79,151.29|0.12||Manly
+Manly Beach|-33.79,151.29|0.12|~natural|Manly
 Luna Park|-33.85,151.21|0.05|theme|Luna Park Sydney
 Royal Botanic Garden, Sydney|-33.86,151.22|0.06||Royal Botanic Gardens;Sydney Botanic Gardens
 Mrs Macquarie's Chair|-33.86,151.22|0.02
@@ -2156,10 +2156,10 @@ Australian Museum|-33.87,151.21|0.02|museum
 Museum of Contemporary Art Australia|-33.86,151.21|0.02|museum
 Hyde Park, Sydney|-33.87,151.21|0.02
 Coogee Beach|-33.92,151.26|0.03
-Sydney Harbour|-33.86,151.23|0.12||Port Jackson
+Sydney Harbour|-33.86,151.23|0.12|~natural|Port Jackson
 Cockatoo Island|-33.85,151.17|0.02
 Fort Denison|-33.85,151.23|0.01
-Barangaroo|-33.86,151.2|0.02||Crown Sydney
+Barangaroo|-33.86,151.2|0.02|~sky|Crown Sydney
 Summer Bay|-33.6,151.32|0.05||Palm Beach
 Anzac Memorial|-33.88,151.21|0.02|statue
 Sydney Town Hall|-33.87,151.21|0.01
@@ -2228,7 +2228,7 @@ Hofburg|48.21,16.37|0.1|castle -austria|Hofburg Palace
 Belvedere|48.19,16.38|0.08|castle museum -austria|Belvedere Palace
 St Stephen's Cathedral|48.21,16.37|0.12|church -austria|St Stephen's Cathedral Vienna
 Vienna State Opera|48.2,16.37|0.12|-austria|Vienna Opera House
-Riesenrad|48.22,16.4|0.1|-austria|Prater;Vienna Ferris Wheel;Wiener Riesenrad
+Riesenrad|48.22,16.4|0.1|-austria ~theme|Prater;Vienna Ferris Wheel;Wiener Riesenrad
 Spanish Riding School|48.21,16.37|0.1|-austria
 Musikverein|48.2,16.37|0.03|-austria
 Hundertwasserhaus|48.21,16.39|0.03|-austria
@@ -2251,7 +2251,7 @@ Philips Stadion|51.44,5.47|0.05|fteur|PSV Stadium
 Dam Square|52.37,4.89|0.12|square
 Royal Palace of Amsterdam|52.37,4.89|0.05|castle
 Red Light District|52.37,4.9|0.25||De Wallen
-Heineken Experience|52.36,4.89|0.12||Heineken Brewery
+Heineken Experience|52.36,4.89|0.12|~museum|Heineken Brewery
 Keukenhof|52.27,4.55|0.1
 Vondelpark|52.36,4.87|0.06
 Kinderdijk|51.89,4.63|0.06||Kinderdijk Windmills
@@ -2273,7 +2273,7 @@ Bloemenmarkt|52.37,4.89|0.02||Amsterdam Flower Market
 Atomium|50.89,4.34|0.18
 Manneken Pis|50.84,4.35|0.25|statue|Mannekin Pis
 Grand-Place|50.85,4.35|0.12|square|Grande Place;Grand Place Brussels
-Menin Gate|50.85,2.89|0.1
+Menin Gate|50.85,2.89|0.1|statue
 King Baudouin Stadium|50.9,4.33|0.06|fteur|Heysel;Heysel Stadium
 Belfry of Bruges|51.21,3.22|0.07||Bruges Belfry
 Waterloo Battlefield|50.68,4.4|0.08||Lion's Mound;Battlefield of Waterloo
@@ -2317,7 +2317,7 @@ Auschwitz|50.04,19.18|0.45|~museum|Auschwitz-Birkenau;Auschwitz Birkenau
 Wawel Castle|50.05,19.93|0.07|castle
 Wieliczka Salt Mine|49.98,20.06|0.08||Salt Mine
 Malbork Castle|54.04,19.03|0.05|castle
-Palace of Culture and Science|52.23,21.01|0.04|sky
+Palace of Culture and Science|52.23,21.01|0.04|sky ~castle
 Schindler's Factory|50.05,19.96|0.06|museum
 Kazimierz Górski National Stadium|52.24,21.05|0.03|fteur|Warsaw National Stadium
 Main Square, Kraków|50.06,19.94|0.05|square|Rynek Glowny
@@ -2420,20 +2420,20 @@ Henderson Island|-24.38,-128.32|0.03|natural unescouk -europe
 Gough and Inaccessible Islands|-40.32,-9.94|0.03|natural unescouk -europe|Gough Island;Inaccessible Island
 Gorham's Cave|36.12,-5.34|0.03|natural unescouk|Gorham's Cave Complex
 # jo|
-Petra|30.33,35.44|0.75|ruin wonder7n|The Treasury;Al Khazneh
+Petra|30.33,35.44|0.75|ruin wonder7n ~statue ~roman|The Treasury;Al Khazneh
 Jerash|32.28,35.9|0.08|roman ruin
 Wadi Rum|29.59,35.42|0.12|natural
 # il|
-Masada|31.32,35.35|0.12|castle ruin
+Masada|31.32,35.35|0.12|castle ruin ~roman
 # lb|
 Baalbek|34.01,36.21|0.08|roman ruin temple|Temple of Bacchus;Temple of Jupiter Baalbek
 # sy|
-Palmyra|34.55,38.27|0.2|roman ruin
+Palmyra|34.55,38.27|0.2|roman ruin ~temple
 Krak des Chevaliers|34.76,36.29|0.05|castle
 Umayyad Mosque|33.51,36.31|0.03|mosque
 # iq|
 Hanging Gardens of Babylon|32.54,44.43|0.5|wonder7a ~ancient|Hanging Gardens
-Babylon|32.54,44.42|0.2|ruin
+Babylon|32.54,44.42|0.2|ruin ~wonder7a
 Ziggurat of Ur|30.96,46.1|0.05|ruin temple|Ur
 Nineveh|36.36,43.15|0.04|ruin
 Hatra|35.59,42.72|0.02|ruin
@@ -2459,7 +2459,7 @@ Ferrari World|24.48,54.61|0.08|theme|Ferrari World Abu Dhabi;Ferrari World Yas I
 Yas Marina Circuit|24.47,54.6|0.05
 Emirates Palace|24.46,54.32|0.04|~castle
 # sa|
-Kaaba|21.42,39.83|0.4|temple|The Kaaba;Kabba
+Kaaba|21.42,39.83|0.4|temple ~mosque|The Kaaba;Kabba
 Great Mosque of Mecca|21.42,39.83|0.35|mosque|Masjid al-Haram;Grand Mosque Mecca;Grand Mosque
 Prophet's Mosque|24.47,39.61|0.14|mosque|Al-Masjid an-Nabawi;Mosque of Medina
 The Clock Towers|21.42,39.83|0.06|sky|Abraj Al Bait;Makkah Clock Tower;Mecca Clock Tower
@@ -2566,7 +2566,7 @@ Sixty Dome Mosque|22.67,89.74|0.01|mosque
 Christ the Redeemer|-22.95,-43.21|0.92|statue wonder7n|Cristo Redentor;Jesus Statue;Christ the Redeemer Statue
 Maracanã Stadium|-22.91,-43.23|0.4||Maracana
 Sugarloaf Mountain|-22.95,-43.16|0.35|natural|Sugar Loaf;Sugar Loaf Mountain
-Copacabana Beach|-22.97,-43.18|0.4||Copacabana
+Copacabana Beach|-22.97,-43.18|0.4|~natural|Copacabana
 Ipanema Beach|-22.98,-43.2|0.2||Ipanema
 Iguazu Falls|-25.69,-54.44|0.3|natural|Iguacu Falls
 Interlagos|-23.7,-46.7|0.08
@@ -2603,7 +2603,7 @@ Salar de Uyuni|-20.13,-67.49|0.22|natural|Uyuni Salt Flats;Bolivian Salt Flats;S
 Tiwanaku|-16.55,-68.67|0.04|ruin temple
 North Yungas Road|-16.29,-67.83|0.08||Death Road
 # co|samerica
-Las Lajas Shrine|0.81,-77.59|0.03|church
+Las Lajas Shrine|0.81,-77.59|0.03|church ~temple
 Salt Cathedral of Zipaquirá|5.02,-74.01|0.03|church|Salt Cathedral
 Lost City|11.04,-73.93|0.04|ruin|Ciudad Perdida
 Castillo San Felipe de Barajas|10.42,-75.54|0.02|castle
@@ -2629,7 +2629,7 @@ Templo Mayor|19.43,-99.13|0.03|ruin temple
 Zócalo|19.43,-99.13|0.05|square
 Frida Kahlo Museum|19.36,-99.16|0.08|museum|Casa Azul
 Angel of Independence|19.43,-99.17|0.03|statue
-Palacio de Bellas Artes|19.44,-99.14|0.03|museum
+Palacio de Bellas Artes|19.44,-99.14|0.03|museum ~castle
 Copper Canyon|27.52,-107.77|0.03|natural
 # gt|
 Tikal|17.22,-89.62|0.08|ruin temple
@@ -2654,7 +2654,7 @@ Olympic Stadium, Montreal|45.56,-73.55|0.04
 Casa Loma|43.68,-79.41|0.03|castle
 Rogers Centre|43.64,-79.39|0.03||SkyDome
 West Edmonton Mall|53.52,-113.62|0.03
-Calgary Tower|51.04,-114.06|0.02
+Calgary Tower|51.04,-114.06|0.02|~sky
 Bay of Fundy|45.82,-64.57|0.03|natural|Hopewell Rocks
 # nz|
 Milford Sound|-44.65,167.91|0.16|natural|Milford Sound / Piopiotahi
@@ -2662,7 +2662,7 @@ Sky Tower|-36.85,174.76|0.08|~sky|Auckland Sky Tower
 Waitomo Glowworm Caves|-38.26,175.1|0.04|natural|Waitomo Caves
 Mount Cook|-43.59,170.14|0.05|natural|Aoraki
 # za|africa
-Table Mountain|-33.96,18.41|0.45|natural
+Table Mountain|-33.96,18.41|0.45|natural ~npaf
 Robben Island|-33.8,18.37|0.3|museum
 Kruger National Park|-24,31.5|0.4|natural npaf|Kruger
 Table Mountain National Park|-33.97,18.43|0.08|natural npaf|Cape of Good Hope;Cape Point
@@ -2686,7 +2686,7 @@ Nairobi National Park|-1.37,36.86|0.04|npaf|Nairobi
 Mount Kenya National Park|-0.12,37.34|0.03|natural npaf|Mount Kenya
 Hell's Gate National Park|-0.92,36.31|0.02|npaf|Hell's Gate
 # tz|africa
-Mount Kilimanjaro|-3.08,37.35|0.4|natural|Kilimanjaro
+Mount Kilimanjaro|-3.08,37.35|0.4|natural ~npaf|Kilimanjaro
 Serengeti National Park|-2.4,34.6|0.45|natural npaf|Serengeti
 Ngorongoro Crater|-3.21,35.46|0.14|natural ~npaf|Ngorongoro;Ngorongoro Conservation Area
 Kilimanjaro National Park|-3.07,37.37|0.12|natural npaf
@@ -2698,7 +2698,7 @@ Gombe Stream National Park|-4.67,29.63|0.05|npaf|Gombe;Gombe Stream
 Stone Town of Zanzibar|-6.16,39.19|0.05||Stone Town
 Olduvai Gorge|-2.99,35.35|0.03|natural ~ancient ~ruin
 # zm|africa
-Victoria Falls|-17.92,25.86|0.55|natural|Mosi-oa-Tunya
+Victoria Falls|-17.92,25.86|0.55|natural ~npaf|Mosi-oa-Tunya
 South Luangwa National Park|-13,31.5|0.03|npaf|South Luangwa
 Kafue National Park|-15.77,25.92|0.02|npaf|Kafue
 Mosi-oa-Tunya National Park|-17.87,25.83|0.02|natural npaf
@@ -2718,9 +2718,9 @@ Moremi Game Reserve|-19.17,23.17|0.02|~npaf|Moremi
 Makgadikgadi Pans National Park|-20.8,25.33|0.02|npaf
 # na|africa
 Etosha National Park|-18.95,15.9|0.06|npaf|Etosha
-Sossusvlei|-24.74,15.29|0.05|natural|Dune 45;Deadvlei
+Sossusvlei|-24.74,15.29|0.05|natural ~npaf|Dune 45;Deadvlei
 Namib-Naukluft National Park|-24.55,15.33|0.02|npaf|Namib-Naukluft
-Fish River Canyon|-27.59,17.6|0.03|natural
+Fish River Canyon|-27.59,17.6|0.03|natural ~npaf
 Skeleton Coast|-21.61,14.54|0.06|natural ~npaf|Skeleton Coast National Park
 # ug|africa
 Bwindi Impenetrable National Park|-1.02,29.68|0.06|npaf|Bwindi;Bwindi Impenetrable Forest
@@ -2771,7 +2771,7 @@ Dougga|36.42,9.22|0.01|roman ruin
 # ly|africa
 Leptis Magna|32.64,14.29|0.06|roman ruin
 Sabratha|32.79,12.48|0.02|roman ruin
-Cyrene|32.82,21.86|0.02|ruin
+Cyrene|32.82,21.86|0.02|ruin ~roman
 # dz|africa
 Timgad|35.48,6.47|0.02|roman ruin
 Djamaa el Djazaïr|36.74,3.14|0.02|mosque
@@ -3244,7 +3244,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "leaning-tower-of-pisa 38, colosseum 33, trevi-fountain 5, pompeii 4, sistine-chapel 2, rialto-bridge 1, mount-vesuvius 1, spanish-steps 1, pantheon 1, ponte-vecchio 1, milan-cathedral 1, st-marks-square 1, san-siro 1, florence-cathedral 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-lm-italy-not-rome", 'cities', "Name a landmark in Italy that isn't in Rome", 'italy -rome', 0.03,
-    "Pompeii lay buried for almost 1,700 years, and about a third of it still hasn't been dug up.",
+    "Pompeii lay buried for almost 1,700 years, and up to a third of it still hasn't been dug up.",
     "leaning-tower-of-pisa 57, pompeii 10, rialto-bridge 4, mount-vesuvius 3, st-marks-square 3, milan-cathedral 3, ponte-vecchio 3, san-siro 2, mount-etna 2, florence-cathedral 2, uffizi-gallery 1, bridge-of-sighs 1, grand-canal 1, doges-palace 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-lm-venice", 'cities', "Name a landmark in Venice", 'venice', 0.42,
@@ -3360,7 +3360,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "anne-frank-house 40, rijksmuseum 13, van-gogh-museum 11, red-light-district 9, johan-cruyff-arena 6, dam-square 5, keukenhof 2, heineken-experience 2, kinderdijk 1, de-kuip 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-lm-russia", 'cities', "Name a landmark in Russia", 'russia', 0.05,
-    "Red Square's name has nothing to do with communism: in old Russian the word for 'red' also meant 'beautiful'.",
+    "Red Square's name has nothing to do with communism: it is usually said to come from an old Russian word that also meant 'beautiful'.",
     "the-kremlin 41, red-square 25, st-basils-cathedral 15, hermitage-museum 4, winter-palace 3, bolshoi-theatre 2, lenins-mausoleum 2, luzhniki-stadium 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-lm-uae", 'cities', "Name a landmark in the United Arab Emirates", 'uae', 0.05,
@@ -3368,7 +3368,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "burj-khalifa 63, burj-al-arab 11, palm-jumeirah 8, sheikh-zayed-grand-mosque 4, dubai-mall 3, atlantis-the-palm 2, ferrari-world 1, dubai-frame 1, louvre-abu-dhabi 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-ruin", 'cities', "Name an ancient ruin", 'ancient', 0.03,
-    "Stonehenge's biggest stones came from about 16 miles away, but its Altar Stone was brought from the north of Scotland.",
+    "Stonehenge's biggest stones came from about 15 miles away, but nobody is sure where its Altar Stone was brought from.",
     "colosseum 14, pompeii 13, stonehenge 13, machu-picchu 11, the-acropolis 9, great-pyramid-of-giza 8, the-parthenon 6, hadrians-wall 4, petra 3, angkor-wat 3, chichen-itza 2, troy 1, knossos 1, ephesus 1, roman-forum 1, delphi 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-roman-ruin", 'cities', "Name a Roman ruin or building that still stands", 'roman', 0.67,
@@ -3396,7 +3396,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "edinburgh-castle 46, balmoral-castle 17, stirling-castle 12, holyrood-palace 4, eilean-donan-castle 4, glamis-castle 2, urquhart-castle 2, inverness-castle 2, culzean-castle 1, dunnottar-castle 1, inveraray-castle 1, blair-castle 1, cawdor-castle 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-castle-wales", 'cities', "Name a castle in Wales", 'castle wales', 0.4,
-    "At Harlech Castle, supplies came up from the sea by a stairway of 127 steps. The sea has since drawn back.",
+    "At Harlech Castle, supplies came up from the sea by a stairway of 108 steps. The sea has since drawn back.",
     "cardiff-castle 34, caernarfon-castle 21, conwy-castle 11, harlech-castle 6, caerphilly-castle 5, pembroke-castle 4, beaumaris-castle 3, gwrych-castle 2, castell-coch 1, powis-castle 1, chepstow-castle 1, criccieth-castle 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-castle-world", 'cities', "Name a famous castle or palace outside the UK", 'castle -uk', 0.05,
@@ -3424,7 +3424,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "old-trafford 26, wembley-stadium 19, anfield 18, stamford-bridge 6, emirates-stadium 5, st-james-park 4, etihad-stadium 4, villa-park 3, elland-road 2, tottenham-hotspur-stadium 2, goodison-park 2, stadium-of-light 1, hillsborough 1, molineux 1, craven-cottage 1"),
   // W + List_of_football_stadiums_in_Scotland
   landmark("mp-football-scotland", 'cities', "Name a football ground in Scotland", 'ftsc', 0.37,
-    "Tannadice and Dens Park, home to Dundee's two clubs, are in the same street.",
+    "Tannadice and Dens Park, home to Dundee's two clubs, are only about 200 yards apart.",
     "celtic-park 28, ibrox-stadium 27, hampden-park 26, tynecastle-park 4, pittodrie-stadium 4, easter-road 4, tannadice-park 1, rugby-park 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-football-europe", 'cities', "Name a football stadium in Europe outside the UK", 'fteur', 0.03,
@@ -3432,7 +3432,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "camp-nou 32, santiago-bernabeu-stadium 26, san-siro 13, allianz-arena 9, westfalenstadion 3, stade-de-france 3, parc-des-princes 2, johan-cruyff-arena 2, estadio-da-luz 1, stadio-olimpico 1, olympiastadion 1, aviva-stadium 1, metropolitano-stadium 1"),
   // W + List_of_national_parks_of_the_United_States
   landmark("mp-np-usa", 'physical', "Name a national park in the USA", 'npus', 0.0,
-    "Most of Yellowstone's visitors never notice that they are standing on a volcano, whose crater is about 45 miles long.",
+    "Much of Yellowstone sits inside the crater of a giant volcano, about 42 miles long and 26 miles wide.",
     "yellowstone-national-park 38, yosemite-national-park 25, grand-canyon-national-park 17, everglades-national-park 3, zion-national-park 2, joshua-tree-national-park 2, death-valley-national-park 2, rocky-mountain-national-park 1, sequoia-national-park 1, bryce-canyon-national-park 1, glacier-national-park 1, redwood-national-park 1, arches-national-park 1"),
   // W + National_parks_of_the_United_Kingdom
   landmark("mp-np-uk", 'physical', "Name a national park in the UK", 'npuk', 0,
@@ -3448,7 +3448,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "uluru 47, great-barrier-reef 36, twelve-apostles 4, blue-mountains 2, kakadu-national-park 1, daintree-rainforest 1, kata-tjuta 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-natural-usa", 'physical', "Name a natural wonder in the USA", 'natural usa', 0.0,
-    "The Grand Canyon is about 277 miles long, and it takes around four hours to drive from one rim to the other.",
+    "The Grand Canyon is about 277 miles long, and it takes about four and a half hours to drive from one rim to the other.",
     "grand-canyon-national-park 57, niagara-falls 11, yellowstone-national-park 6, yosemite-national-park 4, death-valley-national-park 3, old-faithful 3, monument-valley 2, everglades-national-park 1, the-great-lakes 1, mount-st-helens 1, mississippi-river 1, antelope-canyon 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-natural-uk", 'physical', "Name a natural wonder in the UK", 'natural uk', 0.05,
@@ -3460,15 +3460,15 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "great-pyramid-of-giza 37, hanging-gardens-of-babylon 27, colossus-of-rhodes 12, lighthouse-of-alexandria 9, temple-of-artemis 3, statue-of-zeus-at-olympia 3, mausoleum-at-halicarnassus 2"),
   // W + New_7_Wonders_of_the_World
   landmark("mp-wonders-new", 'cities', "Name a winner in the 2007 vote for the New Seven Wonders of the World", 'wonder7n', 0.8,
-    "More than 100 million votes were counted, by phone and online, and people could vote as often as they liked.",
+    "More than 100 million votes were counted, by phone and online, and little stopped people from voting more than once.",
     "great-wall-of-china 24, taj-mahal 21, christ-the-redeemer 13, colosseum 11, machu-picchu 11, great-pyramid-of-giza 6, petra 5, chichen-itza 4"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-theme-park-uk", 'cities', "Name a theme park in the UK", 'themeuk', 0,
-    "Alton Towers isn't allowed to build higher than the treetops, so its big rides are sunk into the ground.",
+    "Alton Towers isn't allowed to build higher than the treetops, so its Nemesis ride was sunk into a pit.",
     "alton-towers 47, thorpe-park 17, legoland-windsor 8, chessington-world-of-adventures 8, blackpool-pleasure-beach 7, drayton-manor 3, flamingo-land 3, paultons-park 1, lightwater-valley 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-theme-park-world", 'cities', "Name a theme park outside the UK", 'theme', 0,
-    "Walt Disney World in Florida covers about 40 square miles, which is almost twice the size of Manhattan.",
+    "Walt Disney World in Florida covers about 40 square miles, which makes it far bigger than Manhattan.",
     "walt-disney-world 25, disneyland-paris 25, disneyland 22, universal-studios 7, portaventura-world 5, seaworld 2, busch-gardens 1, six-flags 1, tivoli-gardens 1, legoland-billund 1, europa-park 1"),
   // W + List_of_World_Heritage_Sites_in_the_United_Kingdom
   landmark("mp-unesco-uk", 'cities', "Name a place in the UK on the UNESCO World Heritage list", 'unescouk', 0.79,
@@ -3520,11 +3520,11 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "cn-tower 45, niagara-falls-canada 36, banff-national-park 5, lake-louise 2, stanley-park 1, rogers-centre 1, parliament-hill 1, chateau-frontenac 1, capilano-suspension-bridge 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-lm-europe", 'cities', "Name a famous landmark in Europe", 'europe', 0,
-    "The Eiffel Tower grows by up to 15 centimetres in summer, as the heat makes its iron expand.",
+    "On a sunny day the heat bends the Eiffel Tower slightly, and its top traces a circle about 15 centimetres across.",
     "eiffel-tower 43, colosseum 12, big-ben 11, leaning-tower-of-pisa 5, sagrada-familia 3, stonehenge 3, buckingham-palace 2, the-acropolis 2, brandenburg-gate 2, tower-bridge 2, london-eye 2, the-louvre 1, arc-de-triomphe 1, notre-dame 1, trevi-fountain 1, berlin-wall 1, the-kremlin 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-lm-asia", 'cities', "Name a famous landmark in Asia", 'asia', 0.0,
-    "The Taj Mahal's four minarets lean slightly outwards, so that they would fall away from the tomb in an earthquake.",
+    "The Taj Mahal's four minarets lean slightly outwards, probably so that they would fall away from the tomb if they collapsed.",
     "great-wall-of-china 32, taj-mahal 31, burj-khalifa 8, mount-fuji 5, angkor-wat 4, mount-everest 4, petronas-towers 3, petra 2, marina-bay-sands 2, forbidden-city 1, tokyo-tower 1, terracotta-army 1, tiananmen-square 1"),
   // Our own list, not one source: open-ended, so more could be added
   landmark("mp-museum-uk", 'cities', "Name a museum or gallery in the UK that isn't in London", 'museum uk -london', 0.37,
@@ -3545,25 +3545,25 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   // W + List_of_Olympic_Games_host_cities
   place("mp-olympics-winter", 'cities', 'city', "Name a place that has hosted the Winter Olympics",
     "fr-chamonix ch-st-moritz us-lake-placid de-garmisch-partenkirchen no-oslo it-cortina-dampezzo us-squaw-valley at-innsbruck fr-grenoble jp-sapporo ba-sarajevo ca-calgary fr-albertville no-lillehammer jp-nagano us-salt-lake-city it-turin ca-vancouver ru-sochi kr-pyeongchang cn-beijing it-milan",
-    "",
+    "cn-zhangjiakou it-verona kr-gangneung",
     0.75, "Beijing is the only city to have hosted both a Summer and a Winter Olympics.",
     "ca-vancouver 14, ru-sochi 14, cn-beijing 11, it-milan 10, us-salt-lake-city 9, it-turin 7, no-lillehammer 7, ca-calgary 6, it-cortina-dampezzo 4, at-innsbruck 3, ba-sarajevo 3, jp-nagano 2, fr-chamonix 2, fr-albertville 1"),
   // W + Commonwealth_Games
   place("mp-commonwealth-games", 'cities', 'city', "Name a city that has hosted the Commonwealth Games",
     "ca-hamilton gb-london au-sydney nz-auckland ca-vancouver gb-cardiff au-perth jm-kingston gb-edinburgh nz-christchurch au-brisbane ca-edmonton ca-victoria my-kuala-lumpur gb-manchester au-melbourne in-delhi gb-glasgow au-gold-coast gb-birmingham",
-    "",
+    "in-new-delhi",
     0.8, "The first Games, in Hamilton, Canada, in 1930, were called the British Empire Games.",
     "gb-manchester 24, gb-birmingham 22, gb-glasgow 20, au-melbourne 8, au-gold-coast 5, in-delhi 4, gb-edinburgh 4, au-sydney 2, my-kuala-lumpur 1, nz-auckland 1"),
   // W + List_of_FIFA_World_Cup_finals
   place("mp-world-cup-final", 'cities', 'city', "Name a city that has hosted a men's football World Cup final",
     "uy-montevideo it-rome fr-paris br-rio-de-janeiro ch-bern se-stockholm cl-santiago gb-london mx-mexico-city de-munich ar-buenos-aires es-madrid us-los-angeles jp-yokohama de-berlin za-johannesburg ru-moscow qa-doha us-new-york",
-    "fr-saint-denis jp-tokyo us-pasadena-california",
+    "fr-saint-denis jp-tokyo us-pasadena-california us-newark us-jersey-city",
     0.82, "The 1950 decider in Rio wasn't officially a final: it was the last match of a four-team group.",
     "gb-london 30, fr-paris 11, br-rio-de-janeiro 10, de-berlin 8, ru-moscow 6, za-johannesburg 6, qa-doha 6, us-new-york 6, it-rome 4, mx-mexico-city 3, ar-buenos-aires 2, es-madrid 2, de-munich 1"),
   // W + 2026_FIFA_World_Cup
   place("mp-world-cup-2026", 'cities', 'city', "Name a host city of the 2026 men's football World Cup",
     "mx-mexico-city mx-guadalajara mx-monterrey ca-toronto ca-vancouver us-atlanta us-boston us-dallas us-houston us-kansas-city us-los-angeles us-miami us-new-york us-philadelphia us-san-francisco us-seattle",
-    "us-arlington us-kansas-city-kansas",
+    "us-arlington us-kansas-city-kansas us-newark us-jersey-city us-san-jose us-oakland",
     0.15, "It was the first World Cup shared by three countries, and Mexico City's Azteca became the first stadium to stage matches at three of them.",
     "us-new-york 24, us-los-angeles 13, mx-mexico-city 12, us-miami 9, ca-toronto 8, us-dallas 6, us-boston 5, ca-vancouver 4, us-atlanta 4, us-houston 3, us-seattle 3, us-san-francisco 2"),
   // W + List_of_host_cities_of_the_Eurovision_Song_Contest
@@ -3575,25 +3575,25 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   // W + European_Capital_of_Culture
   place("mp-capital-of-culture", 'cities', 'city', "Name a city that has been a European Capital of Culture",
     "gr-athens it-florence nl-amsterdam de-berlin fr-paris gb-glasgow ie-dublin es-madrid be-antwerp pt-lisbon lu-luxembourg dk-copenhagen gr-thessaloniki se-stockholm de-weimar fr-avignon no-bergen it-bologna be-brussels fi-helsinki pl-krakow cz-prague is-reykjavik es-santiago-de-compostela pt-porto nl-rotterdam be-bruges es-salamanca at-graz it-genoa fr-lille ie-cork gr-patra ro-sibiu gb-liverpool no-stavanger at-linz lt-vilnius de-essen tr-istanbul hu-pecs ee-tallinn fi-turku pt-guimaraes si-maribor sk-kosice fr-marseille lv-riga se-umea be-mons cz-plzen es-san-sebastian pl-wroc-aw dk-aarhus cy-paphos nl-leeuwarden mt-valletta it-matera bg-plovdiv ie-galway hr-rijeka lt-kaunas rs-novi-sad ro-timisoara hu-veszprem no-bod ee-tartu de-chemnitz fi-oulu",
-    "pt-evora lv-liepaga fr-bourges cz-ceske-budejovice mk-skopje se-kiruna pl-lublin cy-larnaka be-leuven es-granada",
+    "pt-evora lv-liepaga fr-bourges cz-ceske-budejovice mk-skopje se-kiruna pl-lublin cy-larnaka be-leuven es-granada de-dortmund de-duisburg de-bochum de-gelsenkirchen de-oberhausen fr-aix-en-provence fr-arles",
     0.94, "Glasgow's turn in 1990 set the pattern: it was the first industrial city chosen, after Athens, Florence, Amsterdam, West Berlin and Paris.",
     "gb-liverpool 38, gb-glasgow 13, fr-paris 8, gr-athens 5, ie-dublin 4, pt-lisbon 3, it-florence 3, cz-prague 2, de-berlin 2, dk-copenhagen 2, be-brussels 2, pl-krakow 1, be-bruges 1, fr-marseille 1, ie-galway 1"),
   // W + List_of_metro_systems
   place("mp-metro-europe", 'cities', 'city', "Name a European city with a metro or underground railway",
     "at-vienna by-minsk be-brussels bg-sofia cz-prague dk-copenhagen fi-helsinki fr-lille fr-lyon fr-marseille fr-paris fr-rennes fr-toulouse de-berlin de-hamburg de-munich de-nuremberg gr-athens gr-thessaloniki hu-budapest it-brescia it-catania it-genoa it-milan it-naples it-rome it-turin nl-amsterdam nl-rotterdam no-oslo pl-warsaw pt-lisbon ro-bucharest ru-kazan ru-moscow ru-nizhny-novgorod ru-saint-petersburg ru-samara es-barcelona es-bilbao es-madrid se-stockholm ch-lausanne ua-dnipro ua-kharkiv ua-kyiv gb-glasgow gb-london es-valencia tr-istanbul",
-    "ru-yekaterinburg am-yerevan az-baku ge-tbilisi gb-newcastle gb-liverpool gb-manchester pt-porto es-seville es-malaga es-palma be-charleroi be-antwerp de-frankfurt de-cologne de-stuttgart fr-rouen ru-volgograd de-dusseldorf de-dortmund de-essen de-hanover gb-edinburgh es-alicante es-granada es-zaragoza nl-the-hague ie-dublin fr-nice fr-strasbourg fr-bordeaux rs-belgrade de-bochum de-duisburg de-gelsenkirchen de-bonn de-wuppertal de-bielefeld de-ludwigshafen de-mannheim es-vigo gb-birmingham gb-nottingham gb-sheffield ch-zurich ch-geneva pl-krakow se-gothenburg",
+    "ru-yekaterinburg am-yerevan az-baku ge-tbilisi gb-newcastle gb-liverpool gb-manchester pt-porto es-seville es-malaga es-palma be-charleroi be-antwerp de-frankfurt de-cologne de-stuttgart fr-rouen ru-volgograd de-dusseldorf de-dortmund de-essen de-hanover gb-edinburgh es-alicante es-granada es-zaragoza nl-the-hague ie-dublin fr-nice fr-strasbourg fr-bordeaux rs-belgrade de-bochum de-duisburg de-gelsenkirchen de-bonn de-wuppertal de-bielefeld de-ludwigshafen de-mannheim es-vigo gb-birmingham gb-nottingham gb-sheffield ch-zurich ch-geneva pl-krakow se-gothenburg gb-sunderland gb-south-shields gb-whitley-bay gb-tynemouth gb-salford gb-oldham gb-rochdale gb-bury gb-wolverhampton gb-cardiff gb-watford gr-piraeus es-badalona es-leganes es-mostoles es-barakaldo es-getxo es-sabadell es-terrassa fr-saint-denis it-perugia de-furth de-karlsruhe de-herne de-oberhausen de-offenbach ru-chelyabinsk",
     0.03, "Budapest's first line opened in 1896, the oldest on the European mainland.",
     "gb-london 38, fr-paris 24, es-madrid 5, de-berlin 5, es-barcelona 4, gb-glasgow 4, it-rome 3, ru-moscow 2, hu-budapest 2, cz-prague 2, pt-lisbon 2, it-milan 1, dk-copenhagen 1, at-vienna 1, gb-newcastle 1"),
   // W + List_of_metro_systems
   place("mp-metro-asia", 'cities', 'city', "Name an Asian city with a metro or underground railway",
     "bd-dhaka cn-beijing cn-changchun cn-changsha cn-changzhou cn-chengdu cn-chongqing cn-dalian cn-dongguan cn-foshan cn-fuzhou cn-guangzhou cn-guiyang cn-hangzhou cn-harbin cn-hefei cn-hohhot cn-hong-kong cn-jinan cn-jinhua cn-kunming cn-lanzhou cn-luoyang cn-macau cn-nanchang cn-nanjing cn-nanning cn-nantong cn-ningbo cn-qingdao cn-shanghai cn-shaoxing cn-shenyang cn-shenzhen cn-shijiazhuang cn-suzhou cn-taiyuan cn-taizhou cn-tianjin cn-urumqi cn-wenzhou cn-wuhan cn-wuhu cn-wuxi cn-xiamen cn-xian cn-xuzhou cn-zhengzhou in-agra in-ahmedabad in-bengaluru in-bhopal in-chennai in-delhi in-gurugram in-hyderabad in-indore in-jaipur in-kanpur in-kochi in-kolkata in-lucknow in-mumbai in-meerut in-nagpur in-noida in-patna in-pune id-jakarta id-palembang ir-isfahan ir-mashhad ir-shiraz ir-karaj ir-tabriz ir-tehran jp-fukuoka jp-hiroshima jp-kobe jp-kyoto jp-nagoya jp-osaka jp-sapporo jp-sendai jp-tokyo jp-yokohama kz-almaty kz-astana kp-pyongyang kr-busan kr-daegu kr-daejeon kr-gwangju kr-incheon kr-seoul my-kuala-lumpur pk-lahore ph-manila qa-doha sa-mecca sa-riyadh sg-singapore tw-kaohsiung tw-new-taipei tw-taipei tw-taichung tw-taoyuan th-bangkok ae-dubai uz-tashkent vn-hanoi vn-ho-chi-minh-city ru-novosibirsk ru-yekaterinburg tr-ankara tr-izmir tr-bursa tr-adana",
-    "tr-istanbul am-yerevan az-baku ge-tbilisi jp-saitama jp-chiba il-haifa il-tel-aviv jp-kitakyushu jp-naha ru-moscow lk-colombo ae-abu-dhabi il-jerusalem tr-konya tr-antalya tr-kayseri tr-gaziantep tr-samsun tr-eskisehir jp-kawasaki jp-okayama id-bandung pk-karachi",
+    "tr-istanbul am-yerevan az-baku ge-tbilisi jp-saitama jp-chiba il-haifa il-tel-aviv jp-kitakyushu jp-naha ru-moscow lk-colombo ae-abu-dhabi il-jerusalem tr-konya tr-antalya tr-kayseri tr-gaziantep tr-samsun tr-eskisehir jp-kawasaki jp-okayama id-bandung pk-karachi in-thane in-faridabad in-ghaziabad in-howrah kr-suwon kr-goyang kr-seongnam kr-bucheon kr-ansan ph-quezon-city ph-pasay-city th-nonthaburi id-bekasi my-shah-alam ir-qom ir-ahvaz tr-izmit cn-zhuhai cn-jiaxing in-surat ae-sharjah",
     0.79, "Tokyo's first underground line opened in 1927, the oldest in Asia.",
     "jp-tokyo 38, cn-beijing 11, cn-hong-kong 9, sg-singapore 7, cn-shanghai 7, in-delhi 5, kr-seoul 5, ae-dubai 5, th-bangkok 4, in-mumbai 1, my-kuala-lumpur 1, jp-osaka 1"),
   // W + List_of_metro_systems
   place("mp-metro-americas", 'cities', 'city', "Name a city in the Americas with a metro or subway",
-    "ar-buenos-aires br-belo-horizonte br-brasilia br-fortaleza br-porto-alegre br-recife br-rio-de-janeiro br-salvador br-sao-paulo ca-montreal ca-toronto ca-vancouver cl-santiago co-medellin do-santo-domingo ec-quito mx-guadalajara mx-mexico-city mx-monterrey pa-panama-city pe-lima us-atlanta us-baltimore us-boston us-chicago us-cleveland us-honolulu us-los-angeles us-miami us-new-york us-philadelphia us-san-francisco us-washington-d-c ve-caracas ve-maracaibo",
-    "us-oakland us-berkeley us-jersey-city us-newark us-buffalo us-pittsburgh us-seattle us-dallas us-houston us-denver us-portland us-san-diego us-st-louis cl-valparaiso ca-edmonton ca-calgary ca-ottawa us-san-jose us-minneapolis us-phoenix us-sacramento us-detroit co-bogota us-new-orleans us-rochester us-charlotte us-salt-lake-city us-las-vegas us-santa-monica",
+    "ar-buenos-aires br-belo-horizonte br-brasilia br-fortaleza br-porto-alegre br-recife br-rio-de-janeiro br-salvador br-sao-paulo ca-montreal ca-toronto ca-vancouver cl-santiago co-medellin do-santo-domingo ec-quito mx-guadalajara mx-mexico-city mx-monterrey pa-panama-city pe-lima us-atlanta us-baltimore us-boston us-chicago us-cleveland us-honolulu us-los-angeles us-miami us-new-york us-philadelphia us-san-francisco us-washington-d-c ve-caracas ve-maracaibo ve-valencia",
+    "us-oakland us-berkeley us-jersey-city us-newark us-buffalo us-pittsburgh us-seattle us-dallas us-houston us-denver us-portland us-san-diego us-st-louis cl-valparaiso ca-edmonton ca-calgary ca-ottawa us-san-jose us-minneapolis us-phoenix us-sacramento us-detroit co-bogota us-new-orleans us-rochester us-charlotte us-salt-lake-city us-las-vegas us-santa-monica ve-los-teques cl-concepcion cl-san-bernardo br-teresina br-natal br-maceio br-joao-pessoa br-duque-de-caxias ca-laval ca-longueuil ca-burnaby ca-surrey ca-mississauga us-evanston us-hialeah us-pasadena-california us-long-beach co-bello pe-callao ar-mendoza us-arlington",
     0.79, "Buenos Aires had the first underground railway in Latin America, opened in 1913.",
     "us-new-york 57, us-washington-d-c 7, us-chicago 6, ca-toronto 5, us-boston 4, us-los-angeles 3, us-san-francisco 3, mx-mexico-city 3, ca-montreal 2, br-sao-paulo 1, br-rio-de-janeiro 1, ar-buenos-aires 1"),
   // W + Danube
@@ -3604,14 +3604,14 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "hu-budapest 38, at-vienna 28, rs-belgrade 8, sk-bratislava 8, at-linz 2, de-ulm 1, de-passau 1, rs-novi-sad 1"),
   // W + Rhine
   place("mp-on-rhine", 'cities', 'city', "Name a city or town on the River Rhine",
-    "ch-basel fr-strasbourg de-karlsruhe de-speyer de-ludwigshafen de-mannheim de-worms de-mainz de-wiesbaden de-koblenz de-bonn de-cologne de-leverkusen de-dusseldorf de-neuss de-duisburg de-krefeld de-wesel de-konstanz ch-schaffhausen ch-chur nl-arnhem",
-    "nl-nijmegen nl-rotterdam nl-utrecht nl-dordrecht nl-leiden nl-alphen-aan-den-rijn li-vaduz at-bregenz fr-mulhouse",
+    "ch-basel fr-strasbourg de-karlsruhe de-speyer de-ludwigshafen de-mannheim de-worms de-mainz de-wiesbaden de-koblenz de-bonn de-cologne de-leverkusen de-dusseldorf de-neuss de-duisburg de-krefeld de-wesel de-konstanz ch-schaffhausen ch-chur nl-arnhem de-neuwied",
+    "nl-nijmegen nl-rotterdam nl-utrecht nl-dordrecht nl-leiden nl-alphen-aan-den-rijn li-vaduz at-bregenz fr-mulhouse at-dornbirn de-friedrichshafen nl-deventer nl-zwolle de-offenburg de-lahr",
     0.88, "The Rhine reaches the sea near Rotterdam under other names, after splitting into channels such as the Waal and the Lek.",
     "de-cologne 38, de-dusseldorf 12, de-bonn 9, ch-basel 9, fr-strasbourg 7, nl-rotterdam 5, de-koblenz 3, de-mainz 3, de-mannheim 1, nl-arnhem 1, de-duisburg 1"),
   // W + Nile
   place("mp-on-nile", 'cities', 'city', "Name a city or town on the River Nile",
     "eg-cairo eg-giza eg-luxor eg-aswan sd-khartoum sd-omdurman ss-juba ug-jinja eg-kom-ombo eg-isna eg-qena eg-sohag eg-girga eg-asyut eg-mallawi eg-el-minya eg-samalut eg-beni-mazar eg-beni-suef eg-dumyat eg-rosetta eg-el-mansura eg-benha sd-atbarah sd-shendi sd-berber sd-dongola ss-bor ss-malakal sd-kosti sd-ed-dueim sd-medani sd-sennar sd-ad-damazin et-bahir-dar",
-    "eg-alexandria eg-tanta eg-shibin-el-kom sd-ad-damir ss-bentiu",
+    "eg-alexandria eg-tanta eg-shibin-el-kom sd-ad-damir ss-bentiu ug-pakwach ug-masindi-port ug-kampala ug-adjumani",
     0.69, "Khartoum stands where the Blue Nile from Ethiopia meets the White Nile from the Great Lakes region.",
     "eg-cairo 55, eg-luxor 16, eg-aswan 9, sd-khartoum 6, eg-alexandria 4, eg-giza 2, ss-juba 1"),
   // W + River_Thames
@@ -3628,9 +3628,9 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "us-new-orleans 43, us-memphis 18, us-st-louis 13, us-minneapolis 7, us-baton-rouge 6, us-saint-paul 1, us-davenport 1"),
   // W + Mediterranean_Sea, and distance to the coast
   place("mp-mediterranean", 'cities', 'city', "Name a city or town on the Mediterranean coast",
-    "al-durres al-vlore al-sarande al-lezhe cy-limassol cy-larnaka cy-famagusta cy-paphos dz-algiers dz-oran dz-annaba dz-bejaia dz-skikda dz-mostaganem dz-jijel eg-alexandria eg-port-said eg-dumyat eg-rosetta eg-el-arish eg-matruh eg-el-daba es-barcelona es-valencia es-malaga es-palma es-alicante es-badalona es-cartagena es-almeria es-marbella es-castello es-mataro es-tarragona es-melilla es-roquetas-de-mar es-torrevieja es-mijas es-velez-malaga es-gandia es-fuengirola es-benidorm es-estepona es-viladecans es-sagunto es-vilanova-i-la-geltru es-torremolinos es-motril es-calvia es-ibiza fr-marseille fr-nice fr-toulon fr-cannes fr-juan-les-pins fr-ajaccio fr-frejus fr-hyeres fr-bastia gr-athens gr-thessaloniki gr-piraeus gr-patra gr-heraklion gr-volos gr-kalamaria gr-glyfada gr-hania gr-ilioupoli gr-keratsini gr-chalkida gr-kalamata gr-kavala gr-rodos gr-alexandroupoli gr-corfu gr-mitilini gr-chios gr-pirgos hr-split hr-rijeka hr-zadar hr-pula hr-sibenik hr-dubrovnik il-tel-aviv il-haifa it-naples it-salerno it-palermo it-catania it-genoa it-bari it-pescara it-cagliari it-venice it-messina it-trieste it-taranto it-reggio-di-calabria it-livorno it-rimini it-mestre it-siracusa it-barletta it-brindisi it-ancona it-la-spezia it-torre-del-greco it-lido-di-ostia it-pozzuoli it-marsala it-pesaro it-gela it-trapani it-quartu-santelena it-castellammare-di-stabia it-massa it-crotone it-viareggio it-savona it-civitavecchia it-fano it-olbia it-molfetta it-manfredonia it-bisceglie it-trani it-montesilvano it-bagheria it-mazara-del-vallo it-sanremo it-vibo-valentia lb-beirut lb-tripoli lb-sidon lb-babda ly-tripoli ly-benghazi ly-misrata ly-tubruq ly-al-khums ly-az-zawiyah ly-zuwara ly-surt ly-darnah mc-monaco mt-valletta ps-gaza-city sy-latakia sy-tartus tn-tunis tn-sfax tn-sousse tn-gabes tn-zarzis tn-bizerte tn-nabeul tn-lariana tn-hammamet tn-monastir tn-mahdia tr-izmir tr-antalya tr-mersin tr-iskenderun tr-samandagi tr-bodrum",
-    "es-elche es-reus es-el-ejido es-sant-cugat-del-valles es-torrent es-granollers es-san-vicent-del-raspeig es-mollet-del-valles fr-montpellier fr-perpignan fr-beziers fr-arles fr-narbonne gr-agrinio gr-nea-ionia gr-agia-paraskevi gr-petroupolis gr-katerini gr-lamia gr-polygyros il-ramla it-pisa it-lecce it-ravenna it-sassari it-andria it-cesena it-catanzaro it-giugliano-in-campania it-latina it-aprilia it-casoria it-lamezia-terme it-grosseto it-acerra it-modica it-bitonto it-vittoria ly-al-marj ly-shahhat tn-ben-gardane tr-tarsus tr-soke it-rome tr-istanbul tr-canakkale ma-tangier fr-aix-en-provence",
-    0.02, "The Mediterranean nearly dried up about six million years ago, then refilled when the Atlantic broke through at Gibraltar.",
+    "al-durres al-vlore al-sarande al-lezhe cy-limassol cy-larnaka cy-famagusta cy-paphos dz-algiers dz-oran dz-annaba dz-bejaia dz-skikda dz-mostaganem dz-jijel eg-alexandria eg-port-said eg-dumyat eg-rosetta eg-el-arish eg-matruh eg-el-daba es-barcelona es-valencia es-malaga es-palma es-alicante es-badalona es-cartagena es-almeria es-marbella es-castello es-mataro es-tarragona es-melilla es-roquetas-de-mar es-torrevieja es-mijas es-velez-malaga es-gandia es-fuengirola es-benidorm es-estepona es-viladecans es-sagunto es-vilanova-i-la-geltru es-torremolinos es-motril es-calvia es-ibiza fr-marseille fr-nice fr-toulon fr-cannes fr-juan-les-pins fr-ajaccio fr-frejus fr-hyeres fr-bastia gr-athens gr-thessaloniki gr-piraeus gr-patra gr-heraklion gr-volos gr-kalamaria gr-glyfada gr-hania gr-ilioupoli gr-keratsini gr-chalkida gr-kalamata gr-kavala gr-rodos gr-alexandroupoli gr-corfu gr-mitilini gr-chios gr-pirgos hr-split hr-rijeka hr-zadar hr-pula hr-sibenik hr-dubrovnik il-tel-aviv il-haifa it-naples it-salerno it-palermo it-catania it-genoa it-bari it-pescara it-cagliari it-venice it-messina it-trieste it-taranto it-reggio-di-calabria it-livorno it-rimini it-mestre it-siracusa it-barletta it-brindisi it-ancona it-la-spezia it-torre-del-greco it-lido-di-ostia it-pozzuoli it-marsala it-pesaro it-gela it-trapani it-quartu-santelena it-castellammare-di-stabia it-massa it-crotone it-viareggio it-savona it-civitavecchia it-fano it-olbia it-molfetta it-manfredonia it-bisceglie it-trani it-montesilvano it-bagheria it-mazara-del-vallo it-sanremo it-vibo-valentia lb-beirut lb-tripoli lb-sidon lb-babda ly-tripoli ly-benghazi ly-misrata ly-tubruq ly-al-khums ly-az-zawiyah ly-zuwara ly-surt ly-darnah mc-monaco mt-valletta ps-gaza-city sy-latakia sy-tartus tn-tunis tn-sfax tn-sousse tn-gabes tn-zarzis tn-bizerte tn-nabeul tn-lariana tn-hammamet tn-monastir tn-mahdia tr-izmir tr-antalya tr-mersin tr-iskenderun tr-samandagi tr-bodrum es-ceuta",
+    "es-elche es-reus es-el-ejido es-sant-cugat-del-valles es-torrent es-granollers es-san-vicent-del-raspeig es-mollet-del-valles fr-montpellier fr-perpignan fr-beziers fr-arles fr-narbonne gr-agrinio gr-nea-ionia gr-agia-paraskevi gr-petroupolis gr-katerini gr-lamia gr-polygyros il-ramla it-pisa it-lecce it-ravenna it-sassari it-andria it-cesena it-catanzaro it-giugliano-in-campania it-latina it-aprilia it-casoria it-lamezia-terme it-grosseto it-acerra it-modica it-bitonto it-vittoria ly-al-marj ly-shahhat tn-ben-gardane tr-tarsus tr-soke it-rome tr-istanbul tr-canakkale ma-tangier fr-aix-en-provence es-algeciras tr-adana tr-antakya ly-ajdabiya",
+    0.02, "The Mediterranean is thought to have nearly dried up about six million years ago, then refilled when the Atlantic broke through at Gibraltar.",
     "es-barcelona 21, fr-nice 12, fr-marseille 9, it-naples 7, gr-athens 7, es-malaga 6, es-valencia 5, mc-monaco 4, fr-cannes 4, eg-alexandria 3, it-venice 3, es-palma 2, es-alicante 2, es-benidorm 2, it-genoa 1, hr-split 1, il-tel-aviv 1, tr-istanbul 1, hr-dubrovnik 1"),
   // W + Black_Sea, and distance to the coast
   place("mp-black-sea", 'cities', 'city', "Name a city or town on the Black Sea coast",
@@ -3641,7 +3641,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   // W + Baltic_Sea, and distance to the coast
   place("mp-baltic", 'cities', 'city', "Name a city or town on the Baltic Sea coast",
     "se-stockholm fi-helsinki ee-tallinn lv-riga ru-saint-petersburg pl-gdansk pl-gdynia dk-copenhagen ru-kaliningrad lt-klaipeda lv-liepaga lv-ventspils ee-parnu fi-turku fi-pori fi-vaasa fi-kokkola fi-oulu fi-porvoo se-lulea se-umea se-skelleftea se-ornskoldsvik se-harnosand se-sundsvall se-gavle se-norrkoping se-nykoping se-kalmar se-karlskrona se-malmo se-visby de-stralsund de-rostock de-kiel de-flensburg de-lubeck ru-vyborg pl-koszalin se-sodertalje de-universitats-und-hansestadt-greifswald",
-    "se-helsingborg dk-aarhus dk-svendborg dk-odense dk-aalborg dk-vejle dk-kolding dk-horsens se-halmstad se-gothenburg pl-szczecin dk-roskilde se-taby se-sollentuna se-haninge se-huddinge dk-hvidovre dk-randers se-lund",
+    "se-helsingborg dk-aarhus dk-svendborg dk-odense dk-aalborg dk-vejle dk-kolding dk-horsens se-halmstad se-gothenburg pl-szczecin dk-roskilde se-taby se-sollentuna se-haninge se-huddinge dk-hvidovre dk-randers se-lund ee-narva pl-elblag",
     0.72, "The northern Baltic is so fresh that pike and perch live in it alongside herring.",
     "se-stockholm 21, lv-riga 14, fi-helsinki 13, ee-tallinn 13, pl-gdansk 11, dk-copenhagen 8, ru-saint-petersburg 7, ru-kaliningrad 2, se-malmo 1, de-lubeck 1, de-kiel 1, de-rostock 1"),
   // W + Great_Lakes, and coordinates
@@ -3678,7 +3678,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   place("mp-it-capital", 'cities', 'city', "Name a city that is the capital of an Italian region",
     "it-laquila it-aosta it-bari it-potenza it-catanzaro it-naples it-bologna it-trieste it-rome it-genoa it-milan it-ancona it-campobasso it-turin it-cagliari it-palermo it-trento it-florence it-perugia it-venice",
     "",
-    0.94, "Trieste, capital of Friuli-Venezia Giulia, was Austria's main seaport for more than 500 years.",
+    0.94, "Trieste, capital of Friuli-Venezia Giulia, belonged to Austria for more than 500 years and became its main seaport.",
     "it-milan 20, it-rome 18, it-florence 14, it-naples 11, it-turin 10, it-venice 9, it-palermo 5, it-bologna 5, it-genoa 2, it-bari 1, it-cagliari 1"),
   // W + Autonomous_communities_of_Spain
   place("mp-es-capital", 'cities', 'city', "Name a city that is the capital of a Spanish region",
@@ -3696,7 +3696,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   place("mp-uk-official-city", 'cities', 'city', "Name a UK place that has official city status",
     "gb-bath gb-birmingham gb-bradford gb-brighton gb-bristol gb-cambridge gb-canterbury gb-carlisle gb-chelmsford gb-chester gb-chichester gb-colchester gb-coventry gb-derby gb-doncaster gb-durham gb-ely gb-exeter gb-gloucester gb-hereford gb-kingston-upon-hull gb-lancaster gb-leeds gb-leicester gb-lichfield gb-lincoln gb-liverpool gb-london gb-manchester gb-milton-keynes gb-newcastle gb-norwich gb-nottingham gb-oxford gb-peterborough gb-plymouth gb-portsmouth gb-preston gb-ripon gb-salford gb-salisbury gb-sheffield gb-southampton gb-southend-on-sea gb-st-albans gb-stoke-on-trent gb-sunderland gb-truro gb-wakefield gb-wells gb-winchester gb-wolverhampton gb-worcester gb-york gb-aberdeen gb-dundee gb-edinburgh gb-glasgow gb-inverness gb-perth gb-stirling gb-dunfermline gb-cardiff gb-swansea gb-newport gb-bangor-wales gb-st-davids gb-st-asaph gb-wrexham gb-armagh gb-bangor gb-belfast gb-derry gb-lisburn gb-newry",
     "gb-rochester",
-    0.03, "Rochester lost its city status by accident in 1998, because its council never appointed the trustees needed to keep it, and nobody noticed for years.",
+    0.03, "Rochester lost its city status in 1998, because its council never appointed the trustees needed to keep it, and nobody noticed for years.",
     "gb-london 16, gb-manchester 13, gb-birmingham 11, gb-liverpool 7, gb-leeds 6, gb-glasgow 5, gb-edinburgh 5, gb-bristol 5, gb-sheffield 4, gb-york 4, gb-newcastle 3, gb-cardiff 3, gb-bath 2, gb-nottingham 2, gb-oxford 2, gb-cambridge 2, gb-st-davids 2, gb-wells 1, gb-ely 1"),
   // W + List_of_cities_in_the_United_Kingdom
   place("mp-scottish-city", 'cities', 'city', "Name a Scottish place with official city status",
@@ -3714,12 +3714,12 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   place("mp-cathedral-city", 'cities', 'city', "Name an English place with a Church of England cathedral",
     "gb-birmingham gb-blackburn gb-bradford gb-bristol gb-bury-st-edmunds gb-canterbury gb-carlisle gb-chelmsford gb-chester gb-chichester gb-coventry gb-derby gb-durham gb-ely gb-exeter gb-gloucester gb-guildford gb-hereford gb-leicester gb-lichfield gb-lincoln gb-liverpool gb-london gb-manchester gb-newcastle gb-norwich gb-oxford gb-peterborough gb-portsmouth gb-ripon gb-rochester gb-st-albans gb-salisbury gb-sheffield gb-southwell gb-truro gb-wakefield gb-wells gb-winchester gb-worcester gb-york",
     "gb-bath gb-leeds gb-nottingham gb-plymouth gb-middlesbrough gb-northampton gb-salford gb-shrewsbury gb-lancaster gb-brentwood gb-doncaster gb-kingston-upon-hull gb-stoke-on-trent gb-preston gb-sunderland gb-halifax gb-rotherham gb-grimsby gb-reading",
-    0.8, "Christ Church in Oxford is the only building in the world that is both a cathedral and a college chapel.",
+    0.8, "Christ Church in Oxford is both a cathedral and a college chapel, which is unique in the Church of England.",
     "gb-york 15, gb-canterbury 14, gb-london 12, gb-salisbury 9, gb-durham 8, gb-lincoln 7, gb-winchester 6, gb-liverpool 5, gb-exeter 3, gb-ely 3, gb-wells 3, gb-norwich 2, gb-gloucester 2, gb-coventry 2, gb-worcester 1, gb-chester 1, gb-truro 1"),
   // Our own list, from general knowledge
   place("mp-seaside", 'cities', 'city', "Name an English seaside town or resort",
     "gb-skegness gb-cromer gb-whitstable gb-broadstairs gb-ramsgate gb-deal gb-hythe gb-herne-bay gb-bexhill-on-sea gb-seaford gb-newhaven gb-shoreham-by-sea gb-selsey gb-lyme-regis gb-sidmouth gb-exmouth gb-dawlish gb-teignmouth gb-paignton gb-brixham gb-dartmouth gb-salcombe gb-ilfracombe gb-woolacombe gb-looe gb-falmouth gb-st-ives gb-padstow gb-bude gb-perranporth gb-polperro gb-minehead gb-burnham-on-sea gb-clevedon gb-lytham-st-annes gb-fleetwood gb-bridlington gb-filey gb-saltburn-by-the-sea gb-redcar gb-whitley-bay gb-south-shields gb-mablethorpe gb-cleethorpes gb-hunstanton gb-sheringham gb-southwold gb-aldeburgh gb-felixstowe gb-frinton-on-sea gb-walton-on-the-naze gb-swanage gb-berwick-upon-tweed gb-hornsea gb-withernsea gb-cowes gb-ryde gb-sandown gb-shanklin gb-ventnor gb-new-brighton gb-robin-hoods-bay gb-seahouses gb-blackpool gb-brighton gb-bournemouth gb-southend-on-sea gb-weston-super-mare gb-scarborough gb-whitby gb-eastbourne gb-hastings gb-margate gb-folkestone gb-worthing gb-bognor-regis gb-littlehampton gb-torquay gb-newquay gb-penzance gb-weymouth gb-great-yarmouth gb-lowestoft gb-morecambe gb-southport gb-clacton-on-sea gb-poole gb-tynemouth gb-wallasey",
-    "gb-dover gb-hartlepool gb-sunderland gb-grimsby gb-portsmouth gb-southampton gb-plymouth gb-kingston-upon-hull gb-barrow-in-furness gb-liverpool gb-sittingbourne gb-gillingham",
+    "gb-dover gb-hartlepool gb-sunderland gb-grimsby gb-portsmouth gb-southampton gb-plymouth gb-kingston-upon-hull gb-barrow-in-furness gb-liverpool gb-sittingbourne gb-gillingham gb-kings-lynn gb-middlesbrough gb-bebington gb-lancaster",
     0.01, "Scarborough claims to be Britain's first seaside resort: visitors came to its spa in the 1600s, and it had bathing machines by the 1730s.",
     "gb-brighton 17, gb-blackpool 17, gb-bournemouth 10, gb-skegness 7, gb-scarborough 7, gb-margate 5, gb-southend-on-sea 4, gb-great-yarmouth 4, gb-whitby 3, gb-weston-super-mare 3, gb-torquay 3, gb-eastbourne 2, gb-weymouth 2, gb-newquay 2, gb-southport 2, gb-cromer 1, gb-hastings 1, gb-whitstable 1, gb-st-ives 1"),
   // W + National_Basketball_Association
@@ -3760,20 +3760,20 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
     "us-nashville 38, us-jacksonville 14, us-louisville 9, es-seville 9, us-knoxville 5, au-townsville 4, ga-libreville 4, cg-brazzaville 3, us-asheville 2, fr-albertville 2, us-greenville 1, us-huntsville 1"),
   // By the spelling of the names in our data
   place("mp-start-san", 'cities', 'city', "Name a city or town beginning with San, Santa, Santo or Sao",
-    "ar-santa-fe ar-san-juan ar-san-luis ar-san-salvador-de-jujuy ar-san-nicolas ar-san-rafael ar-san-martin ar-santa-rosa ar-san-ramon-de-la-nueva-oran ar-san-francisco ar-san-pedro ar-san-lorenzo bo-santa-cruz bo-san-ignacio br-sao-paulo br-sao-luis br-sao-jose-dos-campos br-sao-jose-dos-pinhais br-santo-andre br-sao-jose-do-rio-preto br-santa-maria br-sao-carlos br-sao-jose-de-ribamar br-santa-cruz-do-sul br-sao-mateus br-sao-joao-del-rei br-sao-joao-da-boa-vista br-santa-ines br-santo-angelo br-santa-rosa br-sao-borja br-sao-gabriel br-sao-francisco-do-sul br-sao-gabriel-da-cachoeira br-sao-lourenco-do-sul br-santa-maria-da-vitoria br-santa-cruz br-sao-luiz-gonzaga br-santa-vitoria-do-palmar br-santa-cruz-cabralia cl-san-bernardo cl-san-antonio cl-san-fernando cl-san-felipe co-santa-marta co-san-andres co-san-jose-del-guaviare cr-san-jose cu-santa-clara cu-san-antonio-de-los-banos do-santo-domingo do-san-pedro-de-macoris do-san-cristobal do-san-francisco-de-macoris do-san-juan es-san-sebastian es-santa-cruz-de-tenerife es-san-fernando es-san-sebastian-de-los-reyes es-santa-lucia es-san-vicent-del-raspeig gt-san-luis gt-santa-cruz-del-quiche gt-san-marcos hn-san-pedro-sula hn-santa-rosa-de-copan hn-santa-barbara it-san-severo mx-san-luis-potosi mx-san-cristobal-de-las-casas mx-san-juan-del-rio mx-san-pedro-de-las-colonias mx-san-fernando ni-san-carlos ph-san-pablo py-san-lorenzo py-san-juan-bautista py-san-pedro sm-san-marino st-sao-tome st-santo-antonio sv-san-salvador sv-san-miguel sv-santa-ana sv-san-vicente sv-san-francisco-gotera tt-san-fernando us-san-francisco us-san-diego us-san-antonio us-san-jose us-san-bernardino us-san-mateo us-santa-ana us-santa-rosa us-santa-barbara us-santa-cruz us-santa-maria us-san-angelo us-santa-monica us-santa-fe us-san-marcos us-san-luis-obispo uy-san-jose-de-mayo ve-san-cristobal ve-san-fernando-de-apure ve-san-felipe ve-san-juan-de-los-morros ve-san-carlos-del-zulia ve-san-carlos ve-santa-rita",
-    "br-santos cl-santiago es-santander es-santiago-de-compostela gb-sandown ye-sanaa br-santarem ch-st-moritz my-sandakan",
+    "ar-santa-fe ar-san-juan ar-san-luis ar-san-salvador-de-jujuy ar-san-nicolas ar-san-rafael ar-san-martin ar-santa-rosa ar-san-ramon-de-la-nueva-oran ar-san-francisco ar-san-pedro ar-san-lorenzo bo-santa-cruz bo-san-ignacio br-sao-paulo br-sao-luis br-sao-jose-dos-campos br-sao-jose-dos-pinhais br-santo-andre br-sao-jose-do-rio-preto br-santa-maria br-sao-carlos br-sao-jose-de-ribamar br-santa-cruz-do-sul br-sao-mateus br-sao-joao-del-rei br-sao-joao-da-boa-vista br-santa-ines br-santo-angelo br-santa-rosa br-sao-borja br-sao-gabriel br-sao-francisco-do-sul br-sao-gabriel-da-cachoeira br-sao-lourenco-do-sul br-santa-maria-da-vitoria br-santa-cruz br-sao-luiz-gonzaga br-santa-vitoria-do-palmar br-santa-cruz-cabralia cl-san-bernardo cl-san-antonio cl-san-fernando cl-san-felipe co-santa-marta co-san-andres co-san-jose-del-guaviare cr-san-jose cu-santa-clara cu-san-antonio-de-los-banos do-santo-domingo do-san-pedro-de-macoris do-san-cristobal do-san-francisco-de-macoris do-san-juan es-san-sebastian es-santa-cruz-de-tenerife es-san-fernando es-san-sebastian-de-los-reyes es-santa-lucia es-san-vicent-del-raspeig gt-san-luis gt-santa-cruz-del-quiche gt-san-marcos hn-san-pedro-sula hn-santa-rosa-de-copan hn-santa-barbara it-san-severo mx-san-luis-potosi mx-san-cristobal-de-las-casas mx-san-juan-del-rio mx-san-pedro-de-las-colonias mx-san-fernando ni-san-carlos ph-san-pablo py-san-lorenzo py-san-juan-bautista py-san-pedro sm-san-marino st-sao-tome st-santo-antonio sv-san-salvador sv-san-miguel sv-santa-ana sv-san-vicente sv-san-francisco-gotera tt-san-fernando us-san-francisco us-san-diego us-san-antonio us-san-jose us-san-bernardino us-san-mateo us-santa-ana us-santa-rosa us-santa-barbara us-santa-cruz us-santa-maria us-san-angelo us-santa-monica us-santa-fe us-san-marcos us-san-luis-obispo uy-san-jose-de-mayo ve-san-cristobal ve-san-fernando-de-apure ve-san-felipe ve-san-juan-de-los-morros ve-san-carlos-del-zulia ve-san-carlos ve-santa-rita ci-san-pedro",
+    "br-santos cl-santiago es-santander es-santiago-de-compostela gb-sandown ye-sanaa br-santarem ch-st-moritz my-sandakan ar-tucuman ar-bariloche ar-cerrillos bz-el-cayo do-barahona do-el-seibo do-monte-cristi do-sabaneta mx-tehuantepec mx-ciudad-camargo sv-nueva-san-salvador",
     0.02, "San Francisco began as Yerba Buena, Spanish for 'good herb', and changed its name in 1847.",
     "us-san-francisco 42, us-san-diego 12, br-sao-paulo 9, us-san-antonio 5, us-santa-monica 4, cl-santiago 3, us-san-jose 3, es-san-sebastian 3, us-santa-barbara 2, sv-san-salvador 2, do-santo-domingo 2, sm-san-marino 2, us-santa-cruz 1, us-santa-fe 1"),
   // By the spelling of the names in our data
   place("mp-start-new", 'cities', 'city', "Name a city or town whose first word is 'New'",
     "in-new-delhi nz-new-plymouth tw-new-taipei us-new-york us-new-haven us-new-orleans us-new-bedford us-new-albany us-new-london us-new-braunfels us-new-iberia gb-new-brighton",
-    "gb-newcastle gb-newport us-newark gb-newquay gb-newry au-newcastle gb-newhaven us-newport-news",
+    "gb-newcastle gb-newport us-newark gb-newquay gb-newry au-newcastle gb-newhaven us-newport-news us-newport gb-newtownabbey gb-newtownards",
     0.02, "New York was New Amsterdam until 1664, when the English took it and named it after the Duke of York.",
     "us-new-york 60, us-new-orleans 18, in-new-delhi 11, us-new-haven 2, gb-newcastle 2, gb-new-brighton 1, nz-new-plymouth 1"),
   // By the spelling of the names in our data
   place("mp-end-ham", 'cities', 'city', "Name a town or city in the UK ending in -ham",
     "gb-birmingham gb-nottingham gb-oldham gb-cheltenham gb-rotherham gb-gillingham gb-wrexham gb-horsham gb-durham gb-brixham gb-sheringham gb-egham",
-    "",
+    "gb-shoreham-by-sea gb-lytham-st-annes",
     0.01, "The ending -ham comes from an Old English word for a homestead or village.",
     "gb-birmingham 37, gb-nottingham 22, gb-durham 8, gb-cheltenham 6, gb-rotherham 6, gb-oldham 6, gb-gillingham 4, gb-wrexham 3, gb-horsham 1"),
   // By the spelling of the names in our data
@@ -3834,7 +3834,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   place("mp-welsh-county", 'regions', 'region', "Name a Welsh county, past or present",
     "gb-anglesey gb-brecknockshire gb-caernarfonshire gb-cardiganshire gb-carmarthenshire gb-denbighshire gb-flintshire gb-glamorgan gb-merionethshire gb-monmouthshire gb-montgomeryshire gb-pembrokeshire gb-radnorshire gb-gwynedd gb-conwy gb-wrexham gb-powys gb-ceredigion gb-swansea gb-neath-port-talbot gb-bridgend gb-vale-of-glamorgan gb-rhondda-cynon-taf gb-merthyr-tydfil gb-caerphilly gb-blaenau-gwent gb-torfaen gb-newport gb-cardiff gb-clwyd gb-dyfed gb-gwent gb-mid-glamorgan gb-south-glamorgan gb-west-glamorgan",
     "",
-    0.28, "Until 1996 most of Wales was split into just eight counties, with names such as Clwyd, Dyfed and Gwent.",
+    0.28, "From 1974 to 1996 Wales was split into just eight counties, with names such as Clwyd, Dyfed and Gwent.",
     "gb-pembrokeshire 24, gb-powys 14, gb-glamorgan 11, gb-anglesey 9, gb-gwynedd 8, gb-monmouthshire 6, gb-carmarthenshire 6, gb-gwent 4, gb-clwyd 3, gb-flintshire 3, gb-cardiff 3, gb-ceredigion 2, gb-denbighshire 1"),
   // W + South_West_England
   place("mp-en-south-west", 'regions', 'region', "Name a county in South West England",
@@ -3857,7 +3857,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   // W + Historic_counties_of_England
   place("mp-en-abolished", 'regions', 'region', "Name an English county that has been abolished",
     "gb-middlesex gb-cumberland gb-westmorland gb-huntingdonshire gb-north-riding-of-yorkshire gb-west-riding-of-yorkshire gb-avon gb-cleveland gb-humberside gb-hereford-and-worcester",
-    "gb-yorkshire gb-sussex gb-rutland gb-east-riding-of-yorkshire gb-berkshire gb-herefordshire gb-worcestershire gb-west-midlands gb-merseyside gb-greater-manchester gb-tyne-and-wear gb-south-yorkshire gb-west-yorkshire gb-greater-london gb-lancashire",
+    "gb-yorkshire gb-sussex gb-rutland gb-east-riding-of-yorkshire gb-berkshire gb-herefordshire gb-worcestershire gb-west-midlands gb-merseyside gb-greater-manchester gb-tyne-and-wear gb-south-yorkshire gb-west-yorkshire gb-greater-london gb-lancashire gb-cumbria gb-bedfordshire gb-cheshire gb-northamptonshire",
     0.68, "Avon, Cleveland and Humberside lasted only 22 years, from 1974 to 1996.",
     "gb-middlesex 29, gb-avon 14, gb-humberside 12, gb-westmorland 11, gb-cumberland 9, gb-rutland 7, gb-cleveland 6, gb-huntingdonshire 4, gb-yorkshire 2, gb-hereford-and-worcester 1"),
   // W + List_of_capitals_in_the_United_States
@@ -3893,9 +3893,9 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   // W + List_of_U.S._states_and_territories_by_area
   place("mp-us-bigger-than-uk", 'regions', 'region', "Name a US state that is bigger than the UK",
     "us-alaska us-texas us-california us-montana us-new-mexico us-arizona us-nevada us-colorado us-oregon us-wyoming",
-    "us-michigan us-utah us-minnesota",
+    "us-michigan",
     0.68, "Alaska is seven times the size of the UK and has fewer people than Leeds.",
-    "us-texas 45, us-alaska 19, us-california 19, us-montana 4, us-arizona 3, us-nevada 2, us-new-mexico 1, us-colorado 1, us-utah 1"),
+    "us-texas 45, us-alaska 19, us-california 19, us-montana 4, us-arizona 3, us-nevada 2, us-new-mexico 1, us-colorado 1"),
   // W + List_of_U.S._states_by_date_of_admission_to_the_Union
   place("mp-us-after-1850", 'regions', 'region', "Name a US state that joined the Union after 1850",
     "us-minnesota us-oregon us-kansas us-west-virginia us-nevada us-nebraska us-colorado us-north-dakota us-south-dakota us-montana us-washington us-idaho us-wyoming us-utah us-oklahoma us-new-mexico us-arizona us-alaska us-hawaii",
@@ -3912,7 +3912,7 @@ export const MORE_PLACE_PROMPTS: MorePlacePrompt[] = [
   place("mp-us-missouri-river", 'regions', 'region', "Name a US state that the Missouri River touches",
     "us-montana us-north-dakota us-south-dakota us-nebraska us-iowa us-kansas us-missouri",
     "",
-    0.61, "At about 2,340 miles, the Missouri is longer than the Mississippi, the river it flows into.",
+    0.61, "At about 2,340 miles, the Missouri is usually counted as slightly longer than the Mississippi, the river it flows into.",
     "us-missouri 68, us-montana 6, us-kansas 6, us-nebraska 5, us-iowa 3, us-south-dakota 2, us-north-dakota 2"),
   // W + Ohio_River
   place("mp-us-ohio-river", 'regions', 'region', "Name a US state that the Ohio River touches",
