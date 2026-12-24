@@ -701,7 +701,7 @@ function finish(replay = false) {
     : `Still in the foothills: ${fmt((nextPeak ?? PEAKS[0]).m - alt)} m short of ${(nextPeak ?? PEAKS[0]).name}.`;
   if (run.mode !== 'sprint') {
     const pct = percentile(run.prompts, fam, run.score);
-    $('donePct').textContent = `Higher than about ${Math.round(pct * 100)}% of climbs on these prompts (our estimate).`;
+    $('donePct').textContent = `Higher than about ${Math.min(99, Math.round(pct * 100))}% of climbs on these prompts (our estimate).`;
     // Today's real climbers, once there are enough of them.
     if (run.mode === 'daily') {
       const score = run.score;
